@@ -26,6 +26,10 @@ Independent future tests specified in test-matrix.md; planning validators only t
 
 Stop if changed parsing silently changes effective inputs; no compatibility mini-parser without an explicit need.
 
+The [24 October preflight](preflight-20261024.md) records the unresolved Track 75
+acceptance/CLI ownership gates and concrete fixture, stream-table and integer
+range migration risks. No implementation phase has been accepted by that review.
+
 ## Follow-up issues
 
 Record exact existing consumer, baseline and adopt/no-go decision in Phase 0. Parent adoption requires verified upstream receipts and its own claim.
