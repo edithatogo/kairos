@@ -1,0 +1,6 @@
+{
+  "git": {
+    "sha1": "01fadd9172044fb466f0043d1fbe48bb1a4a3432"
+  },
+  "path_in_vcs": "crates/polars-arrow"
+}

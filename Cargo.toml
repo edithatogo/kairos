@@ -41,3 +41,7 @@ rust-version = "1.99"
 
 [workspace.lints.rust]
 unsafe_code = "forbid"
+
+[patch.crates-io]
+polars-arrow = { path = "vendor/polars-arrow-0.45.1" }
+polars-parquet = { path = "vendor/polars-parquet-0.45.1" }
