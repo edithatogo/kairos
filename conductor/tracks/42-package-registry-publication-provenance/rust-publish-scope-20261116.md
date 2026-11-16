@@ -70,7 +70,10 @@ their dependencies and release gates are satisfied.
   `/Users/doughnut/.codex/worktrees/kairos-crate-license-readiness/kairos/target/crate-license-readiness/clean-commit-receipt.json`
   with SHA-256
   `508af4d7fdc9520be3ae45e783366baaf7b8dc60cf664d05fe065c3fe7d07d19`.
-  The two packets are separate and have not had a combined integration run.
+  After the independent checks, the license packet was cherry-picked into the
+  local release-scope branch as `1e4289537ae339c33137eb1ea63e0c150e316673`
+  following a read-only preflight with no path overlaps or staged deletions.
+  Combined clean-source checks must be recorded against their actual head.
 - Source SHA-256 values at this review: helper
   `1bc25ebfc6f96b138e3eb4c2bf573f0bf642368ad951587edab11e1ee263e44c`;
   workflow `c1576e08d855c57ae965cf6ac0be6aa9eb243bf69dad081d476dc655395d6aeb`;
@@ -78,11 +81,11 @@ their dependencies and release gates are satisfied.
 
 ## Remaining work and integration handoff
 
-Both packets remain local, with no hosted CI or public registry writes. The
-integrator must run exact-range preflight, reconcile workflow overlap with PR
-#395, combine the packets and rerun tests and package checks on the integrated
-source. The six crates are not publicly available, release versions and the
-Apache project-code declaration remain to be reconciled, and registry-owner and
+The combined candidate remains local, with no hosted CI or public registry
+writes. Before promotion, the integrator must repeat exact-range preflight,
+reconcile workflow overlap with PR #395, and rerun the applicable gates on the
+actual integrated source. The six crates are not publicly available, release
+versions and the Apache project-code declaration remain to be reconciled, and registry-owner and
 release acceptance evidence is absent. Innovate's five Git pins and transitive
 state dependency cannot be switched or qualified until accepted provider
 artifacts are actually available. The Innovate track remains open.
