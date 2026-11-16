@@ -24,6 +24,10 @@ on:
           - typescript
           - csharp
           - go
+      rust_package:
+        description: Exact Rust workspace package (required for rust or all)
+        required: false
+        type: string
       publish:
         description: Actually write to registries
         required: true
@@ -52,6 +56,8 @@ jobs:
         with:
           node-version: '26.13.0'
           package-manager-cache: false
+      - name: Verify Rust publication scope
+        run: node --test tests/test_publish_registry_rust.mjs
       - name: Validate publication gates
         run: |
           node scripts/validation/validate-code-health.mjs
@@ -103,10 +109,11 @@ jobs:
         env:
           KAIROS_ECOSYSTEM: ${{ github.event.inputs.ecosystem }}
           KAIROS_VERSION: ${{ github.event.inputs.version }}
+          KAIROS_RUST_PACKAGE: ${{ github.event.inputs.rust_package }}
         run: |
           python packaging/scripts/build_release_manifest.py --version "$KAIROS_VERSION" --dry-run true
           python packaging/scripts/build_release_manifest.py --verify-existing
-          node scripts/release/publish-registry.mjs --mode dry-run --ecosystem "$KAIROS_ECOSYSTEM" --version "$KAIROS_VERSION"
+          node scripts/release/publish-registry.mjs --mode dry-run --ecosystem "$KAIROS_ECOSYSTEM" --version "$KAIROS_VERSION" --rust-package "$KAIROS_RUST_PACKAGE"
 
   publish:
     name: protected registry publication
@@ -158,10 +165,11 @@ jobs:
           CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
           KAIROS_ECOSYSTEM: ${{ github.event.inputs.ecosystem }}
           KAIROS_VERSION: ${{ github.event.inputs.version }}
+          KAIROS_RUST_PACKAGE: ${{ github.event.inputs.rust_package }}
           NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          node scripts/release/publish-registry.mjs --mode publish --ecosystem "$KAIROS_ECOSYSTEM" --version "$KAIROS_VERSION"
+          node scripts/release/publish-registry.mjs --mode publish --ecosystem "$KAIROS_ECOSYSTEM" --version "$KAIROS_VERSION" --rust-package "$KAIROS_RUST_PACKAGE"
       - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # release/v1
         if: ${{ github.event.inputs.ecosystem == 'all' || github.event.inputs.ecosystem == 'python' }}
         with:

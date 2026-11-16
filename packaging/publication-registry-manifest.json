@@ -20,9 +20,9 @@
     {
       "ecosystem": "rust",
       "registry": "crates.io",
-      "packages": ["workspace"],
-      "dry_run": "cargo publish --dry-run --workspace",
-      "publish": "cargo publish --workspace",
+      "packages": ["explicit single workspace package"],
+      "dry_run": "cargo publish --dry-run --locked --package <rust-package> --registry crates-io",
+      "publish": "cargo publish --locked --package <rust-package> --registry crates-io",
       "auth": "trusted-publishing-when-available-or-scoped-token",
       "provenance": "GitHub release attestations plus registry metadata",
       "status": "implemented-gated"

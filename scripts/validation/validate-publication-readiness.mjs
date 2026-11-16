@@ -74,6 +74,13 @@ if (issues.length === 0) {
       fail(`${ecosystem} registry lane must be gated`);
     }
   }
+  const rust = registries.find((entry) => entry.ecosystem === "rust");
+  if (rust && (rust.packages?.length !== 1 || rust.packages[0] !== "explicit single workspace package"
+      || !String(rust.dry_run).includes("--locked --package") || !String(rust.publish).includes("--locked --package")
+      || !String(rust.dry_run).includes("--registry crates-io") || !String(rust.publish).includes("--registry crates-io")
+      || /--workspace/.test(`${rust.dry_run} ${rust.publish}`))) {
+    fail("Rust publication must select one locked workspace package");
+  }
 }
 
 if (!/^on:\s*$/m.test(workflow) || !/^\s{2}workflow_dispatch:\s*$/m.test(workflow)) {
@@ -96,9 +103,24 @@ if (!publishJob.includes("pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5f
 const preflightJob = extractWorkflowJob(workflow, "preflight");
 if (!preflightJob.includes("validate-code-health.mjs")) fail("preflight job missing code health validator");
 if (!preflightJob.includes("validate-publication-readiness.mjs")) fail("preflight job missing publication validator");
+if (!preflightJob.includes("node --test tests/test_publish_registry_rust.mjs")) fail("preflight job missing Rust publication scope tests");
+
+const dryRunJob = extractWorkflowJob(workflow, "dry-run");
+if (!workflow.includes("rust_package:")) fail("registry workflow missing Rust package input");
+for (const [name, job] of [["dry-run", dryRunJob], ["publish", publishJob]]) {
+  if (!job.includes("KAIROS_RUST_PACKAGE: ${{ github.event.inputs.rust_package }}")
+      || !job.includes('--rust-package "$KAIROS_RUST_PACKAGE"')) {
+    fail(`${name} job must pass the explicit Rust package`);
+  }
+}
+if (helper.includes("cargo publish --workspace") || helper.includes("cargo publish --dry-run --workspace")) {
+  fail("publication helper must not publish the whole Rust workspace");
+}
 
 for (const marker of [
-  "cargo publish --dry-run --workspace",
+  '"metadata", "--locked", "--no-deps", "--format-version", "1"',
+  'cargoArgs.push("--locked", "--package", rustPackage, "--registry", "crates-io")',
+  "assertRustPackage(rustPackage, version)",
   "python -m pip install --upgrade build twine",
   "python -m twine check dist/*",
   "R CMD build bindings/r",

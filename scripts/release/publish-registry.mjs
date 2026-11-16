@@ -5,13 +5,14 @@ import path from "node:path";
 import { spawnSync } from "node:child_process";
 
 function parseArgs(argv) {
-  const args = { mode: "", ecosystem: "", version: "" };
+  const args = { mode: "", ecosystem: "", version: "", rustPackage: "" };
   for (let i = 0; i < argv.length; i += 1) {
     const current = argv[i];
     const next = argv[i + 1];
     if (current === "--mode") args.mode = next ?? "";
     if (current === "--ecosystem") args.ecosystem = next ?? "";
     if (current === "--version") args.version = next ?? "";
+    if (current === "--rust-package") args.rustPackage = next ?? "";
   }
   return args;
 }
@@ -60,13 +61,43 @@ function assertTextVersion(relativePath, pattern, expectedVersion) {
   }
 }
 
+function assertRustPackage(name, expectedVersion) {
+  if (!/^[A-Za-z0-9][A-Za-z0-9_-]*$/.test(name)) {
+    throw new Error("Rust publication requires one explicit workspace package name");
+  }
+  const result = spawnSync("cargo", ["metadata", "--locked", "--no-deps", "--format-version", "1"], {
+    cwd: repoRoot,
+    encoding: "utf8",
+    shell: false,
+  });
+  if (result.error || result.status !== 0) throw new Error("cargo metadata failed; Rust publication blocked");
+  let metadata;
+  try {
+    metadata = JSON.parse(result.stdout);
+  } catch {
+    throw new Error("invalid cargo metadata; Rust publication blocked");
+  }
+  if (!Array.isArray(metadata.packages) || !Array.isArray(metadata.workspace_members)) {
+    throw new Error("invalid cargo workspace metadata; Rust publication blocked");
+  }
+  const matches = metadata.packages.filter((pkg) => pkg.name === name && metadata.workspace_members.includes(pkg.id));
+  if (matches.length !== 1) throw new Error(`Rust package is not a unique workspace member: ${name}`);
+  const pkg = matches[0];
+  if (pkg.publish !== null && (!Array.isArray(pkg.publish) || !pkg.publish.includes("crates-io"))) {
+    throw new Error(`Rust package is not publishable to crates.io: ${name}`);
+  }
+  if (pkg.version !== expectedVersion) {
+    throw new Error(`Rust package ${name} version ${pkg.version} does not match requested ${expectedVersion}`);
+  }
+}
+
 const repoRoot = process.cwd();
 const manifestPath = path.join(repoRoot, "packaging", "publication-registry-manifest.json");
 const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
-const { mode, ecosystem, version } = parseArgs(process.argv.slice(2));
+const { mode, ecosystem, version, rustPackage } = parseArgs(process.argv.slice(2));
 
 if (!mode || !["dry-run", "publish"].includes(mode)) {
-  throw new Error("usage: publish-registry.mjs --mode dry-run|publish --ecosystem all|rust|python|r|julia|typescript|csharp|go --version <version>");
+  throw new Error("usage: publish-registry.mjs --mode dry-run|publish --ecosystem all|rust|python|r|julia|typescript|csharp|go --version <version> [--rust-package <name>]");
 }
 if (!ecosystem) {
   throw new Error("missing --ecosystem");
@@ -82,7 +113,11 @@ if (ecosystem !== "all" && !selected.has(ecosystem)) {
 }
 
 if (laneSelected(ecosystem, "rust")) {
-  run(mode === "dry-run" ? "cargo publish --dry-run --workspace" : "cargo publish --workspace");
+  assertRustPackage(rustPackage, version);
+  const cargoArgs = ["publish"];
+  if (mode === "dry-run") cargoArgs.push("--dry-run");
+  cargoArgs.push("--locked", "--package", rustPackage, "--registry", "crates-io");
+  runArgs("cargo", cargoArgs, { cwd: repoRoot });
 }
 
 if (laneSelected(ecosystem, "python")) {
