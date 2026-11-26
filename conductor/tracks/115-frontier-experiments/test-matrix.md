@@ -4,7 +4,7 @@
 |---|---|---|
 | Bounded claim validation | Predeclared case decisions, file-fixity comparison and exact second-run reproduction. | [22-case result](claim-contract/results.json) reproduced on macOS ARM64 and Linux x86-64. |
 | CPU checkpoint branching and rollback | [Exact Cargo selectors](branching-protocol.md#run), tick-zero replay, same-tick cancellation and lifecycle oracles, both RNG controls and second-run reproduction. | [Execution receipts](handoff.md). |
-| Matched checkpoint timing and memory | [Six workload rows](branching-protocol.md#matched-timing-and-memory-comparison) with exact outcome equality, paired wall time, peak RSS and independent reproduction. | All 1,344 held-out outcomes matched. Host contention blocked both resource endpoints. [Receipt](handoff.md#six-workload-agreement-and-resource-blocker--27-november-2026). |
+| Matched checkpoint timing and memory | [Six workload rows](branching-protocol.md#matched-timing-and-memory-comparison) with exact outcome equality, paired wall time, peak RSS and independent reproduction. | All 1,344 held-out outcomes matched. The fresh-process runner passed synthetic checks. Elapsed time and peak RSS await an idle host. [Runner](checkpoint-resource/README.md) · [Receipt](handoff.md#fresh-process-resource-runner--27-november-2026). |
 | Novelty | Specific claim survives current primary-source comparator review; generic Rust/ECS/GPU/TimeWarp labels are insufficient. | Pending for this track |
 | Held-out effects | Independent cases support predeclared endpoints and uncertainty; ablation identifies mechanism. | Pending for this track |
 | Reproducibility | A second runner reproduces accepted bounded results from exact public permitted artefacts. | Pending for this track |

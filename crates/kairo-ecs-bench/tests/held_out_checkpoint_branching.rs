@@ -512,3 +512,7 @@ fn matched_checkpoint_workload_smoke_agrees() {
 fn held_out_matched_checkpoint_workloads_agree() {
     verify_matched_workloads(9400..=9463);
 }
+
+#[cfg(not(test))]
+#[path = "../examples/checkpoint_branching_runner/child.rs"]
+pub(crate) mod resource_child;

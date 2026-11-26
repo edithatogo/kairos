@@ -1,5 +1,38 @@
 # Handoff
 
+## Fresh-process resource runner — 27 November 2026
+
+The locked Rust example runs the two strategies from the same frozen fixture.
+The Python driver verifies the `149d2535` agreement receipt, preserves the six
+workloads and requires their untimed batch digests to agree before collecting
+resource endpoints. It checks CPU idle before, during and after each child,
+records the balanced orders for both passes and retains raw receipts for
+incomplete pairs. The batch digest includes the live pending event handle.
+[Runner and commands](checkpoint-resource/README.md).
+
+The optimized example built with Rust 1.99.1 and `engine-checkpoint`. The
+original fixture target compiled with `--no-run`. Twenty-two synthetic
+runner tests passed. Four digest-only smoke children used seeds 9200–9207 at depth 1.
+Both strategies matched for the 16 forward outcomes and 40 rollback outcomes.
+The saved 1,344-outcome proof was verified by digest. Each measurement row
+still has zero elapsed-time or peak-RSS pairs.
+
+The runner work starts from `2e060fe0217f5e109a88d0110e00acdfb44341d0`.
+Local receipts are under `/Users/doughnut/.codex/worktrees/kairos-t115-rollback.pOb8Cf/runner.b2dRNZ/evidence`.
+
+| Receipt | SHA-256 |
+|---|---|
+| `build.log` | `f614416ba8816a71663895b17669218488d8afacfc36fdfadc156b2f1e37a457` |
+| `fixture-compile.log` | `a3be6ab665a72c98835200b98b33d3146c53fdd058a68b7e8c61d91851d64a04` |
+| `synthetic.log` | `bfdc4d04a1de7e38a692c47096d38649812c1350fec939e495467d1aafb05a11` |
+| `child-smoke.log` | `7fe7b7b913896f2176ac953f5e938891737b7d6abd8a1aa18753dd8a7f4e1db3` |
+
+The resource pass still requires an otherwise idle host. The runner applies
+a 95% idle floor to the before and after checks and to the launch-to-reap
+window after accounting for child CPU. Short intervals require enough native
+CPU ticks to resolve the idle allowance. A completed comparison still
+needs independent reproduction under the frozen protocol.
+
 ## Six-workload agreement and resource blocker — 27 November 2026
 
 The scaled fixture was reviewed and frozen as `149d2535586c5966cefed43506f3e3bf6a05cba5`
