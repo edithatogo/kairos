@@ -15,3 +15,18 @@
 
 Use the real native/scientific commands selected by the phase owner from existing Cargo targets and independent references. Missing hardware/data/toolchains are recorded as unavailable, never a passing simulated result. Test selection must exercise the advertised behaviour and invalid-input paths. Capture command/cwd/revision/feature set, toolchain/environment, input/seed/hash, output hash and exit status. A receipt from another revision is historical until impact is assessed.
 
+
+## Scaled output agreement
+
+Use the smoke seeds first, then run the reserved seed batch from the frozen
+source. Both selectors require `engine-checkpoint` and run the two workload
+shapes at prefix depths 1, 256 and 4096.
+
+```bash
+rustup run 1.99.1 cargo test --release --locked --offline -p kairo-ecs-bench \
+  --features engine-checkpoint --test held_out_checkpoint_branching -- \
+  --exact matched_checkpoint_workload_smoke_agrees --nocapture
+rustup run 1.99.1 cargo test --release --locked --offline -p kairo-ecs-bench \
+  --features engine-checkpoint --test held_out_checkpoint_branching -- \
+  --exact held_out_matched_checkpoint_workloads_agree --nocapture
+```

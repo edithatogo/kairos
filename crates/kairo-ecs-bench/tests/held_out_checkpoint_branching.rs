@@ -13,8 +13,23 @@ const A: EntityId = EntityId::new(0, 0);
 const B: EntityId = EntityId::new(1, 0);
 const SUCCESSOR: EntityId = EntityId::new(1, 1);
 const ROOT_SEED: u64 = 78121;
+const SINGLE_PREFIX: PrefixRounds = PrefixRounds(1);
+
+#[derive(Clone, Copy, Debug)]
+struct PrefixRounds(u32);
+
+impl PrefixRounds {
+    fn at(self, fixture_tick: u128) -> u128 {
+        fixture_tick + 2 * u128::from(self.0 - 1)
+    }
+
+    fn dispatch_count(self) -> usize {
+        2 * self.0 as usize
+    }
+}
 
 type Address = (EntityId, &'static str);
+type ExpectedDraw = (u64, u128, EntityId, EventKind, u128);
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 struct Draw {
@@ -41,7 +56,7 @@ struct Run {
 }
 
 impl Run {
-    fn initial() -> (Self, EventId) {
+    fn initial(prefix: PrefixRounds) -> (Self, EventId) {
         let mut world = World::new();
         assert_eq!(world.spawn(), A);
         assert_eq!(world.spawn(), B);
@@ -52,10 +67,13 @@ impl Run {
             services: BTreeMap::from([(A, 0), (B, 0)]),
             draws: Vec::new(),
         };
-        run.schedule(2, A, SERVICE);
-        run.schedule(2, B, SERVICE);
-        run.schedule(5, A, SERVICE);
-        let cancel = run.schedule(5, B, SERVICE);
+        for round in 1..=prefix.0 {
+            let tick = 2 * u128::from(round);
+            run.schedule(tick, A, SERVICE);
+            run.schedule(tick, B, SERVICE);
+        }
+        run.schedule(prefix.at(5), A, SERVICE);
+        let cancel = run.schedule(prefix.at(5), B, SERVICE);
         (run, cancel)
     }
 
@@ -68,15 +86,15 @@ impl Run {
         })
     }
 
-    fn replace_b(&mut self, pending_service: EventId, routing_tick: u128) {
+    fn replace_b(&mut self, pending_service: EventId, routing_tick: u128, prefix: PrefixRounds) {
         assert!(self.scheduler.cancel(pending_service));
         assert!(self.world.despawn(B));
-        assert_eq!(self.services.remove(&B), Some(1));
+        assert_eq!(self.services.remove(&B), Some(prefix.0));
         let successor = self.world.spawn();
         assert_eq!(successor, SUCCESSOR);
         self.services.insert(successor, 0);
-        self.schedule(routing_tick, successor, ROUTING);
-        self.schedule(5, successor, SERVICE);
+        self.schedule(prefix.at(routing_tick), successor, ROUTING);
+        self.schedule(prefix.at(5), successor, SERVICE);
     }
 
     fn through(&mut self, tick: u128, seed: u64, mut global: Option<&mut DeterministicStream>) {
@@ -143,87 +161,114 @@ impl Run {
         }
     }
 
-    fn replay(seed: u64, replace_b: bool, global: Option<&mut DeterministicStream>) -> Self {
-        let (mut run, cancel) = Self::initial();
+    fn replay(
+        seed: u64,
+        prefix: PrefixRounds,
+        replace_b: bool,
+        global: Option<&mut DeterministicStream>,
+    ) -> Self {
+        let (mut run, cancel) = Self::initial(prefix);
         let mut global = global;
-        run.through(2, seed, global.as_deref_mut());
+        run.through(prefix.at(2), seed, global.as_deref_mut());
         if replace_b {
-            run.replace_b(cancel, 4);
+            run.replace_b(cancel, 4, prefix);
         }
-        run.through(5, seed, global);
+        run.through(prefix.at(5), seed, global);
         run
     }
 
-    fn tape(&self) -> Vec<(u128, EntityId, EventKind, u128)> {
-        self.draws
-            .iter()
-            .map(|row| {
-                (
-                    row.event.at.ticks(),
-                    row.event.entity.unwrap(),
-                    row.event.kind,
-                    row.word,
-                )
-            })
-            .collect()
+    fn assert_tape(&self, prefix: PrefixRounds, suffix: &[ExpectedDraw]) {
+        let prefix_len = prefix.dispatch_count();
+        assert_eq!(self.draws.len(), prefix_len + suffix.len());
+        for (round, pair) in self.draws[..prefix_len].chunks_exact(2).enumerate() {
+            let index = 2 * round as u64;
+            let word = u128::from(index);
+            let tick = word + 2;
+            assert_draw(&pair[0], (index, tick, A, SERVICE, word));
+            assert_draw(&pair[1], (index + 1, tick, B, SERVICE, word));
+        }
+        for (draw, &(index, tick, entity, kind, word)) in
+            self.draws[prefix_len..].iter().zip(suffix)
+        {
+            assert_draw(draw, (index, prefix.at(tick), entity, kind, word));
+        }
     }
 }
 
-fn verify_replicate(replicate: u64) {
+fn assert_draw(draw: &Draw, (index, tick, entity, kind, word): ExpectedDraw) {
+    assert_eq!(
+        draw.event,
+        DispatchedEvent {
+            id: EventId::new(index, index as u32),
+            at: SimTime::from_ticks(tick),
+            priority: 0,
+            sequence: index,
+            entity: Some(entity),
+            kind,
+        },
+    );
+    assert_eq!(draw.word, word);
+}
+
+fn verify_replicate(replicate: u64, prefix: PrefixRounds) {
     let seed = DeterministicStream::from_seed_u64(ROOT_SEED, replicate).next_u64();
-    let (mut prefix, cancel) = Run::initial();
-    prefix.through(2, seed, None);
-    assert_eq!(prefix.streams[&(B, "service")].word_pos(), 2);
-    let first_cut = prefix.checkpoint();
+    let slot = prefix.dispatch_count();
+    let pending_a = slot as u64;
+    let service_word = slot as u128;
+    let (mut prefix_run, cancel) = Run::initial(prefix);
+    prefix_run.through(prefix.at(2), seed, None);
+    assert_eq!(prefix_run.streams[&(B, "service")].word_pos(), service_word);
+    let first_cut = prefix_run.checkpoint();
+    drop(prefix_run);
 
     let mut control = Run::restore(&first_cut);
     let mut intervention = Run::restore(&first_cut);
-    intervention.replace_b(cancel, 4);
-    intervention.through(4, seed, None);
-    control.through(4, seed, None);
-    assert_eq!(control.scheduler.now().ticks(), 2);
-    assert_eq!(intervention.scheduler.now().ticks(), 4);
+    intervention.replace_b(cancel, 4, prefix);
+    intervention.through(prefix.at(4), seed, None);
+    control.through(prefix.at(4), seed, None);
+    assert_eq!(control.scheduler.now().ticks(), prefix.at(2));
+    assert_eq!(intervention.scheduler.now().ticks(), prefix.at(4));
     let mut control_cut = control.checkpoint();
     let intervention_cut = intervention.checkpoint();
     assert_eq!(control_cut, first_cut, "intervention changed the control");
 
     intervention = Run::restore(&intervention_cut);
-    assert_eq!(intervention.scheduler.now().ticks(), 4);
-    intervention.through(5, seed, None);
+    assert_eq!(intervention.scheduler.now().ticks(), prefix.at(4));
+    intervention.through(prefix.at(5), seed, None);
     assert_eq!(
         control.checkpoint(),
         control_cut,
         "intervention advanced the control"
     );
     control = Run::restore(&control_cut);
-    assert_eq!(control.scheduler.now().ticks(), 2);
+    assert_eq!(control.scheduler.now().ticks(), prefix.at(2));
     assert_eq!(control.scheduler.pending_events(), 2);
     assert_eq!(intervention.scheduler.stats().cancelled_events, 1);
-    control.through(5, seed, None);
+    control.through(prefix.at(5), seed, None);
 
-    assert_eq!(
-        control.tape(),
-        [
-            (2, A, SERVICE, 0),
-            (2, B, SERVICE, 0),
-            (5, A, SERVICE, 2),
-            (5, B, SERVICE, 2),
-        ]
+    control.assert_tape(
+        prefix,
+        &[
+            (pending_a, 5, A, SERVICE, service_word),
+            (pending_a + 1, 5, B, SERVICE, service_word),
+        ],
     );
-    assert_eq!(
-        intervention.tape(),
-        [
-            (2, A, SERVICE, 0),
-            (2, B, SERVICE, 0),
-            (4, SUCCESSOR, ROUTING, 0),
-            (5, A, SERVICE, 2),
-            (5, SUCCESSOR, SERVICE, 0),
-        ]
+    intervention.assert_tape(
+        prefix,
+        &[
+            (pending_a + 2, 4, SUCCESSOR, ROUTING, 0),
+            (pending_a, 5, A, SERVICE, service_word),
+            (pending_a + 3, 5, SUCCESSOR, SERVICE, 0),
+        ],
     );
-    assert_eq!(control.services, BTreeMap::from([(A, 2), (B, 2)]));
+    let final_count = prefix.0 + 1;
+    assert_eq!(
+        control.services,
+        BTreeMap::from([(A, final_count), (B, final_count)])
+    );
     assert_eq!(
         intervention.services,
-        BTreeMap::from([(A, 2), (SUCCESSOR, 1)])
+        BTreeMap::from([(A, final_count), (SUCCESSOR, 1)])
     );
     assert_eq!(
         control.world.snapshot().entities(),
@@ -236,42 +281,47 @@ fn verify_replicate(replicate: u64) {
     );
     assert!(!intervention.world.is_alive(B));
     assert_eq!(
-        control.draws[2], intervention.draws[3],
+        control.draws[slot],
+        intervention.draws[slot + 1],
         "A diverged across arms"
     );
-    assert_ne!(intervention.draws[4].raw, intervention.draws[1].raw);
-    assert_eq!(
-        control.checkpoint(),
-        Run::replay(seed, false, None).checkpoint()
+    assert_ne!(intervention.draws[slot + 2].raw, intervention.draws[1].raw);
+    assert!(
+        control.checkpoint() == Run::replay(seed, prefix, false, None).checkpoint(),
+        "control checkpoint differs from tick-zero replay"
     );
-    assert_eq!(
-        intervention.checkpoint(),
-        Run::replay(seed, true, None).checkpoint()
+    assert!(
+        intervention.checkpoint() == Run::replay(seed, prefix, true, None).checkpoint(),
+        "early intervention checkpoint differs from tick-zero replay"
     );
 
     let cursor = control_cut.streams.get_mut(&(A, "service")).unwrap();
-    assert_eq!(cursor.word_pos, 2);
+    assert_eq!(cursor.word_pos, service_word);
     cursor.word_pos = 0;
     let mut missing_cursor = Run::restore(&control_cut);
-    missing_cursor.through(5, seed, None);
-    assert_eq!(missing_cursor.draws[..2], control.draws[..2]);
-    assert_eq!(missing_cursor.draws[3], control.draws[3]);
-    let misdraw = missing_cursor.draws[2];
-    assert_eq!(misdraw.event, control.draws[2].event);
+    missing_cursor.through(prefix.at(5), seed, None);
+    assert!(missing_cursor.draws[..slot] == control.draws[..slot]);
+    assert_eq!(missing_cursor.draws[slot + 1], control.draws[slot + 1]);
+    let misdraw = missing_cursor.draws[slot];
+    assert_eq!(misdraw.event, control.draws[slot].event);
     assert_eq!(misdraw.word, control.draws[0].word);
     assert_eq!(misdraw.raw, control.draws[0].raw);
-    assert_ne!(misdraw.raw, control.draws[2].raw);
+    assert_ne!(misdraw.raw, control.draws[slot].raw);
 
     let mut global = DeterministicStream::from_run_seed(seed);
-    let control_global = Run::replay(seed, false, Some(&mut global.clone()));
-    let intervention_global = Run::replay(seed, true, Some(&mut global));
-    assert_eq!(control_global.draws[..2], intervention_global.draws[..2]);
-    let control_a = control_global.draws[2];
-    let intervention_a = intervention_global.draws[3];
+    let control_global = Run::replay(seed, prefix, false, Some(&mut global.clone()));
+    let intervention_global = Run::replay(seed, prefix, true, Some(&mut global));
+    assert!(control_global.draws[..slot] == intervention_global.draws[..slot]);
+    let control_a = control_global.draws[slot];
+    let intervention_a = intervention_global.draws[slot + 1];
+    let global_word = 2 * service_word;
     assert_eq!(control_a.event, intervention_a.event);
-    assert_eq!((control_a.word, intervention_a.word), (4, 6));
-    assert_eq!(intervention_global.draws[2].raw, control_a.raw);
-    assert_eq!(intervention_a.raw, control_global.draws[3].raw);
+    assert_eq!(
+        (control_a.word, intervention_a.word),
+        (global_word, global_word + 2)
+    );
+    assert_eq!(intervention_global.draws[slot].raw, control_a.raw);
+    assert_eq!(intervention_a.raw, control_global.draws[slot + 1].raw);
     assert_ne!(control_a.raw, intervention_a.raw);
 }
 
@@ -279,7 +329,7 @@ fn verify_replicate(replicate: u64) {
 fn checkpoint_branches_match_full_replay_with_addressed_streams() {
     let mut failures = Vec::new();
     for replicate in 9100..9112 {
-        if std::panic::catch_unwind(|| verify_replicate(replicate)).is_ok() {
+        if std::panic::catch_unwind(|| verify_replicate(replicate, SINGLE_PREFIX)).is_ok() {
             println!("replicate {replicate}: replay and both RNG controls passed");
         } else {
             eprintln!("replicate {replicate}: oracle failed");
@@ -289,70 +339,109 @@ fn checkpoint_branches_match_full_replay_with_addressed_streams() {
     assert!(failures.is_empty(), "failed replicates: {failures:?}");
 }
 
-fn verify_rollback(replicate: u64) {
+fn schedule_late_trial(run: &mut Run, pending_b: EventId, prefix: PrefixRounds) -> EventId {
+    run.replace_b(pending_b, 5, prefix);
+    run.schedule(prefix.at(6), SUCCESSOR, SERVICE);
+    run.schedule(prefix.at(7), SUCCESSOR, SERVICE)
+}
+
+fn replay_late(prefix: PrefixRounds, seed: u64) -> Checkpoint {
+    let (mut run, pending_b) = Run::initial(prefix);
+    run.through(prefix.at(2), seed, None);
+    run.dispatch(seed, None);
+    schedule_late_trial(&mut run, pending_b, prefix);
+    run.through(prefix.at(6), seed, None);
+    run.checkpoint()
+}
+
+fn assert_pending_successor(trial: &mut Run, prefix: PrefixRounds, event_id: EventId) {
+    assert_eq!(trial.scheduler.pending_events(), 1);
+    let next = trial.scheduler.peek_next().unwrap();
+    assert_eq!(
+        (
+            next.id,
+            next.sequence,
+            next.at,
+            next.priority,
+            next.entity,
+            next.kind,
+        ),
+        (
+            event_id,
+            event_id.index,
+            SimTime::from_ticks(prefix.at(7)),
+            0,
+            Some(SUCCESSOR),
+            SERVICE,
+        ),
+    );
+}
+
+fn verify_rollback(replicate: u64, prefix: PrefixRounds) {
     let seed = DeterministicStream::from_seed_u64(ROOT_SEED, replicate).next_u64();
-    let (mut trial, pending_b) = Run::initial();
-    trial.through(2, seed, None);
+    let pending_a = prefix.dispatch_count() as u64;
+    let (mut trial, pending_b) = Run::initial(prefix);
+    trial.through(prefix.at(2), seed, None);
     let before_tick = trial.checkpoint();
     trial.dispatch(seed, None);
     let between_dispatches = trial.checkpoint();
 
-    // The late intervention cancels B while its same-tick service is pending.
-    trial.replace_b(pending_b, 5);
+    let abandoned_event = schedule_late_trial(&mut trial, pending_b, prefix);
     assert!(
         !trial.world.despawn(B),
         "retired handle changed its successor"
     );
-    trial.schedule(6, SUCCESSOR, SERVICE);
-    let abandoned_event = trial.schedule(7, SUCCESSOR, SERVICE);
     let after_cancellation = trial.checkpoint();
-    trial.through(5, seed, None);
+    trial.through(prefix.at(5), seed, None);
     let after_replacement = trial.checkpoint();
-    trial.through(6, seed, None);
-    assert_eq!(
-        trial.tape(),
-        [
-            (2, A, SERVICE, 0),
-            (2, B, SERVICE, 0),
-            (5, A, SERVICE, 2),
-            (5, SUCCESSOR, ROUTING, 0),
-            (5, SUCCESSOR, SERVICE, 0),
-            (6, SUCCESSOR, SERVICE, 2),
-        ]
+    trial.through(prefix.at(6), seed, None);
+    trial.assert_tape(
+        prefix,
+        &[
+            (pending_a, 5, A, SERVICE, u128::from(pending_a)),
+            (pending_a + 2, 5, SUCCESSOR, ROUTING, 0),
+            (pending_a + 3, 5, SUCCESSOR, SERVICE, 0),
+            (pending_a + 4, 6, SUCCESSOR, SERVICE, 2),
+        ],
     );
-    assert_eq!(trial.scheduler.peek_next().unwrap().id, abandoned_event);
+    let expected_abandoned_id = pending_a + 5;
+    assert_eq!(
+        abandoned_event,
+        EventId::new(expected_abandoned_id, expected_abandoned_id as u32)
+    );
+    assert_pending_successor(&mut trial, prefix, abandoned_event);
     assert_eq!(trial.scheduler.stats().cancelled_events, 1);
-
-    let (mut full_replay, replay_pending_b) = Run::initial();
-    full_replay.through(2, seed, None);
-    full_replay.dispatch(seed, None);
-    full_replay.replace_b(replay_pending_b, 5);
-    full_replay.schedule(6, SUCCESSOR, SERVICE);
-    full_replay.schedule(7, SUCCESSOR, SERVICE);
-    full_replay.through(6, seed, None);
-    let late_outcome = full_replay.checkpoint();
-    assert_eq!(trial.checkpoint(), late_outcome);
+    assert!(
+        trial.checkpoint() == replay_late(prefix, seed),
+        "late trial differs from replay"
+    );
+    drop(trial);
 
     // Rewind first across the successor's second draw, then across its first.
-    for cut in [&after_replacement, &after_cancellation] {
-        trial = Run::restore(cut);
-        assert_eq!(trial.scheduler.now().ticks(), 5);
+    for cut in [after_replacement, after_cancellation] {
+        let mut trial = Run::restore(&cut);
+        drop(cut);
+        assert_eq!(trial.scheduler.now().ticks(), prefix.at(5));
         assert!(
             !trial.scheduler.cancel(pending_b),
             "cancelled event returned"
         );
-        trial.through(6, seed, None);
-        assert_eq!(trial.scheduler.peek_next().unwrap().id, abandoned_event);
-        assert_eq!(trial.checkpoint(), late_outcome);
+        trial.through(prefix.at(6), seed, None);
+        assert_pending_successor(&mut trial, prefix, abandoned_event);
+        assert!(
+            trial.checkpoint() == replay_late(prefix, seed),
+            "late restore differs from replay"
+        );
     }
 
-    trial = Run::restore(&between_dispatches);
+    let mut trial = Run::restore(&between_dispatches);
+    drop(between_dispatches);
     let next = trial.scheduler.peek_next().unwrap();
     assert_eq!(
         (next.id, next.at.ticks(), next.entity),
-        (pending_b, 5, Some(B))
+        (pending_b, prefix.at(5), Some(B))
     );
-    assert_eq!(trial.scheduler.now().ticks(), 5);
+    assert_eq!(trial.scheduler.now().ticks(), prefix.at(5));
     assert_eq!(trial.scheduler.stats().cancelled_events, 0);
     assert!(
         !trial.scheduler.cancel(abandoned_event),
@@ -362,19 +451,21 @@ fn verify_rollback(replicate: u64) {
         !trial.world.despawn(SUCCESSOR),
         "abandoned generation survived"
     );
-    trial.through(5, seed, None);
-    assert_eq!(
-        trial.checkpoint(),
-        Run::replay(seed, false, None).checkpoint()
+    trial.through(prefix.at(5), seed, None);
+    assert!(
+        trial.checkpoint() == Run::replay(seed, prefix, false, None).checkpoint(),
+        "withdrawn trial differs from tick-zero control"
     );
+    drop(trial);
 
-    trial = Run::restore(&before_tick);
-    assert_eq!(trial.scheduler.now().ticks(), 2);
-    trial.replace_b(pending_b, 4);
-    trial.through(5, seed, None);
-    assert_eq!(
-        trial.checkpoint(),
-        Run::replay(seed, true, None).checkpoint()
+    let mut trial = Run::restore(&before_tick);
+    drop(before_tick);
+    assert_eq!(trial.scheduler.now().ticks(), prefix.at(2));
+    trial.replace_b(pending_b, 4, prefix);
+    trial.through(prefix.at(5), seed, None);
+    assert!(
+        trial.checkpoint() == Run::replay(seed, prefix, true, None).checkpoint(),
+        "rewound early intervention differs from tick-zero replay"
     );
 }
 
@@ -382,6 +473,42 @@ fn verify_rollback(replicate: u64) {
 fn checkpoint_rollbacks_match_full_replay_across_same_tick_dispatch_and_cancellation() {
     for replicate in 9120..9132 {
         println!("replicate {replicate}: checking same-tick rollback and both policies");
-        verify_rollback(replicate);
+        verify_rollback(replicate, SINGLE_PREFIX);
     }
+}
+
+fn verify_matched_workloads(replicates: std::ops::RangeInclusive<u64>) {
+    for prefix in [PrefixRounds(1), PrefixRounds(256), PrefixRounds(4096)] {
+        let first = replicates.start();
+        let last = replicates.end();
+        let count = last - first + 1;
+        for replicate in replicates.clone() {
+            println!("forward depth={} replicate={replicate}", prefix.0);
+            verify_replicate(replicate, prefix);
+        }
+        println!(
+            "forward depth={} seeds={first}..={last} exact_outcomes={}",
+            prefix.0,
+            count * 2
+        );
+        for replicate in replicates.clone() {
+            println!("rollback depth={} replicate={replicate}", prefix.0);
+            verify_rollback(replicate, prefix);
+        }
+        println!(
+            "rollback depth={} seeds={first}..={last} exact_outcomes={}",
+            prefix.0,
+            count * 5
+        );
+    }
+}
+
+#[test]
+fn matched_checkpoint_workload_smoke_agrees() {
+    verify_matched_workloads(9200..=9207);
+}
+
+#[test]
+fn held_out_matched_checkpoint_workloads_agree() {
+    verify_matched_workloads(9400..=9463);
 }
