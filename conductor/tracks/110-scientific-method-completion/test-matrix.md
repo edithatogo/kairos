@@ -4,6 +4,7 @@
 |---|---|---|
 | S01–S04 | Receiving solvers and independent game oracles | [Retirements, bounded receiving APIs and Kuhn/Leduc evidence](../../scientific-completion.md#s01s04-paignia-transfer) |
 | S05–S08 | Independent vectors, statistical fixtures and analytical hazard timing | [Bounded implementations, measured oracle limits and versioned trajectories](../../scientific-completion.md#qualified-s05s10-scopes) |
+| Downstream replay | Locked consumer calls, exact replay records and an unchanged legacy golden | [Paignia, CareOps and standalone cohort receipts](handoff.md#api-inventory-and-downstream-replay--27-november-2026). Paignia matches both provider revisions. CareOps' SplitMix64 arrival golden detects the ChaCha8 trajectory change. |
 | S09–S10 | Nonidentity inference, scalar/batch parity and installed host lifetime tests | ONNX CPU and affine held-out predictions pass. Rust owns the queue worlds used by both host checkers. [Scope and receipts](../../scientific-completion.md#qualified-s05s10-scopes) |
 | S11–S14 | Actual hardware, distributed processes, external FMUs and native file readers | [Metal, CUDA, MPI/gRPC, FMI and native I/O qualification](../../scientific-completion.md#s11-apple-metal-and-cuda-model-qualification) |
 | S15 staged allocator | Same-tick rewind, exact replay, and edited fork isolation through live allocator actions | `cargo test --locked -p kairo-ecs-debug --example staged_allocator_replay` and [reviewed execution](handoff.md#s15-staged-allocator-replay--26-november-2026) |
