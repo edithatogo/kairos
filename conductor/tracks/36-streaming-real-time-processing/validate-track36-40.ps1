@@ -80,13 +80,20 @@ $env:RUSTUP_TOOLCHAIN = if ($useGnuToolchain) { $gnuToolchain } else { $oldRustu
 $env:PYTHONPATH = (Join-Path $repo "python\kairo_gym\src")
 Push-Location $repo
 try {
+    $pythonRelative = if (Test-KairosWindowsHost) { ".venv/Scripts/python.exe" } else { ".venv/bin/python" }
+    $python = Join-Path $repo $pythonRelative
+    & $python -I (Join-Path $repo "scripts/python_runtime.py") --root $repo
+    if ($LASTEXITCODE -ne 0) {
+        throw "Track 36–40 validation requires the verified checkout-local Python 3.15.2."
+    }
+
     $commands = @(
         @{ Name = "streaming check"; Command = @("cargo", "check", "--locked", "-p", "kairo-ecs-streaming", "--tests") },
         @{ Name = "ml check"; Command = @("cargo", "check", "--manifest-path", "crates\kairo-ecs-ml\Cargo.toml", "--all-features", "--tests") },
         @{ Name = "fmi check"; Command = @("cargo", "check", "--manifest-path", "crates\kairo-ecs-fmi\Cargo.toml", "--all-features", "--tests") },
         @{ Name = "debug check"; Command = @("cargo", "check", "--manifest-path", "crates\kairo-ecs-debug\Cargo.toml", "--tests") },
-        @{ Name = "kairo_gym unittest"; Command = @("python", "-m", "unittest", "discover", "-s", "python\kairo_gym\tests") },
-        @{ Name = "cloud offline validator"; Command = @("python", "cloud\validate_cloud_hpc.py") },
+        @{ Name = "kairo_gym unittest"; Command = @($python, "-m", "unittest", "discover", "-s", (Join-Path $repo "python/kairo_gym/tests")) },
+        @{ Name = "cloud offline validator"; Command = @($python, (Join-Path $repo "cloud/validate_cloud_hpc.py")) },
         @{ Name = "time travel demo validator"; Command = @("node", "website\time-travel-demo\validate-demo.mjs") }
     )
 
@@ -120,7 +127,6 @@ try {
         }
     }
 
-    $invalidExperiment = Join-Path $repo "k8s\operator\invalid-experiment.validation.json"
     $invalidExperimentJson = @{
         kind = "KairoECSExperiment"
         spec = @{
@@ -133,16 +139,24 @@ try {
         }
     } | ConvertTo-Json -Depth 8
     $utf8NoBom = New-Object System.Text.UTF8Encoding -ArgumentList $false
-    [System.IO.File]::WriteAllText($invalidExperiment, $invalidExperimentJson, $utf8NoBom)
     $previousErrorActionPreference = $ErrorActionPreference
-    $ErrorActionPreference = "Continue"
-    & python "k8s\operator\kairoecs_operator.py" --experiment $invalidExperiment
-    $operatorExit = $LASTEXITCODE
-    $ErrorActionPreference = $previousErrorActionPreference
-    Remove-Item -LiteralPath $invalidExperiment -Force
-    if ($operatorExit -eq 0) {
+    $invalidExperiment = New-TemporaryFile
+    try {
+        [System.IO.File]::WriteAllText($invalidExperiment.FullName, $invalidExperimentJson, $utf8NoBom)
+        $ErrorActionPreference = "Continue"
+        $operator = Join-Path $repo "k8s/operator/kairoecs_operator.py"
+        $operatorOutput = & $python -I $operator --experiment $invalidExperiment.FullName 2>&1
+        $operatorExit = $LASTEXITCODE
+    }
+    finally {
+        $ErrorActionPreference = $previousErrorActionPreference
+        Remove-Item -LiteralPath $invalidExperiment.FullName -Force
+    }
+    $terminalError = [string]($operatorOutput | Select-Object -Last 1)
+    if ($operatorExit -ne 1 -or $terminalError -cne "ValueError: spec.parallelism must be greater than zero") {
         throw "Kubernetes operator validation did not reject invalid parallelism"
     }
+    Write-Host "Kubernetes operator rejected invalid parallelism."
 
     if (-not $SkipCargoTests) {
         Write-Host "==> cargo test probes"
