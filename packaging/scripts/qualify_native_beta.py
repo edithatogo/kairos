@@ -61,8 +61,8 @@ def unpack(package: Path, directory: Path) -> None:
 
 
 def make_c_archive(
-    cargo: tuple[str, ...], ffi_crate: str, work: Path, dist: Path, suffix: str,
-) -> Path:
+    cargo: tuple[str, ...], ffi_crate: str, work: Path, package: Path, suffix: str,
+) -> None:
     link = ("--", "-Clink-arg=-Wl,-install_name,@rpath/libkairo_ecs_ffi.dylib") if suffix == ".dylib" else ()
     built = output(
         *cargo, "rustc", "--release", "--locked", "--no-default-features", "-p", ffi_crate,
@@ -81,11 +81,9 @@ def make_c_archive(
     shutil.copyfile(libraries[0], c_stage / "lib" / libraries[0].name)
     shutil.copyfile(ROOT / "include/kairo_ecs.h", c_stage / "include/kairo_ecs.h")
     shutil.copyfile(ROOT / LICENSE_NAME, c_stage / LICENSE_NAME)
-    path = dist / "kairos-c-abi.tar.gz"
-    with tarfile.open(path, "w:gz") as bundle:
+    with tarfile.open(package, "w:gz") as bundle:
         for member in sorted(c_stage.iterdir()):
             bundle.add(member, arcname=member.name)
-    return path
 
 
 def run_installed_c(abi: Path, library: Path, clean: Path, env: dict) -> None:
@@ -311,7 +309,16 @@ def run_installed_careops(
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", required=True, type=Path)
-    output_root = parser.parse_args().output.resolve()
+    parser.add_argument("--release-version", help="Version a beta candidate, for example 0.4.0-beta.1")
+    args = parser.parse_args()
+    output_root = args.output.resolve()
+    python_version = None
+    if args.release_version is not None:
+        number = r"(?:0|[1-9][0-9]*)"
+        version = re.fullmatch(rf"({number}\.{number}\.{number})-beta\.({number})", args.release_version)
+        if version is None:
+            parser.error("--release-version expects a version such as 0.4.0-beta.1")
+        python_version = f"{version[1]}b{version[2]}"
     cfg = json.loads(PROFILE.read_text(encoding="utf-8"))
     require(cfg["c_abi"] == 1, "The installed C and Python cases qualify ABI v1")
     require(platform.python_version() == cfg["python"], "Qualification requires the profiled CPython version")
@@ -339,17 +346,44 @@ def main() -> None:
     os.environ["CARGO_PROFILE_DEV_DEBUG"] = "0"
     os.environ["CARGO_INCREMENTAL"] = "0"
 
-    sdk_package = dist / "kairos-rust-sdk.tar.gz"
+    sdk_name = f"kairos-rust-sdk-{args.release_version}" if python_version else "kairos-rust-sdk"
+    c_name = f"kairos-c-abi-{args.release_version}-{target}" if python_version else "kairos-c-abi"
+    sdk_package = dist / f"{sdk_name}.tar.gz"
+    c_package = dist / f"{c_name}.tar.gz"
     archive(ROOT, head, sdk_package, "Cargo.toml", "Cargo.lock", "crates", LICENSE_NAME)
-    c_package = make_c_archive(cargo, cfg["ffi_crate"], work, dist, ".dylib" if sys.platform == "darwin" else ".so")
+    make_c_archive(
+        cargo, cfg["ffi_crate"], work, c_package,
+        ".dylib" if sys.platform == "darwin" else ".so",
+    )
     python_source = work / "python-source"
     python_archive = work / "python-source.tar.gz"
     archive(ROOT, head, python_archive, "bindings/python")
     unpack(python_archive, python_source)
-    run(sys.executable, "-Im", "build", "--wheel", "--no-isolation", "--outdir", dist, python_source / "bindings/python")
+    python_project = python_source / "bindings/python"
+    build_env = None
+    if python_version:
+        manifest = python_project / "pyproject.toml"
+        contents = manifest.read_text(encoding="utf-8")
+        sections = re.split(r"(?=^\[)", contents, flags=re.MULTILINE)
+        for index, section in enumerate(sections):
+            if section.startswith("[project]\n"):
+                sections[index], count = re.subn(
+                    r"^version\s*=.*$", f'version = "{python_version}"', section, flags=re.MULTILINE,
+                )
+                require(count == 1, "Expected one Python project version")
+                break
+        manifest.write_text("".join(sections), encoding="utf-8")
+        require(read_toml(manifest)["project"]["version"] == python_version, "Python project version differs")
+        build_env = {**os.environ, "SOURCE_DATE_EPOCH": output("git", "show", "-s", "--format=%ct", head).strip()}
+    run(
+        sys.executable, "-Im", "build", "--wheel", "--no-isolation", "--outdir", dist, python_project,
+        env=build_env,
+    )
     wheels = list(dist.glob("kairo_ecs-*-py3-none-any.whl"))
     require(len(wheels) == 1, "Expected one Python adapter wheel")
     wheel = wheels[0]
+    if python_version:
+        require(wheel.name == f"kairo_ecs-{python_version}-py3-none-any.whl", "Python wheel version differs")
     digests = {artifact.name: sha256(artifact) for artifact in (sdk_package, c_package, wheel)}
     (dist / "SHA256SUMS").write_text(
         "".join(f"{digest}  {name}\n" for name, digest in sorted(digests.items())), encoding="utf-8",
@@ -391,6 +425,8 @@ def main() -> None:
         "platform": platform.platform(),
         "rustc": rustc.splitlines(),
         "python": platform.python_version(),
+        **({"release_version": args.release_version, "python_distribution_version": python_version}
+           if python_version else {}),
         "python_loader_rejections": loader_rejections,
         "c_abi": cfg["c_abi"],
         "license": "Apache-2.0",
