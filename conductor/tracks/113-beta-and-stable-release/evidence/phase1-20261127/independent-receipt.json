@@ -1,0 +1,187 @@
+{
+  "c_abi_and_python": {
+    "actual": [
+      {
+        "path": "/Volumes/PortableSSD/kairos-beta-phase1.Mm7HWc/independent/evidence/c-trace.csv",
+        "sha256": "6565d436ac5f46091b6271390efeb63d5e41ee99ed059f06a27d5a11776d7c0d"
+      },
+      {
+        "path": "/Volumes/PortableSSD/kairos-beta-phase1.Mm7HWc/independent/evidence/python-trace.csv",
+        "sha256": "6565d436ac5f46091b6271390efeb63d5e41ee99ed059f06a27d5a11776d7c0d"
+      }
+    ],
+    "c_consumer_binary": {
+      "path": "/Volumes/PortableSSD/kairos-beta-phase1.Mm7HWc/independent/build/c/abi-consumer",
+      "sha256": "d008f8738070ece580acc6f9169dab62f2faf44097cbd66fbb7bf53693dc6f7b"
+    },
+    "expected": {
+      "path": "/Volumes/PortableSSD/kairos-beta-phase1.Mm7HWc/independent/model/abi-expected.csv",
+      "sha256": "6565d436ac5f46091b6271390efeb63d5e41ee99ed059f06a27d5a11776d7c0d"
+    },
+    "last_tick": 11,
+    "lifecycle": "Duplicate cancellation, retirement after reset, free/close, and Python no-selection fail-closed.",
+    "native_abi": 1,
+    "order": [
+      "front",
+      "lead",
+      "tie-b",
+      "tie-a",
+      "late-priority",
+      "tail"
+    ],
+    "python_distribution": "kairo-ecs 0.4.0b1"
+  },
+  "candidate": "0.4.0-beta.1",
+  "commands_and_exits": {
+    "c": {
+      "exit": 0,
+      "log": "/Volumes/PortableSSD/kairos-beta-phase1.Mm7HWc/independent/evidence/c.log",
+      "log_sha256": "f5cde9c33650c10a1fcb110fab263555d8eafda1bd6e2e33eaa9102c9448a82a"
+    },
+    "ingress": {
+      "exit": 0,
+      "log": "/Volumes/PortableSSD/kairos-beta-phase1.Mm7HWc/independent/evidence/ingress.log",
+      "log_sha256": "05fdcf30c7923758463dfb91667a84bb312ec0198d681d231202c0c9443ba5b4"
+    },
+    "python": {
+      "exit": 0,
+      "log": "/Volumes/PortableSSD/kairos-beta-phase1.Mm7HWc/independent/evidence/python.log",
+      "log_sha256": "c1b0101bc161fc27af7789ae5c2e1ee2db93ceda558a9575efea5d571ee54851"
+    },
+    "replay-compare": {
+      "exit": 0,
+      "log": "/Volumes/PortableSSD/kairos-beta-phase1.Mm7HWc/independent/evidence/replay-compare.log",
+      "log_sha256": "88553a4607c376bb2e9d6875a885942af61bc87e420c1badf6fd738d0f561de1"
+    },
+    "rust": {
+      "exit": 0,
+      "log": "/Volumes/PortableSSD/kairos-beta-phase1.Mm7HWc/independent/evidence/rust.log",
+      "log_sha256": "206d49aa1a07ad4682783ebdda7105a7f3327c38baa82a8d3ee2be36180f0bcb"
+    }
+  },
+  "frozen_at": "2026-11-27T01:32:12+1000",
+  "held_out_rust": {
+    "actual": [
+      {
+        "path": "/Volumes/PortableSSD/kairos-beta-phase1.Mm7HWc/independent/evidence/rust-trace-1.csv",
+        "sha256": "e63c9616d9ebc8e2e4a57a95581d88951dc1b0eef735412819751b7f204445ff"
+      },
+      {
+        "path": "/Volumes/PortableSSD/kairos-beta-phase1.Mm7HWc/independent/evidence/rust-trace-2.csv",
+        "sha256": "e63c9616d9ebc8e2e4a57a95581d88951dc1b0eef735412819751b7f204445ff"
+      }
+    ],
+    "byte_identical_process_replays": 2,
+    "consumer_binary": {
+      "path": "/Volumes/PortableSSD/kairos-beta-phase1.Mm7HWc/independent/build/rust/aarch64-apple-darwin/debug/held-out-loading-dock",
+      "sha256": "0ca57443995cb15bcd444d8e3f3dc71ac409a8fcb8c7a0812c63f428bf8c6301"
+    },
+    "consumer_lock": {
+      "path": "/Volumes/PortableSSD/kairos-beta-phase1.Mm7HWc/independent/model/Cargo.lock",
+      "sha256": "e9079b6013230e8ccab0f71355b11d560b1a8db38820e8edf001abb74a759d32"
+    },
+    "events": {
+      "cancelled": 1,
+      "dispatched": 11,
+      "pending": 0,
+      "scheduled": 12
+    },
+    "expected": {
+      "path": "/Volumes/PortableSSD/kairos-beta-phase1.Mm7HWc/independent/model/expected.csv",
+      "sha256": "e63c9616d9ebc8e2e4a57a95581d88951dc1b0eef735412819751b7f204445ff"
+    },
+    "external_lock_entries": 20,
+    "independent_compile": true,
+    "last_tick": 12,
+    "resolved_crates": [
+      "kairo-ecs-core",
+      "kairo-ecs-des",
+      "kairo-ecs-rng",
+      "kairo-ecs-state",
+      "kairo-ecs-types"
+    ],
+    "resolved_tree": {
+      "path": "/Volumes/PortableSSD/kairos-beta-phase1.Mm7HWc/independent/evidence/rust-tree.txt",
+      "sha256": "c208831d7281fa7ff27df949a5959ad1ed879a153e51682890bd70b4b0061a08"
+    },
+    "scenario": "One capacity-one loading dock, five served parcels, and one pre-dispatch withdrawal.",
+    "service_order": [
+      "A",
+      "B",
+      "C",
+      "E",
+      "D"
+    ],
+    "stochastic_seed": null
+  },
+  "host": {
+    "c_compiler": "Apple clang 21.0.0 (clang-2100.4.1.1)",
+    "cargo": "1.99.1 (5f94df478 2026-08-27)",
+    "hardware": "Apple M1 Max arm64",
+    "interpreters": {
+      "CPython": "3.15.2 final",
+      "base_executable": "/opt/homebrew/opt/python@3.15/bin/python3.15",
+      "installed_consumer": "/Volumes/PortableSSD/kairos-beta-phase1.Mm7HWc/independent/installed/python/bin/python",
+      "pip": "26.2.2"
+    },
+    "os": "macOS 27.2.1 (26B131), Darwin 27.2.0",
+    "rustc": "1.99.1 (58cf8f9c3 2026-10-13)",
+    "same_physical_host_as_producer": true,
+    "target": "aarch64-apple-darwin"
+  },
+  "inputs": {
+    "artifact_ingress": {
+      "path": "/Volumes/PortableSSD/kairos-beta-phase1.Mm7HWc/independent/evidence/artifact-ingress.json",
+      "sha256": "f3dbc47a96fd52bb7ea559c2895397cc0f7903a1c647ee929680e64e4249aa91"
+    },
+    "artifact_manifest": {
+      "path": "/Volumes/PortableSSD/kairos-beta-phase1.Mm7HWc/independent/artifacts/SHA256SUMS",
+      "sha256": "b563bcc45620126dc849b09be42030126aed6e0ebe4ae5754bf5bcf5a6c466c8"
+    },
+    "artifact_sha256": {
+      "kairo_ecs-0.4.0b1-py3-none-any.whl": "410463ffcc79b6a1fbd79bd0fe7d1f89c39015be1ebceff0a549d9f70782b810",
+      "kairos-c-abi-0.4.0-beta.1-aarch64-apple-darwin.tar.gz": "74dae4ceb73e44f98a8bcd90b81f815a10c4284e0d3660c0179753886d8ddedb",
+      "kairos-rust-sdk-0.4.0-beta.1.tar.gz": "ede012640c3e3fb0f5ace4fe6c99525aef60565be8246f8d138d198b95a383ee"
+    },
+    "fixture_manifest": {
+      "path": "/Volumes/PortableSSD/kairos-beta-phase1.Mm7HWc/independent/evidence/frozen-model.sha256",
+      "sha256": "742a48744ab9adcfb4a07d412da26e7bbd2a079d137f0356a1ed81b2cda15895"
+    },
+    "installed_sha256": {
+      "installed/abi/LICENSE-APACHE": "2191d05c6ee7c145480916b745bd020484adb61653be943c43cff10bc22927a1",
+      "installed/abi/include/kairo_ecs.h": "140d1e9d2860f2cc16a9ee39b235c9476a5add9a87913eed27244da663d69a89",
+      "installed/abi/lib/libkairo_ecs_ffi.dylib": "75a6bfecad6c857fad7598a86c960905fc8992a6a67075846cf549fbbe662857",
+      "installed/sdk/Cargo.lock": "95276ae2835468f496b6474cea153af8eb7ccbd681eb692db35d3aeb263658d4",
+      "installed/sdk/LICENSE-APACHE": "2191d05c6ee7c145480916b745bd020484adb61653be943c43cff10bc22927a1"
+    },
+    "producer_receipt": {
+      "path": "/Volumes/PortableSSD/kairos-beta-phase1.Mm7HWc/independent/evidence/producer-installed-native-receipt.json",
+      "sha256": "724bda47ce0d7d85c350f40edce68ec43c48486c88b9427be2f75d4f97b7c1fb"
+    },
+    "protocol": {
+      "path": "/Volumes/PortableSSD/kairos-beta-phase1.Mm7HWc/independent/model/protocol.md",
+      "sha256": "2990261e108e7046ff243d10b04023270d1f9e2f9eb5f49c211affcd40fc155d"
+    },
+    "runner_manifest": {
+      "path": "/Volumes/PortableSSD/kairos-beta-phase1.Mm7HWc/independent/evidence/runner.sha256",
+      "sha256": "be164b31112f38441e324150525a1675699fc09539afd0ec7cf7eba66473287b"
+    },
+    "rust_model_source": {
+      "path": "/Volumes/PortableSSD/kairos-beta-phase1.Mm7HWc/independent/model/src/main.rs",
+      "sha256": "219cf822268956210e3ab03d9c8a6d4dc72d98c75a5461b9aa1afd9c34150558"
+    }
+  },
+  "pending_outside_receipt": [
+    "Independent hardware and the required hosted platform matrix.",
+    "Two reproducible consumer workflows and the documented beta-use period.",
+    "Migration and upgrade/rollback review after the producer supplies its exact source and proof.",
+    "Release decision and publication."
+  ],
+  "phase": 1,
+  "receipt_scope": "Independent same-host macOS ARM64 offline consumer installation and deterministic replay.",
+  "recorded_at": "2026-11-27T01:36:27+10:00",
+  "source_commit": "2f6ce9b0a9c944c0e019f789bd66bd0a69cd35cb",
+  "status": "pass",
+  "track": 113,
+  "working_directory": "/Volumes/PortableSSD/kairos-beta-phase1.Mm7HWc/independent"
+}

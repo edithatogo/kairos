@@ -1,5 +1,79 @@
 # Handoff
 
+## Phase 1 qualification — 27 November 2026
+
+The local `0.4.0-beta.1` candidate contains a locked Rust SDK archive, a
+target-specific C ABI v1 archive and the CPython 3.15.2 wheel
+`kairo_ecs-0.4.0b1-py3-none-any.whl`. The SDK and ABI archives retain the
+installed and verified bytes from `2f6ce9b0a9c944c0e019f789bd66bd0a69cd35cb`,
+based on main `7cd0b182`. The packaging-only correction
+`88d6556bacb3953e9b1b7c93be9baf87dcb02903` rebuilt the wheel and reran
+the affected C and Python checks. The installed distribution metadata,
+`kairo_ecs.__version__` and `self_check()["version"]` all report `0.4.0b1`.
+[Migration](phase1-migration.md) ·
+[Candidate profile receipt](evidence/phase1-20261127/profiles.json).
+
+### Installed workflows and held-out model
+
+- The packaged SDK built a separate consumer and ran the pinned public
+  CareOps capacity-one contention case at
+  `6810aaaa38229b725a9fe0f99a0a6c1d8693ebd9`. The test observed one active
+  lease and a waiting request that received the lease after release.
+- An independent installer on the same Apple M1 Max verified the original
+  archive digests, installed from them in separate directories and built the
+  locked offline loading-dock model. The oracle was frozen before execution. Both
+  runs matched the full trace. Parcels A, B, C, E and D completed in that
+  order, X withdrew before dispatch, and at tick 12 the 11 dispatched events
+  left an empty queue. Fresh C and Python installs reproduced exact ordering
+  across six dispatch prefixes and exercised cancellation, reset and handle
+  lifetime. The reviewer found the original wheel's runtime version mismatch.
+  The corrected wheel has a separate independent readback tied to its
+  digest. The retained SDK and C digests are identical to the independently
+  tested bytes. [Frozen model](evidence/phase1-20261127/model/protocol.md) ·
+  [Original independent receipt](evidence/phase1-20261127/independent-receipt.json) ·
+  [Corrected wheel recheck](evidence/phase1-20261127/independent-corrected-wheel.json).
+
+To replay the independent Rust model, copy its `model/` directory into a
+new consumer directory. Extract the verified SDK under `installed/sdk/` at
+the same level as `model/`. From `model/`, run
+`rustup run 1.99.1 cargo run --locked --offline --quiet > actual.csv` and
+`cmp expected.csv actual.csv`. Keep the lock and oracle paired with the
+[frozen inputs](evidence/phase1-20261127/frozen-model.sha256).
+
+### Upgrade, rollback and recovery
+
+Fresh processes ran the verified Phase 0 `0.1.0` pair, the `0.4.0b1` pair
+and the original pair again. An incoming ABI archive cut short at 32 bytes
+failed digest verification before installation. The baseline still ran
+after that failure. Atomic local launcher switches selected the candidate
+and restored the original wheel and library digests. All successful runs
+dispatched at ticks 6 and 9 with one cancellation and zero pending events.
+[macOS upgrade receipt](evidence/phase1-20261127/upgrade-macos-arm64.json) ·
+[Ubuntu upgrade receipt](evidence/phase1-20261127/upgrade-linux-amd64.json).
+
+The verified published alpha source and the extracted beta SDK both ran a
+locked Rust seed probe. Their four draws differed as expected. Switching
+back to the alpha source reproduced the old outputs byte for byte. The
+extracted beta SDK passed both the existing mid-buffer RNG checkpoint
+round-trip and incompatible-state rejection. The
+[migration notes](phase1-migration.md#replay-and-compatibility) define the
+replay boundary for consumers.
+
+### Phase decision
+
+The local qualification packet is ready for integration review. The documented
+beta-use period and full candidate release-tier platform, security and
+provenance checks remain open. The unversioned artifacts from the main
+[hosted installation run](https://github.com/edithatogo/kairos/actions/runs/45844633773)
+establish the same base runtime on Ubuntu 24.04 x86-64 and macOS 15 ARM64.
+The versioned local installs used macOS 27.2.1 on ARM64 and Ubuntu 24.04
+x86-64 in Apple Container with Rosetta. Both builds produced identical
+SDK and final wheel digests and target-specific C archives. The
+[Track 109 matrix](../109-rust-only-runtime/handoff.md#adapter-profile-qualification--27-november-2026)
+records the additional adapter profiles.
+
+Publication requires a separate maintainer decision.
+
 ## Native core v1 decision — 25 November 2026
 
 The independent engineering review accepts the `native-core-v1` qualification

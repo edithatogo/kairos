@@ -15,6 +15,8 @@ Retire every executable non-Rust simulation core immediately and qualify support
 - [x] 109.1.1: Freeze native handle/event/RNG/error/schema contracts with ABI and lifetime tests for [native-core-v1](../../release/beta-scope.md).
 - [ ] 109.1.2: Generate or consolidate adapters using C ABI/PyO3/wasm-bindgen; qualify Python, TypeScript/Wasm, C#, R, Julia and Go separately.
   The CPython 3.15.2 adapter is accepted for the two native-core-v1 targets.
+  [The local adapter matrix](handoff.md#adapter-profile-qualification--27-november-2026)
+  records packaged Node/browser Wasm and .NET checks, plus the R, Julia and Go data and failure boundaries.
 - [x] 109.1.3: Package clean artefacts and run installed-artifact dispatch, cancellation, replay and ownership tests for both native-core-v1 platforms.
 - [x] 109.1.4: Verify the candidate examples and package metadata name the scoped APIs and fail when required native artefacts or model capabilities are absent.
 - [ ] 109.1.review: Independently review this phase, apply accepted fixes, execute the named oracles and record the next-phase decision.

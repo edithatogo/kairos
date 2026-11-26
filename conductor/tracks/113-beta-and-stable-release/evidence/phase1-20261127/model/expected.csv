@@ -1,0 +1,13 @@
+tick,sequence,parcel,action,active,waiting,available
+1,0,A,admit,A,0,0
+2,1,B,queue,A,1,0
+2,2,C,queue,A,2,0
+3,6,X,withdraw,A,2,0
+5,7,A,finish,B,1,0
+5,3,E,queue,B,2,0
+5,4,D,queue,B,3,0
+8,8,B,finish,C,2,0
+9,9,C,finish,E,1,0
+11,10,E,finish,D,0,0
+12,11,D,finish,-,0,1
+final,12,12,11,1,0

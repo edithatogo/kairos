@@ -1,0 +1,67 @@
+{
+  "baseline": {
+    "install_receipt_sha256": "bdf06ca4ece1be84f63cda9793b9a9be5634e9b1e3dcd8a84aef3a50bb7ced88",
+    "library": "/qa/rollback-final-linux-amd64/baseline/abi/lib/libkairo_ecs_ffi.so",
+    "library_sha256": "64041fb50116f8139da25cb07eb333e374961e82bf3f82d15fa274930c57d2f8",
+    "source_commit": "e2875387ce45c34cd19716ea66f0102251a6aa6f",
+    "target": "x86_64-unknown-linux-gnu",
+    "version": "0.1.0",
+    "wheel_sha256": "7595df567c16dc5ced1bfdf866f93e552a5e8a187da2257d4e052512d3b10286"
+  },
+  "candidate": {
+    "install_receipt_sha256": "06178fdb6784cd3074cc8c1ac3cfd7b2b61c477d4aa35d535b719f5cf4d0ec76",
+    "library": "/qa/rollback-final-linux-amd64/candidate/abi/lib/libkairo_ecs_ffi.so",
+    "library_sha256": "9122256d1300b8308cf194f9b42bba374bcccc40b2c509f82a9a0999274a3a6a",
+    "source_commit": "88d6556bacb3953e9b1b7c93be9baf87dcb02903",
+    "target": "x86_64-unknown-linux-gnu",
+    "version": "0.4.0b1",
+    "wheel_sha256": "5c9ac69fcfba97bdd5096e608830309bc3e04c891b86387850de7bda4bc22e6c"
+  },
+  "initial": {
+    "stats": {
+      "cancelled_events": 1,
+      "current_time_ticks": 9,
+      "dispatched_events": 2,
+      "pending_events": 0,
+      "scheduled_events": 3
+    },
+    "trace": [
+      6,
+      9
+    ],
+    "version": "0.1.0"
+  },
+  "interrupted_staging": "truncated ABI archive rejected before installation; baseline remained active and replayed",
+  "platform": "Linux-6.18.56-x86_64-with-glibc2.39",
+  "probe_sha256": "fab642e08a9e6cd78299f8ac5922056cdc3e3d258debaa63982ef073b210b0fe",
+  "python": "3.15.2",
+  "rolled_back": {
+    "stats": {
+      "cancelled_events": 1,
+      "current_time_ticks": 9,
+      "dispatched_events": 2,
+      "pending_events": 0,
+      "scheduled_events": 3
+    },
+    "trace": [
+      6,
+      9
+    ],
+    "version": "0.1.0"
+  },
+  "status": "pass",
+  "upgraded": {
+    "stats": {
+      "cancelled_events": 1,
+      "current_time_ticks": 9,
+      "dispatched_events": 2,
+      "pending_events": 0,
+      "scheduled_events": 3
+    },
+    "trace": [
+      6,
+      9
+    ],
+    "version": "0.4.0b1"
+  }
+}
