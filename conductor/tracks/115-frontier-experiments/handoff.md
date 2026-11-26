@@ -1,5 +1,53 @@
 # Handoff
 
+## Six-workload agreement and resource blocker — 27 November 2026
+
+The scaled fixture was reviewed and frozen as `149d2535586c5966cefed43506f3e3bf6a05cba5`
+before opening replicates 9400–9463. Both checkpoint and fresh tick-zero
+strategies agreed exactly on scheduler and world bytes, model state, addressed
+RNG checkpoints, and ordered dispatches with IDs and raw draws. The checker
+also verified the scaled clocks, the sole pending successor event's full
+identity, stale-handle behavior, and the two RNG controls. The smoke batch
+9200–9207 passed first. Both original depth-one selectors passed from the
+frozen commit. [Exact commands](test-matrix.md#scaled-output-agreement).
+
+| Prefix rounds | Forward outcomes matched | Rollback outcomes matched |
+|---:|---:|---:|
+| 1 | 128 | 320 |
+| 256 | 128 | 320 |
+| 4096 | 128 | 320 |
+| Total | 384 | 960 |
+
+The correctness tests used the locked optimized `engine-checkpoint` target,
+Rust and Cargo 1.99.1 (`aarch64-apple-darwin`), and macOS 27.2.1. The
+optimized test binary SHA-256 is
+`85849d7a3f8e831ea6f09117b4867cab8691d26df3fb67e26f868b1ff6720cc6`.
+All four selectors exited zero. Logs, exact working directory, lock and
+source digests, and host reads are retained under `/Users/doughnut/.codex/worktrees/kairos-t115-rollback.pOb8Cf/comparison.vlagNp/evidence`.
+
+| Receipt | SHA-256 |
+|---|---|
+| `held-out.log` | `3d9dcedf9c47e0c5384a392bd2ebc1234675936c22bf3d39c8b11b6c5104b5c4` |
+| `smoke.log` | `f1f803ce07721de9097c7f29add0f60f03bb9d70f32a2bebcf4f0fbd3f692bda` |
+| `frozen-forward-regression.log` | `571559439b2132c3553beb7f7e91cf307bb4f6a5ac1ae1a8535813abc2b54082` |
+| `frozen-rollback-regression.log` | `5f86173ac5551530190f7a3f628eb72e1bd07ca697326380d201297431bf5a12` |
+| `host-preflight.log` | `2f49dd1ed9c3724ca09132a4cd6381c837c72cb6d4ecaae042a0b9f58220dfc1` |
+| `host-recheck.log` | `7e9c511918c197a2022cdab32640c92bc41eeae06832e60ebaba62b001004479` |
+
+**Elapsed time and peak RSS are blocked.** The 10-logical-CPU host reported
+0.0% CPU idle in both `top` samples at 03:46 AEST and in both samples at
+03:51 AEST after the tests exited. The Android emulator processes still
+consumed several CPU cores. Every workload has zero of 20 paired
+observations for each resource endpoint. The resource pass requires an idle
+host and the protocol's fresh-process runner for the two strategies, including
+canonical digest verification and the paired sampling schedule.
+[Matched protocol](branching-protocol.md#matched-timing-and-memory-comparison).
+
+The work is local to `codex/track115-adversarial-rollback-20261127`.
+GitHub returned `7cd0b182dda61949e8f17592e7d78def523337fd`
+for `main` and no matching remote branch at this checkpoint. Track 115
+remains In Progress.
+
 ## CPU rollback and matched resource protocol — 27 November 2026
 
 All 12 added replicates (9120–9131) matched fresh tick-zero runs. Both late
