@@ -1,5 +1,44 @@
 # Handoff
 
+## CPU rollback and matched resource protocol — 27 November 2026
+
+All 12 added replicates (9120–9131) matched fresh tick-zero runs. Both late
+restores recovered the tick-5 clock, kept B cancelled and preserved the
+live tick-7 event handle. The successor's service draws matched full replay.
+Rewinding before cancellation recovered B's pending service and discarded
+the speculative successor and its queued event. Rewinding to tick 2
+allowed the earlier routing intervention. The 12 forward replicates and both RNG controls
+also passed. [Fixture and exact selectors](branching-protocol.md#run).
+
+Independent review by Codex reviewer `01a218b5-9298-7492-ae82-ef5ea46e1d15`
+required direct clock and pending-handle checks, matching replay horizons,
+and explicit cut boundaries, seed order and state lifetimes. All four
+findings were addressed. A second run from the frozen source export with a
+separate target reproduced both tests on the same macOS ARM64 host.
+
+Both runs used Rust and Cargo 1.99.1 on macOS 27.2.1 and exited zero.
+
+```bash
+rustup run 1.99.1 cargo test --locked --offline -p kairo-ecs-bench \
+  --features engine-checkpoint --test held_out_checkpoint_branching -- \
+  --nocapture --test-threads=1
+```
+
+The input is base `7cd0b182dda61949e8f17592e7d78def523337fd` plus the
+frozen fixture and protocol patch, SHA-256
+`af7df875cf516f4adaa699188af199e1f3ca3c503c211b4d3d04f36a3a4aec91`.
+The before/after source and lock SHA-256s and exact working directories
+are in the logs under `/Users/doughnut/.codex/worktrees/kairos-t115-rollback.pOb8Cf/evidence`.
+
+| Receipt | SHA-256 |
+|---|---|
+| `rollback-primary.log` | `0c5bccfe7a78869edbd14c8f1a560a7c24e36089a5e40a41b72883ae7e1d83c5` |
+| `rollback-reproduced.log` | `b0ac4c926753b70e59214e844cc572521ed879aa5a66fc6f5ca0c4093130be4f` |
+
+The six resource workloads use matched outputs, paired elapsed time and peak
+RSS. Timing, memory, planner and hybrid evaluation remain open. Track 115
+remains In Progress. [Matched comparison](branching-protocol.md#matched-timing-and-memory-comparison).
+
 ## CPU checkpoint branching — 26 November 2026
 
 The [protocol and fixture](branching-protocol.md) were frozen together in

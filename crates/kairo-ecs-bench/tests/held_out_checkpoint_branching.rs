@@ -68,14 +68,14 @@ impl Run {
         })
     }
 
-    fn replace_b(&mut self, pending_service: EventId) {
+    fn replace_b(&mut self, pending_service: EventId, routing_tick: u128) {
         assert!(self.scheduler.cancel(pending_service));
         assert!(self.world.despawn(B));
         assert_eq!(self.services.remove(&B), Some(1));
         let successor = self.world.spawn();
         assert_eq!(successor, SUCCESSOR);
         self.services.insert(successor, 0);
-        self.schedule(4, successor, ROUTING);
+        self.schedule(routing_tick, successor, ROUTING);
         self.schedule(5, successor, SERVICE);
     }
 
@@ -85,27 +85,32 @@ impl Run {
             .peek_next()
             .is_some_and(|next| next.at.ticks() <= tick)
         {
-            let event = self.scheduler.step().into_dispatched().unwrap();
-            let entity = event.entity.unwrap();
-            assert!(self.world.is_alive(entity), "stale dispatch: {event:?}");
-            let purpose = match event.kind {
-                SERVICE => {
-                    *self.services.get_mut(&entity).unwrap() += 1;
-                    "service"
-                }
-                ROUTING => "routing",
-                kind => panic!("unexpected event kind: {kind:?}"),
-            };
-            let stream = match global.as_deref_mut() {
-                Some(stream) => stream,
-                None => self.streams.entry((entity, purpose)).or_insert_with(|| {
-                    DeterministicStream::from_entity_purpose(seed, entity, purpose)
-                }),
-            };
-            let word = stream.word_pos();
-            let raw = stream.next_u64();
-            self.draws.push(Draw { event, word, raw });
+            self.dispatch(seed, global.as_deref_mut());
         }
+    }
+
+    fn dispatch(&mut self, seed: u64, global: Option<&mut DeterministicStream>) {
+        let event = self.scheduler.step().into_dispatched().unwrap();
+        let entity = event.entity.unwrap();
+        assert!(self.world.is_alive(entity), "stale dispatch: {event:?}");
+        let purpose = match event.kind {
+            SERVICE => {
+                *self.services.get_mut(&entity).unwrap() += 1;
+                "service"
+            }
+            ROUTING => "routing",
+            kind => panic!("unexpected event kind: {kind:?}"),
+        };
+        let stream = match global {
+            Some(stream) => stream,
+            None => self
+                .streams
+                .entry((entity, purpose))
+                .or_insert_with(|| DeterministicStream::from_entity_purpose(seed, entity, purpose)),
+        };
+        let word = stream.word_pos();
+        let raw = stream.next_u64();
+        self.draws.push(Draw { event, word, raw });
     }
 
     fn checkpoint(&self) -> Checkpoint {
@@ -143,7 +148,7 @@ impl Run {
         let mut global = global;
         run.through(2, seed, global.as_deref_mut());
         if replace_b {
-            run.replace_b(cancel);
+            run.replace_b(cancel, 4);
         }
         run.through(5, seed, global);
         run
@@ -173,7 +178,7 @@ fn verify_replicate(replicate: u64) {
 
     let mut control = Run::restore(&first_cut);
     let mut intervention = Run::restore(&first_cut);
-    intervention.replace_b(cancel);
+    intervention.replace_b(cancel, 4);
     intervention.through(4, seed, None);
     control.through(4, seed, None);
     assert_eq!(control.scheduler.now().ticks(), 2);
@@ -282,4 +287,101 @@ fn checkpoint_branches_match_full_replay_with_addressed_streams() {
         }
     }
     assert!(failures.is_empty(), "failed replicates: {failures:?}");
+}
+
+fn verify_rollback(replicate: u64) {
+    let seed = DeterministicStream::from_seed_u64(ROOT_SEED, replicate).next_u64();
+    let (mut trial, pending_b) = Run::initial();
+    trial.through(2, seed, None);
+    let before_tick = trial.checkpoint();
+    trial.dispatch(seed, None);
+    let between_dispatches = trial.checkpoint();
+
+    // The late intervention cancels B while its same-tick service is pending.
+    trial.replace_b(pending_b, 5);
+    assert!(
+        !trial.world.despawn(B),
+        "retired handle changed its successor"
+    );
+    trial.schedule(6, SUCCESSOR, SERVICE);
+    let abandoned_event = trial.schedule(7, SUCCESSOR, SERVICE);
+    let after_cancellation = trial.checkpoint();
+    trial.through(5, seed, None);
+    let after_replacement = trial.checkpoint();
+    trial.through(6, seed, None);
+    assert_eq!(
+        trial.tape(),
+        [
+            (2, A, SERVICE, 0),
+            (2, B, SERVICE, 0),
+            (5, A, SERVICE, 2),
+            (5, SUCCESSOR, ROUTING, 0),
+            (5, SUCCESSOR, SERVICE, 0),
+            (6, SUCCESSOR, SERVICE, 2),
+        ]
+    );
+    assert_eq!(trial.scheduler.peek_next().unwrap().id, abandoned_event);
+    assert_eq!(trial.scheduler.stats().cancelled_events, 1);
+
+    let (mut full_replay, replay_pending_b) = Run::initial();
+    full_replay.through(2, seed, None);
+    full_replay.dispatch(seed, None);
+    full_replay.replace_b(replay_pending_b, 5);
+    full_replay.schedule(6, SUCCESSOR, SERVICE);
+    full_replay.schedule(7, SUCCESSOR, SERVICE);
+    full_replay.through(6, seed, None);
+    let late_outcome = full_replay.checkpoint();
+    assert_eq!(trial.checkpoint(), late_outcome);
+
+    // Rewind first across the successor's second draw, then across its first.
+    for cut in [&after_replacement, &after_cancellation] {
+        trial = Run::restore(cut);
+        assert_eq!(trial.scheduler.now().ticks(), 5);
+        assert!(
+            !trial.scheduler.cancel(pending_b),
+            "cancelled event returned"
+        );
+        trial.through(6, seed, None);
+        assert_eq!(trial.scheduler.peek_next().unwrap().id, abandoned_event);
+        assert_eq!(trial.checkpoint(), late_outcome);
+    }
+
+    trial = Run::restore(&between_dispatches);
+    let next = trial.scheduler.peek_next().unwrap();
+    assert_eq!(
+        (next.id, next.at.ticks(), next.entity),
+        (pending_b, 5, Some(B))
+    );
+    assert_eq!(trial.scheduler.now().ticks(), 5);
+    assert_eq!(trial.scheduler.stats().cancelled_events, 0);
+    assert!(
+        !trial.scheduler.cancel(abandoned_event),
+        "abandoned event survived"
+    );
+    assert!(
+        !trial.world.despawn(SUCCESSOR),
+        "abandoned generation survived"
+    );
+    trial.through(5, seed, None);
+    assert_eq!(
+        trial.checkpoint(),
+        Run::replay(seed, false, None).checkpoint()
+    );
+
+    trial = Run::restore(&before_tick);
+    assert_eq!(trial.scheduler.now().ticks(), 2);
+    trial.replace_b(pending_b, 4);
+    trial.through(5, seed, None);
+    assert_eq!(
+        trial.checkpoint(),
+        Run::replay(seed, true, None).checkpoint()
+    );
+}
+
+#[test]
+fn checkpoint_rollbacks_match_full_replay_across_same_tick_dispatch_and_cancellation() {
+    for replicate in 9120..9132 {
+        println!("replicate {replicate}: checking same-tick rollback and both policies");
+        verify_rollback(replicate);
+    }
 }
