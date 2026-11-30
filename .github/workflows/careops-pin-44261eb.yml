@@ -2,7 +2,7 @@ name: CareOps exact runtime owner qualification
 
 on:
   push:
-    branches: ['codex/pin-44261eb-owner-ci-20261122']
+    branches: ['codex/pin-gpu-atomicity-owner-ci-20261201']
 
 permissions:
   contents: read
@@ -24,7 +24,7 @@ jobs:
       - name: Check out the exact runtime source
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
-          ref: 44261eb5cf8275f132f63a3396903d116d701dbe
+          ref: 7426bd7386b5ad885f8406e13dd9323de9ed2768
           persist-credentials: false
       - name: Check out the qualification workflow
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
@@ -38,7 +38,7 @@ jobs:
           runtime_head="$(git rev-parse HEAD)"
           workflow_head="$(git -C .venv/qualification-control rev-parse HEAD)"
           printf 'runtime_head=%s\nworkflow_head=%s\n' "$runtime_head" "$workflow_head"
-          test "$runtime_head" = 44261eb5cf8275f132f63a3396903d116d701dbe
+          test "$runtime_head" = 7426bd7386b5ad885f8406e13dd9323de9ed2768
           test "$workflow_head" = "$GITHUB_SHA"
           exclude_file="$(git rev-parse --git-path info/exclude)"
           mkdir -p "$(dirname "$exclude_file")"
@@ -101,7 +101,10 @@ jobs:
           task_rustc="$(rustup which --toolchain 1.99.0 rustc)"
           task_bin="$(dirname "$task_rustc")"
           export RUSTC="$task_rustc" RUSTDOC="$task_bin/rustdoc" PATH="$task_bin:$PATH"
-          cargo test --locked -p kairo-ecs-core -p kairo-ecs-types -p kairo-ecs-state -p kairo-ecs-rng -p kairo-ecs-des -p kairo-ecs-abm -p kairo-ecs-arrow -p kairo-ecs-calibration 2>&1 | tee .artifacts/ci/native/owner.log
+          cargo test --locked -p kairo-ecs-core -p kairo-ecs-types -p kairo-ecs-state -p kairo-ecs-rng -p kairo-ecs-des -p kairo-ecs-abm -p kairo-ecs-arrow -p kairo-ecs-calibration -p kairo-ecs-gpu 2>&1 | tee .artifacts/ci/native/owner.log
+          grep -Fx 'test persistent_des_error_does_not_partially_apply_events ... ok' .artifacts/ci/native/owner.log
+          grep -Fx 'test cpu_fallback_des_error_does_not_partially_apply_events ... ok' .artifacts/ci/native/owner.log
+          cargo check --locked -p kairo-ecs-gpu --features wgpu-backend,cuda-backend --tests 2>&1 | tee -a .artifacts/ci/native/owner.log
       - name: Test calibration and resource lifecycle on current Rust 1.99.0
         env:
           EXPECTED_OS: ${{ matrix.os }}
@@ -379,7 +382,7 @@ jobs:
       - name: Check out the exact runtime source
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
-          ref: 44261eb5cf8275f132f63a3396903d116d701dbe
+          ref: 7426bd7386b5ad885f8406e13dd9323de9ed2768
           persist-credentials: false
       - name: Check out the qualification workflow
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
@@ -393,7 +396,7 @@ jobs:
           runtime_head="$(git rev-parse HEAD)"
           workflow_head="$(git -C .venv/qualification-control rev-parse HEAD)"
           printf 'runtime_head=%s\nworkflow_head=%s\n' "$runtime_head" "$workflow_head"
-          test "$runtime_head" = 44261eb5cf8275f132f63a3396903d116d701dbe
+          test "$runtime_head" = 7426bd7386b5ad885f8406e13dd9323de9ed2768
           test "$workflow_head" = "$GITHUB_SHA"
           exclude_file="$(git rev-parse --git-path info/exclude)"
           mkdir -p "$(dirname "$exclude_file")"
