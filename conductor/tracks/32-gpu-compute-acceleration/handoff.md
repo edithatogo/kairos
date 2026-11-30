@@ -142,3 +142,29 @@ but real GPU parity, performance, and benchmark evidence still need hardware.
 - Accepted fix: `docs/gpu-compute/colab-gpu-smoke.md` now has a maturity label, reproducibility command, expected output, and explicit Track 32 evidence boundary.
 - Validation: `powershell -NoProfile -ExecutionPolicy Bypass -File conductor\tracks\32-gpu-compute-acceleration\validate-track32.ps1 -RunRuntimeTests` passed with 10 GPU unit tests, 4 contract tests, ABM parity, DES parity, and doc-tests.
 - Next-phase decision: remain `In Review`; this closes the local review finding but does not replace real GPU hardware parity, performance, or benchmark evidence.
+
+
+## CareOps DES batch atomicity backport — 1 December 2026
+
+The authorized backport follows CareOps plan `749bb3e` from `44261eb`. The
+[historical residency tests](https://github.com/edithatogo/kairos/blob/07410266bf54b6f73c59db2f8cbfbc5697c53734/crates/kairo-ecs-gpu/tests/persistent_memory.rs)
+define the API and regression to restore. The CPU regression uses a
+valid update followed by an out-of-range event. At the base revision that batch
+returned an error after changing `[10, 20]` to `[15, 20]`.
+
+**Decision.** Restore the portable `PersistentGpuSession` contract in
+`kairo-ecs-gpu`. Use its existing CPU fallback for both resident and direct
+compute, and validate every event target before applying any event. This keeps
+the same DES ordering, ABM seed behavior and residency counters as the portable
+reference. The API is additive to `44261eb` and adds no Cargo dependency or
+hardware requirement. Rollback is restoring the preceding CareOps gitlink.
+
+Chat `01a1ddf7-bde5-7363-b678-ce0959787c69` owns the three GPU crate paths
+and this handoff in
+`${PRIVATE_HOME}/.codex/worktrees/kairos-careops-gpu-atomicity/kairos`.
+Native tenant scope is empty. The next operation is the exact successor owner
+qualification on Linux x86-64 and macOS ARM64.
+
+Local Rust 1.99.0 verification passed 20 GPU crate tests with the restored
+residency and rollback cases. The wgpu and CUDA feature paths compiled.
+The default GPU crate remains dependency-free.

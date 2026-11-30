@@ -263,6 +263,21 @@ pub struct GpuStepStats {
     pub dispatched_workgroups: u32,
 }
 
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum ResidentBufferKind {
+    Particles,
+    EntityValues,
+}
+
+/// Host-observable residency counters for a persistent compute session.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub struct GpuResidencySnapshot {
+    pub state_bytes_resident: usize,
+    pub resident_ticks: u64,
+    pub host_state_uploads: u64,
+    pub host_state_downloads: u64,
+}
+
 #[derive(Debug, Eq, PartialEq)]
 pub enum GpuComputeError {
     UnsupportedBackend(&'static str),
@@ -270,6 +285,7 @@ pub enum GpuComputeError {
     EntityOutOfRange { entity_id: u64, entity_count: usize },
     MemorySizeOverflow,
     DispatchSizeOverflow,
+    StateNotResident,
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -376,30 +392,111 @@ impl GpuCompute for CpuFallbackCompute {
     }
 
     fn run_des_step(&mut self, events: &[DesEvent]) -> Result<GpuStepStats, GpuComputeError> {
+        let dispatched_workgroups = DispatchShape::for_items(events.len())?.workgroup_count;
         let mut ordered = events.to_vec();
         ordered.sort();
         let entity_count = self.state.entity_values.len();
 
-        for event in ordered {
-            let index = event.entity_id as usize;
-            let Some(value) = self.state.entity_values.get_mut(index) else {
+        // Reject an invalid batch before applying any of its ordered events.
+        for event in &ordered {
+            if !usize::try_from(event.entity_id).is_ok_and(|index| index < entity_count) {
                 return Err(GpuComputeError::EntityOutOfRange {
                     entity_id: event.entity_id,
                     entity_count,
                 });
-            };
-            *value += event.delta;
+            }
+        }
+        for event in ordered {
+            self.state.entity_values[event.entity_id as usize] += event.delta;
         }
 
         Ok(GpuStepStats {
             uploaded_bytes: core::mem::size_of_val(events),
             downloaded_bytes: 0,
-            dispatched_workgroups: DispatchShape::for_items(events.len())?.workgroup_count,
+            dispatched_workgroups,
         })
     }
 
     fn download_state(&self) -> Result<GpuState, GpuComputeError> {
         Ok(self.state.clone())
+    }
+}
+
+/// Portable reference for keeping state buffers resident across ticks.
+///
+/// This session uses the deterministic CPU fallback to exercise the residency
+/// contract without a hardware backend.
+#[derive(Clone, Debug)]
+pub struct PersistentGpuSession {
+    backend_name: &'static str,
+    compute: Option<CpuFallbackCompute>,
+    residency: GpuResidencySnapshot,
+}
+
+impl PersistentGpuSession {
+    pub fn new(backend_name: &'static str) -> Self {
+        Self {
+            backend_name,
+            compute: None,
+            residency: GpuResidencySnapshot::default(),
+        }
+    }
+
+    pub fn backend_name(&self) -> &'static str {
+        self.backend_name
+    }
+
+    pub fn upload_once(&mut self, state: &GpuState) -> Result<GpuStepStats, GpuComputeError> {
+        let mut compute = CpuFallbackCompute::new();
+        let stats = compute.upload_state(state)?;
+        self.compute = Some(compute);
+        self.residency.state_bytes_resident = stats.uploaded_bytes;
+        self.residency.host_state_uploads += 1;
+        Ok(stats)
+    }
+
+    pub fn is_resident(&self, kind: ResidentBufferKind) -> bool {
+        let Some(compute) = &self.compute else {
+            return false;
+        };
+        match kind {
+            ResidentBufferKind::Particles => !compute.state.particles.is_empty(),
+            ResidentBufferKind::EntityValues => !compute.state.entity_values.is_empty(),
+        }
+    }
+
+    pub fn run_abm_tick(&mut self, dt: f32, seed: u64) -> Result<GpuStepStats, GpuComputeError> {
+        let stats = self
+            .compute
+            .as_mut()
+            .ok_or(GpuComputeError::StateNotResident)?
+            .run_abm_step(dt, seed)?;
+        self.residency.resident_ticks += 1;
+        Ok(stats)
+    }
+
+    pub fn run_des_tick(&mut self, events: &[DesEvent]) -> Result<GpuStepStats, GpuComputeError> {
+        let stats = self
+            .compute
+            .as_mut()
+            .ok_or(GpuComputeError::StateNotResident)?
+            .run_des_step(events)?;
+        self.residency.resident_ticks += 1;
+        Ok(stats)
+    }
+
+    pub fn download_state(&mut self) -> Result<GpuState, GpuComputeError> {
+        let state = self
+            .compute
+            .as_ref()
+            .ok_or(GpuComputeError::StateNotResident)?
+            .download_state()?;
+        self.residency.host_state_downloads += 1;
+        Ok(state)
+    }
+
+    pub fn residency_snapshot(&self) -> GpuResidencySnapshot {
+        self.residency
     }
 }
 
