@@ -1,5 +1,125 @@
 # Handoff
 
+## Fresh-process resource runner — 27 November 2026
+
+The locked Rust example runs the two strategies from the same frozen fixture.
+The Python driver verifies the `149d2535` agreement receipt, preserves the six
+workloads and requires their untimed batch digests to agree before collecting
+resource endpoints. It checks CPU idle before, during and after each child,
+records the balanced orders for both passes and retains raw receipts for
+incomplete pairs. The batch digest includes the live pending event handle.
+[Runner and commands](checkpoint-resource/README.md).
+
+The optimized example built with Rust 1.99.1 and `engine-checkpoint`. The
+original fixture target compiled with `--no-run`. Twenty-two synthetic
+runner tests passed. Four digest-only smoke children used seeds 9200–9207 at depth 1.
+Both strategies matched for the 16 forward outcomes and 40 rollback outcomes.
+The saved 1,344-outcome proof was verified by digest. Each measurement row
+still has zero elapsed-time or peak-RSS pairs.
+
+The runner work starts from `2e060fe0217f5e109a88d0110e00acdfb44341d0`.
+Local receipts are under `/Users/doughnut/.codex/worktrees/kairos-t115-rollback.pOb8Cf/runner.b2dRNZ/evidence`.
+
+| Receipt | SHA-256 |
+|---|---|
+| `build.log` | `f614416ba8816a71663895b17669218488d8afacfc36fdfadc156b2f1e37a457` |
+| `fixture-compile.log` | `a3be6ab665a72c98835200b98b33d3146c53fdd058a68b7e8c61d91851d64a04` |
+| `synthetic.log` | `bfdc4d04a1de7e38a692c47096d38649812c1350fec939e495467d1aafb05a11` |
+| `child-smoke.log` | `7fe7b7b913896f2176ac953f5e938891737b7d6abd8a1aa18753dd8a7f4e1db3` |
+
+The resource pass still requires an otherwise idle host. The runner applies
+a 95% idle floor to the before and after checks and to the launch-to-reap
+window after accounting for child CPU. Short intervals require enough native
+CPU ticks to resolve the idle allowance. A completed comparison still
+needs independent reproduction under the frozen protocol.
+
+## Six-workload agreement and resource blocker — 27 November 2026
+
+The scaled fixture was reviewed and frozen as `149d2535586c5966cefed43506f3e3bf6a05cba5`
+before opening replicates 9400–9463. Both checkpoint and fresh tick-zero
+strategies agreed exactly on scheduler and world bytes, model state, addressed
+RNG checkpoints, and ordered dispatches with IDs and raw draws. The checker
+also verified the scaled clocks, the sole pending successor event's full
+identity, stale-handle behavior, and the two RNG controls. The smoke batch
+9200–9207 passed first. Both original depth-one selectors passed from the
+frozen commit. [Exact commands](test-matrix.md#scaled-output-agreement).
+
+| Prefix rounds | Forward outcomes matched | Rollback outcomes matched |
+|---:|---:|---:|
+| 1 | 128 | 320 |
+| 256 | 128 | 320 |
+| 4096 | 128 | 320 |
+| Total | 384 | 960 |
+
+The correctness tests used the locked optimized `engine-checkpoint` target,
+Rust and Cargo 1.99.1 (`aarch64-apple-darwin`), and macOS 27.2.1. The
+optimized test binary SHA-256 is
+`85849d7a3f8e831ea6f09117b4867cab8691d26df3fb67e26f868b1ff6720cc6`.
+All four selectors exited zero. Logs, exact working directory, lock and
+source digests, and host reads are retained under `/Users/doughnut/.codex/worktrees/kairos-t115-rollback.pOb8Cf/comparison.vlagNp/evidence`.
+
+| Receipt | SHA-256 |
+|---|---|
+| `held-out.log` | `3d9dcedf9c47e0c5384a392bd2ebc1234675936c22bf3d39c8b11b6c5104b5c4` |
+| `smoke.log` | `f1f803ce07721de9097c7f29add0f60f03bb9d70f32a2bebcf4f0fbd3f692bda` |
+| `frozen-forward-regression.log` | `571559439b2132c3553beb7f7e91cf307bb4f6a5ac1ae1a8535813abc2b54082` |
+| `frozen-rollback-regression.log` | `5f86173ac5551530190f7a3f628eb72e1bd07ca697326380d201297431bf5a12` |
+| `host-preflight.log` | `2f49dd1ed9c3724ca09132a4cd6381c837c72cb6d4ecaae042a0b9f58220dfc1` |
+| `host-recheck.log` | `7e9c511918c197a2022cdab32640c92bc41eeae06832e60ebaba62b001004479` |
+
+**Elapsed time and peak RSS are blocked.** The 10-logical-CPU host reported
+0.0% CPU idle in both `top` samples at 03:46 AEST and in both samples at
+03:51 AEST after the tests exited. The Android emulator processes still
+consumed several CPU cores. Every workload has zero of 20 paired
+observations for each resource endpoint. The resource pass requires an idle
+host and the protocol's fresh-process runner for the two strategies, including
+canonical digest verification and the paired sampling schedule.
+[Matched protocol](branching-protocol.md#matched-timing-and-memory-comparison).
+
+The work is local to `codex/track115-adversarial-rollback-20261127`.
+GitHub returned `7cd0b182dda61949e8f17592e7d78def523337fd`
+for `main` and no matching remote branch at this checkpoint. Track 115
+remains In Progress.
+
+## CPU rollback and matched resource protocol — 27 November 2026
+
+All 12 added replicates (9120–9131) matched fresh tick-zero runs. Both late
+restores recovered the tick-5 clock, kept B cancelled and preserved the
+live tick-7 event handle. The successor's service draws matched full replay.
+Rewinding before cancellation recovered B's pending service and discarded
+the speculative successor and its queued event. Rewinding to tick 2
+allowed the earlier routing intervention. The 12 forward replicates and both RNG controls
+also passed. [Fixture and exact selectors](branching-protocol.md#run).
+
+Independent review by Codex reviewer `01a218b5-9298-7492-ae82-ef5ea46e1d15`
+required direct clock and pending-handle checks, matching replay horizons,
+and explicit cut boundaries, seed order and state lifetimes. All four
+findings were addressed. A second run from the frozen source export with a
+separate target reproduced both tests on the same macOS ARM64 host.
+
+Both runs used Rust and Cargo 1.99.1 on macOS 27.2.1 and exited zero.
+
+```bash
+rustup run 1.99.1 cargo test --locked --offline -p kairo-ecs-bench \
+  --features engine-checkpoint --test held_out_checkpoint_branching -- \
+  --nocapture --test-threads=1
+```
+
+The input is base `7cd0b182dda61949e8f17592e7d78def523337fd` plus the
+frozen fixture and protocol patch, SHA-256
+`af7df875cf516f4adaa699188af199e1f3ca3c503c211b4d3d04f36a3a4aec91`.
+The before/after source and lock SHA-256s and exact working directories
+are in the logs under `/Users/doughnut/.codex/worktrees/kairos-t115-rollback.pOb8Cf/evidence`.
+
+| Receipt | SHA-256 |
+|---|---|
+| `rollback-primary.log` | `0c5bccfe7a78869edbd14c8f1a560a7c24e36089a5e40a41b72883ae7e1d83c5` |
+| `rollback-reproduced.log` | `b0ac4c926753b70e59214e844cc572521ed879aa5a66fc6f5ca0c4093130be4f` |
+
+The six resource workloads use matched outputs, paired elapsed time and peak
+RSS. Timing, memory, planner and hybrid evaluation remain open. Track 115
+remains In Progress. [Matched comparison](branching-protocol.md#matched-timing-and-memory-comparison).
+
 ## CPU checkpoint branching — 26 November 2026
 
 The [protocol and fixture](branching-protocol.md) were frozen together in
