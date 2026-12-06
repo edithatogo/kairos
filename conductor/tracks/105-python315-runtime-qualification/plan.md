@@ -9,7 +9,7 @@ Prior candidate work is preserved in [the evidence snapshot](prior-qualification
 
 ## Phase 0 — Baseline and retained evidence
 
-- [ ] Task 0.1: Inventory every active Python entry point, subprocess, package, CI/container/helper path and live environment; classify historical or synthetic exceptions explicitly.
+- [x] Task 0.1: Inventory every active Python entry point, subprocess, package, CI/container/helper path and live environment; classify historical or synthetic exceptions explicitly. See the [current inventory](inventory.md#active-entry-points--27-november-2026).
 - [x] Task 0.2: Reconcile retained candidate evidence and source hashes with current main and current owners. See the [25 November handover](handoff.md#python-3152-handover-and-provider-readback).
 - [ ] Task 0.3: Freeze exact path ownership, interpreter/dependency targets, required platform checks and safe terminal handover criteria.
 - [ ] Task 0.4: Conductor — review and verify phase (workflow.md); record evidence, unresolved targets and next-phase decision.
@@ -19,6 +19,7 @@ Prior candidate work is preserved in [the evidence snapshot](prior-qualification
 - [x] Task 1.1: Exercise selected-profile mismatch, unqualified discovery, environment preservation and native/package execution. The [handover record](runtime-handover-20261125.json) binds the release-entry and runtime checks.
 - [ ] Task 1.2: Complete the selected runtime (selected default 3.15.2), constraints, lock, CI, container, helper and current-instruction alignment in isolated environments; document/qualify necessary compatibility profiles and remove unexplained stale runners.
 - [ ] Task 1.3: Run the affected helper/package/binding/security and representative consumer checks with the explicit repo-local interpreter; retain raw outputs, hashes and concrete blockers.
+  - The [active entry-point evidence](active-entrypoints-20261127.json) records the selected-runtime checks, compatible scanner and retained source-matched receipts. Hosted integration and provider checks remain open.
 - [ ] Task 1.4: Conductor — review and verify phase (workflow.md); require actual runtime evidence and resolve in-scope findings.
 
 ## Phase 2 — Reviewed integration and current-main proof

@@ -1,4 +1,29 @@
-# Python migration inventory — 23 October 2026
+# Python runtime inventory
+
+## Active entry points — 27 November 2026
+
+The [path and evidence record](active-entrypoints-20261127.json) classifies all
+129 tracked Python files at `d11cc3bb` plus the reviewed changes,
+including tests and retained reference programs. It records 38 Actions jobs
+that select checkout-local CPython 3.15.2 and one isolated scanner job. The
+binding status aggregator consumes job results without running Python.
+
+| Surface | Interpreter and qualification |
+| --- | --- |
+| Development and bootstrap | `.python-version`, mise, Devbox, the Dev Container feature and shell/PowerShell bootstrap select final 3.15.2. `just dev-validate` selects this checkout's executable directly. The Python step passed with a failing ambient executable first on PATH. The existing Devbox fresh/repeat-startup run covers unchanged inputs. |
+| CI and automation | Jobs use the setup action followed by `scripts/python_runtime.py --github` and the verified PATH. Archive dispatch selection also has an isolated pre-check. FAIR metadata CI now installs its existing pinned `howfairis` in the selected environment. The actual assessment ran on 3.15.2 and returned its advisory result. The Track 36–40 validator verifies the checkout interpreter for its Gym, offline cloud and Kubernetes probes and checks the operator's exact terminal diagnostic. |
+| Privacy scanner | The pinned shared action uses its own hash-locked environment. Its exact passing run selected CPython 3.12.16. Presidio 2.2.366 declares `>=3.11,<3.15`. [Hosted run](https://github.com/edithatogo/kairos/actions/runs/45840031241) · [Package metadata](https://pypi.org/pypi/presidio-analyzer/2.2.366/json) |
+| Packages and bindings | The three `pyproject.toml` files select `>=3.15.2,<3.16`. The bootstrap, archive, package, Gym and Syft locks retain their scopes. Fresh bootstrap and archive lock installs passed. Current-main bindings and the unchanged installed extras and release dry-run receipts cover the package consumers. |
+| Container helpers | The pinned Alpine image executed 3.15.2 in `/work/.venv` on Apple Container Linux ARM64 and byte-verified a fictional telemetry copy. The Kubernetes renderer passed its offline tests and precise invalid-parallelism control. |
+| Notebooks | The two local tutorials have selected-kernel receipts. The model zoo tour has no code cells. The three Colab notebooks require provider kernel, dependency and device evidence. The notebook validator checked the five executable notebooks. |
+| Retained and held work | Dated reference programs, version-negative fixtures and release provenance retain their original identities. HPC controllers and the live cloud or distributed operations they describe remain on hold. |
+
+The local checks qualify the Python routes exercised by the record. The
+normal hosted checks for this source packet, managed dependency edges and
+accelerator qualification remain open. The native Dev Container host and the
+full Windows Track 36–40 run have their own runtime checks.
+
+## Historical inventory — 23 October 2026
 
 [Hashed inventory](inventory.json) covers 90 tracked Python source/test files and 38 workflows. Actual local execution reports 3.15.1 with this checkout's `.venv` prefix. Historical evidence is retained with its original dates/versions; it is not an active runner.
 

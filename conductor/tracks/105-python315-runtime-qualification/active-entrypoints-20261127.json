@@ -1,0 +1,521 @@
+{
+  "audited_main": "d11cc3bbc2f3298b733e7117a3f75dbcbb9521e7",
+  "candidate_source_sha256": {
+    ".github/workflows/ci-policy.yml": "2ffc809a7099e83ed3ce5955cdd8cf6c2116f8ec96a6a4f75240dcb6ca3e1942",
+    "CHANGELOG.md": "943be44a5df0f0c4bf8a58f50d745eb6b3487bf96a732efb187f6a8034bcf634",
+    "conductor/tracks/36-streaming-real-time-processing/validate-track36-40.ps1": "6721472c7cabf481a7ac3dbf7e285e65845701ede9f6083d22b7094d4fb1806c",
+    "justfile": "5d4d4184d93c47e1dc3b531700b75f025f4b17468a5b7dd9da5e42a48463c98f",
+    "tests/test_python_runtime_policy.py": "63acd944f19452230f5a55695b119037d684ca768fb4e67d98ed0599d0cb3e76"
+  },
+  "checkout": "/Volumes/PortableSSD/kairos-track105-entrypoints.nyIGfn/kairos",
+  "date": "2026-11-27",
+  "main_readback": {
+    "changed_python_input": "conductor/execution/maturity-tasks.json",
+    "commands": [
+      ".venv/bin/python scripts/maturity_tasks.py check",
+      ".venv/bin/python -m unittest discover -s tests -p test_maturity_tasks.py -v"
+    ],
+    "commit": "7cd0b182dda61949e8f17592e7d78def523337fd",
+    "exit": 0,
+    "ledger_sha256": "9748e5a34f61eac3d9d05875d7dc5507bbbc3149aa4daa4a4dcd46dd21639f18",
+    "passed": 14,
+    "python": "3.15.2"
+  },
+  "notebooks": {
+    "examples/model-zoo/notebooks/model-zoo-tour.ipynb": {
+      "code_cells": 0,
+      "disposition": "Read-only model tour",
+      "sha256": "0da7b4968d59f8216fe148bce2f9a01106aea044153fbfc3ec20c0f63d7b34cd"
+    },
+    "notebooks/colab_gpu_smoke.ipynb": {
+      "code_cells": 4,
+      "disposition": "Provider runtime and device pending",
+      "sha256": "50ca748addd4a57269a74875138557dda9a33b1584484d962734f0a772481b1d"
+    },
+    "notebooks/colab_tpu_dedicated_smoke.ipynb": {
+      "code_cells": 3,
+      "disposition": "Provider runtime and device pending",
+      "sha256": "73decd0b3b0def86df8f5aa4769ce692129b6e551db6f7b36e00b97a1aed98f0"
+    },
+    "notebooks/colab_tpu_smoke.ipynb": {
+      "code_cells": 3,
+      "disposition": "Provider runtime and device pending",
+      "sha256": "79e2098cc02d8ebc74d29083e3a4536d8364be6a89932c90bcf448eac1614e51"
+    },
+    "notebooks/python_scheduler_tutorial.ipynb": {
+      "code_cells": 3,
+      "disposition": "Selected local kernel receipt",
+      "sha256": "cafae5496764a8394b48b721c8e7afb323a8262f3970a4dc3cf927753e35d9b9"
+    },
+    "notebooks/reproducible_benchmark_scenario.ipynb": {
+      "code_cells": 3,
+      "disposition": "Selected local kernel receipt",
+      "sha256": "4d1c5af5b7d371a10fff9eac96bb91ad4ba7b9f406433fcd515572629c917c1e"
+    }
+  },
+  "open": [
+    "GitHub managed dependency edges and extras",
+    "Provider kernel, dependencies and device for the three managed accelerator notebooks",
+    "Hosted checks for this patch, native Dev Container execution and full Windows Track 36\u201340 aggregate",
+    "Live cloud and HPC work on hold"
+  ],
+  "platform": "macOS ARM64",
+  "python_source_groups": {
+    "Benchmark tools and tests": {
+      "benches/benchmark_reproducibility.py": "735e7a7f7f9f0ba62353bb3d90d1b66d1c7307d91c42e02cd880bccdf92861ec",
+      "benches/benchmark_smoke.py": "cb2dfc1387c9ac6e83b95169fd52ce0376af2787a81fc752aff611f43d2594c0",
+      "benches/pdes/collect_evidence.py": "db090401b15e39efc668e2cd1ac4d29b705c4602e69ab7304c25c6afbb413c05",
+      "benches/pdes/collect_time_warp_evidence.py": "85eeed7170b4ef2a2f11ac4ea033b88625e9eba5764910479fa2fa104a998e81",
+      "benches/pdes/test_collect_evidence.py": "c7788610dccd28fe5be9f27d2477c169f4bec56f9cc72f4cb17b26a3beaeda37",
+      "benches/pdes/test_collect_time_warp_evidence.py": "0cc58a765f3ca55de969df711f26316774872566b368f5dbb03c35331c17eabd",
+      "benches/regression/compare.py": "825487987341420bd66ca003c76ea7a11e3f7e322af2f95b7514159f1daaa8aa"
+    },
+    "Binding and Gym packages": {
+      "bindings/python/kairo_ecs/__init__.py": "abe422c4a07ba858d0c872bc7d083526d1c981d98d4da5935003f1484f4911e0",
+      "bindings/python/kairo_ecs/_arrow.py": "d0ead525d08f604e7e1deea6614a700dbd26c1e7f725f328eeb6dba553d5fcdf",
+      "bindings/python/kairo_ecs/_errors.py": "c75eb23f16936a27b01fca135b4b74383d61eb9e9a579e4d3435dd13391ede06",
+      "bindings/python/kairo_ecs/_ffi.py": "f3a1c9b5cc95df185b3b8129e9386ef04213e78d50d85c507c48e1671d84e44f",
+      "bindings/python/kairo_ecs/_native.py": "62863107abef9f61f098c0f747cd836bc6df62c77bb853ac53f975e0a24fb5b3",
+      "bindings/python/kairo_ecs/_scheduler.py": "f9aa7215f103ab1cb487660d709c103f6c3e3c02a7320d9203d4699b2f5a40e7",
+      "bindings/python/kairo_ecs/_types.py": "428f313104ec708ec2b0fce03c3fdb8de08ba6c5bbd48af0ff0d22bbfa55549f",
+      "bindings/python/kairo_ecs/vecenv.py": "237bb91556d28ab5f4cc0406f5999dc67d0060bb481fdc4447978becd102fa96",
+      "bindings/python/native_tests/test_native_engine.py": "4782e69a21cff62911b5ad1362582569ffe4725e6a2f88820d11b1d5236aace4",
+      "bindings/python/tests/test_arrow.py": "c908bb670414d4e0a88b9752ee1b557f8031f902be63750091d098668a6ff80c",
+      "bindings/python/tests/test_conformance.py": "d1fee9179f002deb61200efee34ab62deafe1540c8ca011474195ea050f6cbbe",
+      "bindings/python/tests/test_ffi.py": "19d550aded1e0b294d52ca48f2f98b3df7c83bf3bcffc12c5beeb460236f20b4",
+      "bindings/python/tests/test_import.py": "15592427879800162e04a520b75c6830b1a1670cca7d42449182bc2329fdbb31",
+      "bindings/python/tests/test_native_only.py": "e9acb909315a2620180f5b2d21e6616b33699c5e5fe1427a182f586494bd34d8",
+      "bindings/python/tests/test_scheduler.py": "0a77aaef8ea26f418921a80815eb7b58a1912a1cb212df622ba86719fccf44c4",
+      "bindings/python/tests/test_track70_phase2_native_handoff.py": "4418c72077586f5746d5f0db08681c88e4398e7bb52e088bddfe8a7dff738a18",
+      "bindings/python/tests/test_track70_phase2_polyglot.py": "0d0b091b071a53b100f611417298f5e070b33bf2d97e076c8403045c30d5f97d",
+      "bindings/python/tests/test_track93_sha2_polyglot.py": "792b9df488c671232d05e44c28d5521ae44ef7c09512488362c35d49809adbf2",
+      "bindings/python/tests/test_track94_tempfile_polyglot.py": "bc1c8646aac63f50388c65fb584eca0a7f796102e676681d2d37a242ce0f13e6",
+      "bindings/python/tests/test_wave9_native_arrow_vecenv.py": "7085c703222661b835aa9ce622ff41046db1dac6ff4a7a59d604a1e88aaf0b55",
+      "python/kairo_gym/src/kairo_gym/__init__.py": "f9cbb46c2a685d08590f32575a351fd8832621c412696e63d9ac790139946715",
+      "python/kairo_gym/src/kairo_gym/_native.py": "8fecad8a45e7a7c592cd8db268b10e5587dd877258fd7f3681f0273eb000b08a",
+      "python/kairo_gym/src/kairo_gym/env.py": "b86c8859eaa3c4b0f68cc599e67ef133c6e1ab9ad067bef46d080678dd263a58",
+      "python/kairo_gym/tests/test_env_contract.py": "d23ee46aa78a1329d486305c4902d3755e072d40c732c685c5ab5865de0c1fb4",
+      "python/kairo_gym/tests/test_native_queue.py": "2168e15e50f82cb48182f22121906532abc1291010669c648367211b900f612d"
+    },
+    "Container and offline renderer tools": {
+      "cloud/validate_cloud_hpc.py": "ae92f727bdaed8a8cb12876bde04715af9f7e5c4c7f94848a8e66cdae04ff934",
+      "docker/telemetry-plugin/cloud-output.py": "3f67cf67011fd2551901d7698fa3f2d4da2e9f0b95537bdf1314d37f986fc422",
+      "k8s/operator/kairoecs_operator.py": "e81030c13a5ccc891201afb82711375a2ca6d067c76589b63bbe293376a89428",
+      "k8s/operator/test_kairoecs_operator.py": "493550d6221aef627af32a61b61ce70c30735426720dfa00f8822443cd900f97"
+    },
+    "Development and security helpers": {
+      "scripts/agent_session.py": "ab4cf0ad5d4ff124ef6dfba9bcebe74970b56b69d360be47977db5a020e3d3cf",
+      "scripts/bootstrap-node-tools/apply_http_cache_fix.py": "1745f11f6b2ae27c47ba00218970192ec0b0034d3d1467b524e411e2c3c9afa4",
+      "scripts/bootstrap-node-tools/prepare_npm_cli.py": "8933ba3441b7f1a1ac4a5096642ae3fce3f81c685e555893d854f43dbb6287da",
+      "scripts/bootstrap-node-tools/run_npm_audit_gate.py": "2e2bb89ed69d02004fdb24eb5705f63d1fdaef8ab4e21c32203b2a7dfc6d289b",
+      "scripts/bootstrap-node-tools/run_strict_npm_audit_gate.py": "265be2a02caee12bbddd56d3c62ed12b771a445aa2f970a5d48718423d69d198",
+      "scripts/check_minimal_features.py": "5bc652b36bb5e2dcd4ccba7e3c6ebbf73ce13ab85fb4deaf675c739204bf4b12",
+      "scripts/generate_protobuf_envelope_conformance.py": "d4b542da96f87319f5ab02b60aa2d60985299f1a00cadd50eef4c005e91e8693",
+      "scripts/maturity_tasks.py": "2a16696f7c1caaca594caf64334cd102462b786fd435b27c8bf5d05d20172d9b",
+      "scripts/python_runtime.py": "3f5a7aaee06e14b713a834907e0e6ab3dff01d82bd69f75b835bbe95ee37ae01",
+      "scripts/supply_chain/install_verified_syft.py": "560312f36eea2b7270f04a2ec64f85ae43bf0305fa4b89fb5ad4edaac9e18efa",
+      "scripts/supply_chain/verify_syft_installation_receipt.py": "4a0e474eb9247e6b24376a102a239888bfede98ac5a53940ad83aa345d8e82ad",
+      "scripts/validate_dependency_identity.py": "91b4f50d4ed27dfe865c676f2e3fe89aa2c0b5c064d943309decd69f70330f15",
+      "tools/generate_http_cache_vendor_evidence.py": "5b8aee69f44469900ef4400794056a18081227bbabae0dac36d88fca349ed0e0",
+      "website/scripts/apply_http_cache_fix.py": "b999e9cb2e1bd2d292a1ca295a10c5149d9790311ae608ccb01b62f112153855",
+      "website/scripts/verify_cache_security_evidence.py": "0a2cdec08edb2f169caa9a4ccf673dd4712995551d88fce3db6d7a11fec22538"
+    },
+    "HPC and distributed qualification": {
+      "benches/hpc/run_scaling.py": "734f1eed1a7f3006d479f3d1bc512f7a56823724aee0057c3ef578f674322954",
+      "conductor/tracks/50-numa-topology-affinity-memory-lifecycle/evidence/native-qualification/c-data-lifetime.py": "1b5a49cabd417d857d5d9d487ad50254260434426b07e60c28fa1049114adf83",
+      "conductor/tracks/50-numa-topology-affinity-memory-lifecycle/evidence/native-qualification/check-allocation.py": "fd44209c54c89d5a78eb8260a4447f5ea3c0040d12c8c73d2f66aeddea11c201",
+      "conductor/tracks/50-numa-topology-affinity-memory-lifecycle/evidence/native-qualification/check-topology.py": "51a1a56cce419efff67d66c76c879e91dc1a7c326674fea76414a2a23409f21a",
+      "conductor/tracks/50-numa-topology-affinity-memory-lifecycle/evidence/native-qualification/colab-numa-route.py": "c3354ccd11101ec1d4038ee8bd26d4aaff9bba297640fecb5b934ae4e96b1699",
+      "conductor/tracks/55-end-to-end-weak-strong-scaling-certification/evidence/two-host-ring/analyze_track55.py": "77d3339daa9f6a248c3a14e99fb00abc875cd591762e2c7857d5a60b5a849e8f",
+      "conductor/tracks/55-end-to-end-weak-strong-scaling-certification/evidence/two-host-ring/run_track55.py": "8c4ce7ac14ea5eea2384c626d2c81a997df5e880529f58eee32a90bfa77426f6",
+      "docs/distributed/qualify_cap48.py": "685e2a4a47c373979d79e55fa23cadfec2afbcfd52a2f6a7550d809f4c3cf617",
+      "docs/distributed/qualify_track49.py": "49b6e769eb3fab0d3a28c24c1b1ad9c5141f136b3c9b4b64635f108bddf130ca",
+      "docs/distributed/qualify_track49_grpc.py": "ac9f6e358f552ff6a3b14176c13e222f6e10127d706869539cb2ec5556475917",
+      "docs/distributed/track49_remote.py": "2af50c19c2051ae58efc30611a9607497e63e00edeb8337bce93f362c2b406c2"
+    },
+    "Notebook validation": {
+      "notebooks/test_validate_notebooks.py": "31e6bc9d7db6e018d500d1bb9fe53f91f673bc671a921946957da9b534d58d32",
+      "notebooks/validate_notebooks.py": "7532c531b30c5138f600952cd9139f52742895a83b08695ae176937c7a5885ed"
+    },
+    "Packaging and archive commands": {
+      "packaging/scripts/acquire_archive_consumer_evidence.py": "8bb54afc0d0685c2c69b0612322a5bcffbe0ce33d80447e88111a0a9debfc551",
+      "packaging/scripts/acquire_package_archive_bundle.py": "1f407edacca79db5125a54d903061b3a7507b5510d63b41ed20cbcc10360b924",
+      "packaging/scripts/build_archive_evidence_expectations.py": "0b066737b9eae64ac5b9c1b0cf1b8921e203f2f447b31cf2c26d91fdf4b4ec17",
+      "packaging/scripts/build_archive_release_manifest.py": "70779d77e48e6b1884f5d70e7a1515b1be2e1272cce8e0fdd1d4c2dae1f94c84",
+      "packaging/scripts/build_archive_supply_chain.py": "f9ef84860f9faf8e9711d94ae9a370325efecb0d2580aa1f8efe3116449975cb",
+      "packaging/scripts/build_package_archive_bundle.py": "db711f104541b466aa058880954d1b1131ac77ef586e90988c65df780a919446",
+      "packaging/scripts/build_release_manifest.py": "001525e5b083f0563a14d23fe403f2cd20267b410676ae447b0c419e1fd1129f",
+      "packaging/scripts/prepare_mainline_archive_release.py": "58a811f5d3ee868f43131f29df4b4a9a1016ac7e9339b8baa5153ccea2205041",
+      "packaging/scripts/prepare_verified_archive_release.py": "5cd10c40ce1388c391ab2a6c3d648542cda51cde76ecb5c2d02b2d56fac9b7b1",
+      "packaging/scripts/qualify_native_beta.py": "8bc8fc9e8f7a0e7b81dfda40012440ffdea9a10f49df45aee0e597b8ce001053",
+      "packaging/scripts/validate_actual_archive_release.py": "afbecc9c2ebdb1034855f6e9bd46faed94235e0bafa368adc55b420709d9df1e",
+      "packaging/scripts/validate_archive_copy_provenance.py": "72be2656d446c7d55655258bde281fa3a11f38107535e29c439b7e0d328fa6fa",
+      "packaging/scripts/verify_archive_supply_chain_evidence.py": "e094a25fb51a2412105a2e29a55df25ff8b171be47d21d21de2747320d190550",
+      "packaging/scripts/verify_native_beta_evidence.py": "4ec4bb76acd3787e4407dab9063cafc83a8e2e93af861c0fbc6cc98448c22adc",
+      "packaging/scripts/write_package_build_receipt.py": "df5f2b9c82afb17f48f6f92b6e8016e44983dde935da537e53233831d46cb48e"
+    },
+    "Release and dependency policy": {
+      "conductor/tracks/15-packaging-publishing-delivery/test-dry-run-policy.py": "2c54c6258d3cf06a54a78ac8862c687885c5211ae231ab7a4383c872d340c426",
+      "conductor/tracks/19-research-software-citation-archival/test-metadata-lifecycle.py": "001f856e6e5258ba21299f676dc5002af799390eff632a6c6f6f9d65820dc5c5",
+      "conductor/tracks/20-openssf-supply-chain-institutional-trust/exceptions/npm_audit_policy.py": "fcc160e3fb19953baa431109e9a2fb5dd71f327b0b2f6f31eb6a72c8f38e3aee"
+    },
+    "Retained reference programs": {
+      "conductor/archive/111-measured-performance/evidence/compare.py": "be96d372239056fd829abed0be244d75ac5dc0331cf1c618f2449479237b89a7",
+      "conductor/archive/111-measured-performance/evidence/dedicated/analyze.py": "170339bb2d13d1f1b5c15e2497088750bf74f4112b470520d381754d65a21a04",
+      "conductor/archive/111-measured-performance/evidence/frontier-fold/measure-frontiers.py": "cdda49141c2280de8a5eac486e38411789b77c6751721a9fa206808fd8d138e8",
+      "conductor/archive/111-measured-performance/evidence/profiling/measure-layout.py": "a82a6b1597556fe641cfc288e35ed9381979a974188b57f07b34eb115917e274",
+      "conductor/archive/111-measured-performance/evidence/queueing/compare.py": "29cb37f994f403c4129cc1d0f4d730c7fb1b7b25b46b173fdbbc60e8ace8b87c",
+      "conductor/archive/111-measured-performance/evidence/round-dispatch/compare.py": "4a0d24232d352c5c7d7c92dc6e6d6d85c2244be2ce10598619391b518e4c3bc0",
+      "conductor/archive/111-measured-performance/evidence/spatial/capture.py": "8802a42d2ae2a2f4ec81946a1bd4d5e40e563f9b0d9597de80d9a386b0fc0d86",
+      "conductor/archive/51-parallel-io-arrow-checkpoint-export/evidence/verify-native-ipc.py": "1a0601bcbd5f4fa3ea240677d1a748540b85995414f35e9ca6cc6955b982320e",
+      "conductor/archive/51-parallel-io-arrow-checkpoint-export/interop-reader.py": "d3d720d210f2c8e6cc8aaa4ac6a3fa23b4028c885821c7500f2f1d032f8d9c9d",
+      "conductor/tracks/48-time-warp-optimistic-rollback-runtime/wire-draft/reference.py": "1e3906f0cefef7743945e8955904ab19e9ff43d0e2c84dccca2743961ca96e37",
+      "conductor/tracks/48-time-warp-optimistic-rollback-runtime/wire-draft/test_reference.py": "59f8f79409fde8e5714265f6bb7767cdbc5fb22e6c2bf62e38efd0173fdb2f2a",
+      "conductor/tracks/92-sobol-burley-robustness/qualify.py": "831ea962fb0352a994eabb9ccbc0274a27e11d0ee3bfe2f7f493bd3082004b36"
+    },
+    "Test suites": {
+      "tests/agent_harness/test_agent_session.py": "b561693e3c0a2332e56fb2f84cccb4668db17bb3d76fe46459c73adb35f62f5f",
+      "tests/test_actual_archive_release_validation.py": "ce7b94d4a97c40368690d540cd0a8898a92775a03076ea8496ae4c6c9821afc6",
+      "tests/test_archive_consumer_evidence_acquisition.py": "026505974a4466294d4de9d0bfca948abc0bb19d44153adc3309feb28dddedd2",
+      "tests/test_archive_copy_provenance.py": "ecbc7006769e6d17782c0e2adbf6e8d056cb03752b4336a76ba8bdeb84c6b4b8",
+      "tests/test_archive_evidence_expectations.py": "7e17589b9739f6e0f821ebc1428aa0b177174a2eceaf4a7f23625a10b1cf82bc",
+      "tests/test_archive_release_manifest.py": "724c2da67e1d4358a44642d9e784fe4dd97bd0a1e6996bc424337458b9777dc7",
+      "tests/test_archive_supply_chain.py": "3da77f8930fa0f9f20c9a06b7b9f530d6f56db312468a8dfafe161535ea42648",
+      "tests/test_archive_supply_chain_evidence_verifier.py": "13d70190b600736419483343580a96417adf2931b6dc61adfd74d78963ae9f5e",
+      "tests/test_archive_supply_chain_main_workflow.py": "7e156b90b93d44b7953fdbd23cd74c3252b7f110aa47f327000cf7206f80210d",
+      "tests/test_bootstrap_postcss_pin.py": "ae4aac70a5911afe7e523c51a60d707d89c78f8778c021fef6b95e0b6f5ff2e0",
+      "tests/test_dependency_advisory_pins.py": "18fae731da6793aaa1bbb5eb815592131a6a31365dcf82af9b5a3f54bf290b32",
+      "tests/test_dependency_identity.py": "23d6baab605fc53276a5003a1fcc7b56d9f7ffdb22fb2d47df71a8b6dd7f0a0a",
+      "tests/test_dependency_inventory_workflow.py": "c2469e757afca6db7354ab85ffa462f944c67e5804720b2e1cd27d659d1eebea",
+      "tests/test_http_cache_patch.py": "4701a42699573255b6dac6c0815585137ac7e6132c8f2ebe3e7ddb95b9b0a641",
+      "tests/test_http_cache_vendor_evidence.py": "925a489c99ef4d0c576fc33ff798ecfe8d101b8fc1f3a0728ce0d1d2e9212ede",
+      "tests/test_local_python_runtime.py": "f953b1defbeba698e7298766ca7c5af005de09aa42790c8ad31c510d2daa1526",
+      "tests/test_mainline_archive_release_workflow.py": "02818a8e3c3fd18e00554b76bf9468fd0fc8499271a9cd2e195e017f274626fb",
+      "tests/test_maturity_tasks.py": "43d9d4f4ce3e7b0315e347493d1fa1db27653ef5966e00853639350b534cb21f",
+      "tests/test_minimal_features.py": "92f68b90704fb5c821121527ea566659cb88003e4e79bd686320741662865cec",
+      "tests/test_native_beta_evidence.py": "3919a92e49989751d5a52dae6adfebe08bbcdb58e8c96d40b4737b0b8478d914",
+      "tests/test_npm_audit_exception.py": "9c9f95ae09d6d1aa9619106d66076dcc9f054cea07b5c1db48b4119a66ed4802",
+      "tests/test_npm_audit_runner.py": "7b2588cef58a08bd304f390e2aa8e5d5fe999f9a67d467b95fc6e80965745253",
+      "tests/test_package_archive_acquisition.py": "06c6bea680031dad436586a59e6909d80f17f17c9c8577d5338192e9fb687519",
+      "tests/test_package_archive_attestation_workflow.py": "3cce82bdff7c6450275b8e1babb2fe6ba1af9855638c6a2bafdbae374412ebc4",
+      "tests/test_package_archive_bundle.py": "2e6cd872a3d1fc22c29d3a0c6ad2c767058deb9099c534d8842b742ac9d359f5",
+      "tests/test_prepare_mainline_archive_release.py": "2b60c3b9ebb74bcf3d4eabeaab8a06725f7fda887238240c604c3542a4437339",
+      "tests/test_prepare_npm_cli.py": "2c77c485b730e8cdf42d5dc0e1be4c97a589eaae654f6d528ee78bc2f37572e8",
+      "tests/test_prepare_verified_archive_release.py": "a66177040d4b6624c507f8195979594f3aa785b352c0e1812c16c8a2d57092e0",
+      "tests/test_python_runtime_policy.py": "63acd944f19452230f5a55695b119037d684ca768fb4e67d98ed0599d0cb3e76",
+      "tests/test_strict_npm_audit_runner.py": "8690ec6ca26de82acadac1d23d5330fb525dca34e5bebdf7374a84dafacf643a",
+      "tests/test_strict_npm_audit_workflow.py": "9613f2e8fcc0c05ca0af40bfb00dba7ecdc132c9a23b3f32586ce54be15aaf80",
+      "tests/test_syft_installation_receipt.py": "fd5fb79e7918c47a4e1c2a1eb81c3646a615fa9b838330a375873322f4f29759",
+      "tests/test_verified_syft_installer.py": "52b2ff1c2d6ae19b25e51e2f05707561bc3252fd03eb1a3fb9e8e81ef94da093",
+      "tests/test_website_cache_evidence.py": "6be554396210607939d87770fa084889c94aa68c265947475ba10c91219f0f82",
+      "tests/test_website_http_cache_patch.py": "e13e1f42c66b7ddbe671094d060e532876311160a4c02bb19bab55133b1637a5"
+    }
+  },
+  "qualification": [
+    {
+      "exit": 0,
+      "files": 129,
+      "method": "Parse and compile every tracked Python file with .venv/bin/python",
+      "scope": "Tracked Python source"
+    },
+    {
+      "command": ".venv/bin/python scripts/python_runtime.py",
+      "exit": 0,
+      "scope": "Selected Python and child prefix"
+    },
+    {
+      "exit": 0,
+      "method": "uv pip sync --require-hashes --only-binary :all: and uv pip check",
+      "packages": {
+        "archive": 5,
+        "bootstrap": 36
+      },
+      "scope": "Fresh bootstrap and archive profiles"
+    },
+    {
+      "command": "target/python-entrypoint-audit/archive/.venv/bin/python -m unittest discover -s tests -p '*archive*.py' -v",
+      "exit": 0,
+      "passed": 285,
+      "scope": "Archive helpers"
+    },
+    {
+      "command": ".venv/bin/python -m unittest tests.test_python_runtime_policy tests.test_local_python_runtime.LocalPythonTests.test_python_jobs_bootstrap_after_source_and_use_verified_runtime -v",
+      "exit": 0,
+      "passed": 4,
+      "scope": "Runtime and workflow policy"
+    },
+    {
+      "exit": 0,
+      "method": "Notebook, harness, operator, npm tooling, PDES collector and maturity test selectors recorded in the helper logs",
+      "passed": 89,
+      "scope": "Offline tools"
+    },
+    {
+      "exit": 0,
+      "full_recipe": "Host lacks cargo llvm-cov",
+      "method": "Execute the Python command from just --dry-run dev-validate with failing ambient Python first on PATH",
+      "scope": "Developer recipe Python step"
+    },
+    {
+      "assessment": "Advisory; three of five criteria met",
+      "assessment_exit": 1,
+      "help_exit": 0,
+      "method": "Checkout runtime exported by python_runtime.py --github, then isolated pip install and howfairis on the audited main SHA",
+      "python": "3.15.2",
+      "scope": "FAIR metadata checker"
+    },
+    {
+      "exit": 0,
+      "full_aggregate": "Windows Cargo paths prevented the full macOS aggregate",
+      "gym_tests": 16,
+      "method": "Run the exact interpreter guard, Gym and cloud commands, and operator block with pwsh -NoProfile -File and a failing ambient Python.",
+      "native_queue_sha256": "79cbc6a224efc4090e4b602e209edd03f83dae278ae0aad02c0f5835260a8126",
+      "negative_control": "Reject exit 1 when the terminal exception quotes the expected ValueError but is a RuntimeError.",
+      "scope": "Track 36\u201340 Python probes"
+    },
+    {
+      "exit": 0,
+      "method": "container run --rm --platform linux/arm64 --network none using the Dockerfile's pinned Python image, then create /work/.venv and run the offline telemetry CLI",
+      "prefix": "/work/.venv",
+      "python": "3.15.2",
+      "scope": "Container Python and telemetry"
+    }
+  ],
+  "raw_receipts": {
+    "directory": "/Volumes/PortableSSD/kairos-track105-entrypoints.nyIGfn/evidence",
+    "sha256": {
+      "archive-install.log": "97af08a5c68b10a09ee9a07031ebc04027ebdf98a8bcc409f025bcabf0078353",
+      "archive-tests.log": "ec5105904a305e2e059c1e23594b85c488899b18e5f27dc84839b0a1ded40c69",
+      "benchmark-and-maturity-tools.log": "87a718976b026df670d7d9f6c7c12f976035ba217591dca7534b359e778019e1",
+      "bootstrap-lock.log": "7a1ff5ced6aa380dd9e8c665190464bcb9f40918a0f300488cda5f43d5fe2acd",
+      "bootstrap-pip-check.log": "9556258be1c816eab16fff4e7799a100f323e747e69687e64e7ba8f2248360c2",
+      "changed-runtime-tests.log": "17bc5889c64eeec5673b8a9bdc9da643f6472a109b97f503622a35df5f279e57",
+      "container-python.log": "2d22d0ebb0e59d67b8f4b78ded7e45000286a1bc3fb4e6e7d69761b13b56d2d3",
+      "direct-dev-validate.log": "eed6fa39b3ae4ecc84e0b59590434e04aba792e353cbac07986531484868ae5b",
+      "fair-ci-assessment.log": "6655c003a646c9007dcdb8992b675ede9b2c377fd4ade3978627fb1c92447a17",
+      "fair-ci-help.log": "47a8fe830b4cda604d3251596137638ff5e82907d568a7acf49bb9ef36672f11",
+      "fair-ci-install.log": "30c235f98154cf127986174e52acd40e98a41cc7a92eac29f892dbe50c4609ba",
+      "fair-runtime.json": "c42782828731f1539d4a23e72357a0b0d5bedf97f609656d4be43791a6fbaccc",
+      "gym-lock-for-powershell.log": "f469285516ed622a8b77572446fc928ddaf8a2209dd86b53758cfde8d5aca047",
+      "just-python-step.log": "89e84d8f437e63b5f0c102ccf913904b0ab61c91ce7698a61c8b0bbe792d3150",
+      "latest-main-maturity.log": "fb93483fba22785a4cac91c3366b7a07d4b51f0f1bd8df74ce79fe23e98dcba8",
+      "old-fair-selector.log": "c8a84cbe7ada4ae25c3c1a59f5ca49e35e87f3a1d2da7d18504421a13b6d4efe",
+      "presidio-runtime.log": "d7237dc58f99426b07139c3aa16c766883601d782424dee446436baef050f236",
+      "qualified-helpers.log": "87dcfde0cfab635bf254f59754bcd9748c63018d2382fa7cd1bc94f639d0c049",
+      "runtime.json": "89e84d8f437e63b5f0c102ccf913904b0ab61c91ce7698a61c8b0bbe792d3150",
+      "track36-old-python-block.log": "ccb41e5d7e0f0ef17858d38ff0372d482256af46fafa6dc354056b339f9cd512",
+      "track36-operator-validation.log": "1a4384d1a2184d88f22545ca7f2b424bd358d76ba7d6ffece521114d260b9f03",
+      "track36-unrelated-exit.log": "dbfb1cd11f999afcf9d1c100ce8eb676c869bbbb0830ec07b0867134d43137e6"
+    }
+  },
+  "retained_evidence": {
+    "installed_extras": "handoff.md#local-package-extras--26-november-2026",
+    "local_notebooks": "handoff.md#local-notebook-kernels--23-november",
+    "main_bindings": "https://github.com/edithatogo/kairos/actions/runs/45840031072",
+    "main_conductor": "https://github.com/edithatogo/kairos/actions/runs/45840031106",
+    "main_package_inventory": "https://github.com/edithatogo/kairos/actions/runs/45840031140",
+    "privacy": {
+      "action_ref": "985503bc8eae58e7d6ef36a6e5427d0077e0193c",
+      "metadata": "https://pypi.org/pypi/presidio-analyzer/2.2.366/json",
+      "presidio": "2.2.366",
+      "python": "3.12.16",
+      "requires_python": ">=3.11,<3.15",
+      "run": "https://github.com/edithatogo/kairos/actions/runs/45840031241"
+    },
+    "release_entrypoints": "runtime-handover-20261125.json",
+    "source_matched_devbox": "https://github.com/edithatogo/kairos/actions/runs/45479567466"
+  },
+  "runtime": {
+    "executable": "/Volumes/PortableSSD/kairos-track105-entrypoints.nyIGfn/kairos/.venv/bin/python",
+    "prefix": "/Volumes/PortableSSD/kairos-track105-entrypoints.nyIGfn/kairos/.venv",
+    "version": "3.15.2"
+  },
+  "runtime_and_lock_sha256": {
+    ".devcontainer/devcontainer.json": "a0f2e2e2346df5771bcbf4d3ac835435bf7788a10bb407b0e6932ce69b2707bd",
+    ".python-version": "673e2ba07f95bfcfe0a543258b8e267954e403d1f466481c546f467f86b31d46",
+    "bindings/python/pyproject.toml": "73654f4c6b61300b7430a99a7c8ab7ba7071ad47a00455ad0e2bbd70f51f1efd",
+    "cloud/gcp/submit-experiment.sh": "be97ff0b39a92478918ce6a03b8c6ab730ba08fd8f3a21c39c85b4b3e2340be0",
+    "conductor/tracks/36-streaming-real-time-processing/validate-track36-40.ps1": "6721472c7cabf481a7ac3dbf7e285e65845701ede9f6083d22b7094d4fb1806c",
+    "devbox.json": "35167c3f978e23a82fc936fff0cf1be436ba2d89f95f937421dacb72bbab48f5",
+    "docker/Dockerfile": "be55974d2725ed862260fadef4289f49a4da2616666be6d23644ddd3a41ab80d",
+    "docker/entrypoint.sh": "41aae88edbb20ec673e141881548840abf9d6b97e1121ab75df1dc97c738af5f",
+    "justfile": "5d4d4184d93c47e1dc3b531700b75f025f4b17468a5b7dd9da5e42a48463c98f",
+    "mise.toml": "059bc7a2baf5634d184ebc32c607abf491c7cade3d05e5af5028239249a3e30c",
+    "python/kairo_gym/ci-requirements.in": "93c6d1840aa504f1ee577f472ec13433265592e33bd5fa0a11b877c71cc43e68",
+    "python/kairo_gym/ci-requirements.lock": "d7a3a8cc7c99e6ac6ea83b0fb654b37796046f368717676756f4ca20cf9ce91b",
+    "python/kairo_gym/pyproject.toml": "72bd1cd4b5ca605277401b1d1da73057c364b5bddf5154006a4650ea7109f1b0",
+    "scripts/archive-python-tools.in": "c2d3da548c45ab1426a911bd6c4e147860e7873e5b8017517b6b2d44adaabd6b",
+    "scripts/archive-python-tools.lock": "6380c03ece12048467dc7835e94cbfb567ecdd5b65628a077b40660b37472a99",
+    "scripts/bootstrap-python-tools.in": "df9397bf406201ef9dd82be663fd9de607ef1f033a48699380f7399fda8face5",
+    "scripts/bootstrap-python-tools.lock": "012d7910bc49c8336417bafab2ba65dc78b8301e00a1ce0f84e6df09f4a6879a",
+    "scripts/bootstrap.ps1": "aa0eeca642fc427d832476cfa583971931291f6ff6fdddc37a3b7dd4f4cf19f5",
+    "scripts/bootstrap.sh": "5caf40c718c92111c714f3e642a0addc6637f415ec1225055222d1464213e2a8",
+    "scripts/package-python-tools.in": "b99fff591452b7a4cadc775f0a1a574f3079b33c4c316b90a5f78b6e65602613",
+    "scripts/package-python-tools.lock": "4d39d48e4f4af27ef036fb627d5afd78be94d1e99644bcc93744c8dd66e6b1f2",
+    "scripts/release/publish-hpc.mjs": "f7cb3ef3596b2dc20129de37f9cb060b635172637002342a3986e6227e89347f",
+    "scripts/release/publish-registry.mjs": "a0d3f49eadf296b8905126a3d8a43534fa40d9a8a14eb80930c80d4cdeab6cc1",
+    "scripts/release/python-runtime.mjs": "591bd047ff9de4da9578a1825bd56f82ff235e524700b78b4db06f2593eb042c",
+    "scripts/supply_chain/syft-darwin-verifier.lock": "97dfe508ed80ca0ce8af3da9af4627d9702a10f28aec4b99385b5cf7a6620693",
+    "scripts/supply_chain/syft-linux-verifier.lock": "55ce82fcf34e989de6a273b31f5d2b781f42ea5a8fc9fb3561dede86a15c16ea",
+    "scripts/supply_chain/syft-verifier.in": "a7340718f9b4f20748b77c8589803869dcf5c0d4898e1a2f21231d7a1c762a1c",
+    "templates/bindings/python/pyproject.toml": "25126d21e2459001769d0aaf8c35fd49b6ec4df9ae333178b66a0caa99b7b1c1"
+  },
+  "schema_version": 1,
+  "workflow_jobs": {
+    ".github/workflows/agent-harness.yml": {
+      "jobs": {
+        "session-regression": "3.15.2 checkout-local"
+      },
+      "sha256": "63ca186560c0b1e5e6adbbe0bf3d65065ec90639b610fbf22d88d12169992bae"
+    },
+    ".github/workflows/archive-supply-chain-main.yml": {
+      "jobs": {
+        "acquire": "3.15.2 checkout-local",
+        "scan": "3.15.2 checkout-local"
+      },
+      "sha256": "1886cafb085576deef621466b891c5812e6f5b1d70bca139d387f6a4ca3028a9"
+    },
+    ".github/workflows/bench-regression.yml": {
+      "jobs": {
+        "regression-check": "3.15.2 checkout-local"
+      },
+      "sha256": "64f54b6afd1f439181fd405c034ea5e895847e0dc3e300ea6f2fafe382293ef7"
+    },
+    ".github/workflows/benchmark-smoke.yml": {
+      "jobs": {
+        "benchmark-smoke": "3.15.2 checkout-local"
+      },
+      "sha256": "f83333d078b8814b33fb59d22b0cf0b5410c42dbce51c133ae5d0fad7c973100"
+    },
+    ".github/workflows/changelog-policy.yml": {
+      "jobs": {
+        "check-changelog": "3.15.2 checkout-local"
+      },
+      "sha256": "30b4edb8f1b24a717131c8680aec7e00d25740041ab33f83efc30d5b85de7212"
+    },
+    ".github/workflows/ci-bindings.yml": {
+      "jobs": {
+        "archive-python": "3.15.2 checkout-local",
+        "binding-ci": "Status aggregation without a Python process",
+        "changes": "3.15.2 checkout-local",
+        "python": "3.15.2 checkout-local",
+        "python-gym": "3.15.2 checkout-local"
+      },
+      "sha256": "91c260fd70b854ae6763a85376a9accc1423f0091174e2b8dbe8721a14813c70"
+    },
+    ".github/workflows/ci-policy.yml": {
+      "jobs": {
+        "policy": "3.15.2 checkout-local"
+      },
+      "sha256": "2ffc809a7099e83ed3ce5955cdd8cf6c2116f8ec96a6a4f75240dcb6ca3e1942"
+    },
+    ".github/workflows/cloud-smoke.yml": {
+      "jobs": {
+        "offline-cloud-hpc-smoke": "3.15.2 checkout-local"
+      },
+      "sha256": "4dc784d9d4010fbd5af8f5f87187de77e6a25b2ffc3ccfe3ec9814289f5357d8"
+    },
+    ".github/workflows/dependency-review.yml": {
+      "jobs": {
+        "dependency-review": "3.15.2 checkout-local"
+      },
+      "sha256": "b2ac5998a05bf101eccb7c59bbe20fe868b0d36c50b8203ef5166db690da8af1"
+    },
+    ".github/workflows/devbox-runtime.yml": {
+      "jobs": {
+        "startup": "3.15.2 checkout-local"
+      },
+      "sha256": "bb6e4b429603beb455af6ba455df32d65b2ab19909a8c5cf4f3dac146c92f1a6"
+    },
+    ".github/workflows/docs-quality.yml": {
+      "jobs": {
+        "docs-quality": "3.15.2 checkout-local"
+      },
+      "sha256": "6a8d941ce6f0a8efc7e91d7150067d725f0b7410fa3c6a6f7852d6cf90c27dc8"
+    },
+    ".github/workflows/docs.yml": {
+      "jobs": {
+        "build-docs": "3.15.2 checkout-local"
+      },
+      "sha256": "080a509712455807d2ca9793e486da19a42587f681cad01df3b733462304e984"
+    },
+    ".github/workflows/hpc-registry-publish.yml": {
+      "jobs": {
+        "preflight": "3.15.2 checkout-local",
+        "publish": "3.15.2 checkout-local"
+      },
+      "sha256": "877a75ede5ca3a396f8e4b279840e2dc320dba13a6d2f32ec24bc223f340c502"
+    },
+    ".github/workflows/native-beta.yml": {
+      "jobs": {
+        "installed": "3.15.2 checkout-local"
+      },
+      "sha256": "0382c2e53165afd4395d6eb712c61abee4a4cc4b78028c17379f26fb5505879b"
+    },
+    ".github/workflows/package-dry-run.yml": {
+      "jobs": {
+        "attest-retained-archives": "3.15.2 checkout-local",
+        "go-package": "3.15.2 checkout-local",
+        "julia-package": "3.15.2 checkout-local",
+        "npm-package": "3.15.2 checkout-local",
+        "nuget-package": "3.15.2 checkout-local",
+        "python-package": "3.15.2 checkout-local",
+        "r-package": "3.15.2 checkout-local",
+        "retain-package-archives": "3.15.2 checkout-local",
+        "rust-package": "3.15.2 checkout-local"
+      },
+      "sha256": "81e63d89b094d8709122b2f11d2ed96dd5ce3236508bcf23b47c6761671bb28e"
+    },
+    ".github/workflows/privacy-secrets.yml": {
+      "jobs": {
+        "privacy-and-secrets": "Presidio action CPython 3.12.16"
+      },
+      "sha256": "a307b486ee8f06a620d6036d06c179c55d5d16d9a185885ab0603449cd14804d"
+    },
+    ".github/workflows/python-dependency-inventory.yml": {
+      "jobs": {
+        "prepare": "3.15.2 checkout-local"
+      },
+      "sha256": "683388f503e972ebfb6bae6d7c91e706f0dd6259e44cd902ab4b8f86037326ea"
+    },
+    ".github/workflows/registry-publish.yml": {
+      "jobs": {
+        "dry-run": "3.15.2 checkout-local",
+        "preflight": "3.15.2 checkout-local",
+        "publish": "3.15.2 checkout-local"
+      },
+      "sha256": "d0c63207993c6248f0fb1ad5ec36065761f153b6bb8a3a53c156a4d7110d8ad6"
+    },
+    ".github/workflows/release-attestations.yml": {
+      "jobs": {
+        "attest": "3.15.2 checkout-local"
+      },
+      "sha256": "cb717929ba8b6bc8b7e529b902e2fc3c66e0a70ab1aeaa9815b7ffadc857bc4f"
+    },
+    ".github/workflows/release.yml": {
+      "jobs": {
+        "actual-archive-preparation": "3.15.2 checkout-local",
+        "release-dry-run": "3.15.2 checkout-local"
+      },
+      "sha256": "13ca263824d8d66c0e821f17869d366cd0eb75e997195fbd59ca7b95752e5c7b"
+    },
+    ".github/workflows/syft-linux-qualification.yml": {
+      "jobs": {
+        "qualify": "3.15.2 checkout-local"
+      },
+      "sha256": "a6e86dfa707ccf39be21b10bf2261373c864f3b3cb3cba308fd5c33a51314beb"
+    },
+    ".github/workflows/toolchain-check.yml": {
+      "jobs": {
+        "python": "3.15.2 checkout-local"
+      },
+      "sha256": "f70666d2fa95a01890e72658dd10b0784823c397e76c4387c7b4e0ce6e36bb81"
+    },
+    ".github/workflows/validate-conductor.yml": {
+      "jobs": {
+        "validate": "3.15.2 checkout-local"
+      },
+      "sha256": "3904ce958f830c12f0a89c7bfd622c0ea8afe4852c545aef84ea5ff51aabb61b"
+    }
+  }
+}

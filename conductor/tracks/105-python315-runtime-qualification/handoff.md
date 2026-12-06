@@ -1,5 +1,49 @@
 # Handoff
 
+## Active Python entry-point qualification — 27 November 2026
+
+The [current inventory](inventory.md#active-entry-points--27-november-2026)
+and [evidence record](active-entrypoints-20261127.json) bind the runtime
+routes to audited main `d11cc3bb` and the changed source files.
+FAIR CI and `just dev-validate` select the checkout's Python 3.15.2. The
+Track 36–40 validator verifies the interpreter before the Gym, offline
+cloud and Kubernetes probes. An ambient Python stub passed the original
+operator control. The revised control requires the exact terminal
+invalid-parallelism diagnostic and rejects a different exception that quotes
+the expected error.
+
+On macOS ARM64, the handover environment and its child verified the
+3.15.2 prefix. All 129 tracked Python files compiled. The locked archive
+profile passed 285 tests. Notebook, session harness, operator, bootstrap,
+security helper, benchmark and maturity selections passed 89 tests.
+The four focused runtime and workflow policy tests passed. The exact pinned
+Linux base image verified `/work/.venv` and the offline telemetry copy.
+On GitHub, the pinned privacy action passed using its isolated 3.12.16
+compatibility profile.
+
+When main advanced to `7cd0b182`, the maturity-task catalogue changed.
+Its current-main CLI check and all 14 catalogue tests passed in a separate
+checkout-local 3.15.2 environment.
+
+The FAIR checker assessed the frozen Kairos revision on 3.15.2 and
+returned exit 1 with three of five criteria met. The assessment step remains
+advisory.
+The local `just` proof exercised its selected Python command. The entire
+developer recipe requires `cargo llvm-cov` on this host. The PowerShell
+proof exercised the three actual Python routes. The Rust commands in that
+aggregate use Windows-native Cargo paths.
+
+Independent Conductor review accepted the final runtime selection, terminal
+diagnostic check and matching evidence hashes.
+
+Chat `01a21056-b5b2-7591-9981-88554b9d38ec` owns this packet in the
+standard Git worktree `/Volumes/PortableSSD/kairos-track105-entrypoints.nyIGfn/kairos` on
+`codex/track105-entrypoint-qualification-20261127`. Raw receipts are at
+`/Volumes/PortableSSD/kairos-track105-entrypoints.nyIGfn/evidence`. The main integrator owns protected integration
+and current-main readback. Managed graph edges, accelerator evidence and
+live HPC execution remain open or held under their existing dispositions.
+Track 105 remains In Progress.
+
 ## Local package extras — 26 November 2026
 
 The local extras check passed on macOS ARM64. Three clean CPython 3.15.2
