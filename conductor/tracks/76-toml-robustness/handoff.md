@@ -40,6 +40,10 @@ Replaced brittle ad-hoc line-by-line parser with standard `toml::from_str`. Adde
 
 None identified. Deprecated ad-hoc parsing functions completely removed. Backward compatibility with comma-delimited string format verified via test suite.
 
+The [24 October preflight](preflight-20261024.md) records the unresolved Track 75
+acceptance/CLI ownership gates and concrete fixture, stream-table and integer
+range migration risks. No implementation phase has been accepted by that review.
+
 ## Follow-up issues
 
 Advance to Track 77 (`clap command line parsing`) to replace handwritten CLI argument parsing in `crates/kairo-ecs-cli` and `crates/kairo-ecs-debug`.
