@@ -14,9 +14,12 @@ Release a precisely scoped beta, then an independently reproducible and compatib
 
 ## Phase 1: Beta and release candidate
 
-- [ ] 113.1.1: Prepare versioned beta artefacts and compatibility/migration notes; publication remains a separate authorised operation.
+- [x] 113.1.1: Prepare versioned beta artefacts and compatibility/migration notes; publication remains a separate authorised operation.
+  Local `0.4.0-beta.1` artifacts and [migration notes](phase1-migration.md) are retained with the [candidate evidence](handoff.md#phase-1-qualification--27-november-2026).
 - [ ] 113.1.2: Gather complete beta workflows, an independent installation/reproduction and a held-out model evaluation.
+  The locked CareOps workflow and independently installed held-out loading-dock model passed. The beta-use period remains open.
 - [ ] 113.1.3: Close correctness, replay, native-lifetime and high-impact operational defects; prove upgrade/rollback and recovery.
+  Cold upgrade, interrupted staging, rollback and RNG replay evidence are retained. Final supported-platform and release gates remain open.
 - [ ] 113.1.review: Independently review this phase, apply accepted fixes, execute the named oracles and record the next-phase decision.
 
 ## Phase 2: Stable

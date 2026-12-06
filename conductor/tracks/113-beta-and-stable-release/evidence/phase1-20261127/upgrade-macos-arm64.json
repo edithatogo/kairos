@@ -1,0 +1,67 @@
+{
+  "baseline": {
+    "install_receipt_sha256": "3a871e601f5da415758ad3f47691853d5e39a67993295cd3a731256964bfd7b1",
+    "library": "/Volumes/PortableSSD/kairos-beta-phase1.Mm7HWc/rollback-corrected-macos-arm64/baseline/abi/lib/libkairo_ecs_ffi.dylib",
+    "library_sha256": "ff1ac072da640976e5235ae6fe0ecafbe7974d53ea8bb4e4b11e4a25eade3b5f",
+    "source_commit": "e2875387ce45c34cd19716ea66f0102251a6aa6f",
+    "target": "aarch64-apple-darwin",
+    "version": "0.1.0",
+    "wheel_sha256": "2ac30c0eb842de7f79be7beacfb6ad948f747dae396f2454f1a15316a3afe26f"
+  },
+  "candidate": {
+    "install_receipt_sha256": "9ec0d754719f3c54f59e6526fbf1a575641546de25c7f0c5e3457617c2ca247e",
+    "library": "/Volumes/PortableSSD/kairos-beta-phase1.Mm7HWc/rollback-corrected-macos-arm64/candidate/abi/lib/libkairo_ecs_ffi.dylib",
+    "library_sha256": "75a6bfecad6c857fad7598a86c960905fc8992a6a67075846cf549fbbe662857",
+    "source_commit": "88d6556bacb3953e9b1b7c93be9baf87dcb02903",
+    "target": "aarch64-apple-darwin",
+    "version": "0.4.0b1",
+    "wheel_sha256": "5c9ac69fcfba97bdd5096e608830309bc3e04c891b86387850de7bda4bc22e6c"
+  },
+  "initial": {
+    "stats": {
+      "cancelled_events": 1,
+      "current_time_ticks": 9,
+      "dispatched_events": 2,
+      "pending_events": 0,
+      "scheduled_events": 3
+    },
+    "trace": [
+      6,
+      9
+    ],
+    "version": "0.1.0"
+  },
+  "interrupted_staging": "truncated ABI archive rejected before installation; baseline remained active and replayed",
+  "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "probe_sha256": "fab642e08a9e6cd78299f8ac5922056cdc3e3d258debaa63982ef073b210b0fe",
+  "python": "3.15.2",
+  "rolled_back": {
+    "stats": {
+      "cancelled_events": 1,
+      "current_time_ticks": 9,
+      "dispatched_events": 2,
+      "pending_events": 0,
+      "scheduled_events": 3
+    },
+    "trace": [
+      6,
+      9
+    ],
+    "version": "0.1.0"
+  },
+  "status": "pass",
+  "upgraded": {
+    "stats": {
+      "cancelled_events": 1,
+      "current_time_ticks": 9,
+      "dispatched_events": 2,
+      "pending_events": 0,
+      "scheduled_events": 3
+    },
+    "trace": [
+      6,
+      9
+    ],
+    "version": "0.4.0b1"
+  }
+}
