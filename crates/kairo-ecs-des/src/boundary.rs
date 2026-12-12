@@ -150,6 +150,7 @@ pub enum BoundaryError {
     TransferExpired(HandoverOperationId),
     TransferCancelled(HandoverOperationId),
     DestinationUnavailable(String),
+    ArrivalOverflow(HandoverOperationId),
 }
 
 impl fmt::Display for BoundaryError {
@@ -180,6 +181,12 @@ impl fmt::Display for BoundaryError {
             Self::TransferCancelled(op) => write!(f, "handover transfer cancelled: {}", op),
             Self::DestinationUnavailable(dest) => {
                 write!(f, "handover destination unavailable: {}", dest)
+            }
+            Self::ArrivalOverflow(op_id) => {
+                write!(
+                    f,
+                    "arrival tick exceeds the simulation time range for {op_id}"
+                )
             }
         }
     }
@@ -293,6 +300,10 @@ impl<T: Clone> BoundaryChannel<T> {
     }
 
     /// Departs an entity into transit across the channel, sampling transit delay.
+    ///
+    /// If the arrival would overflow, returns [`BoundaryError::ArrivalOverflow`]
+    /// and preserves the transfer and the caller's stream.
+    /// A departure after its deadline also preserves any terminal outcome.
     pub fn depart(
         &mut self,
         op_id: HandoverOperationId,
@@ -311,13 +322,13 @@ impl<T: Clone> BoundaryChannel<T> {
             .get_mut(&op_id)
             .ok_or(BoundaryError::OperationNotFound(op_id))?;
 
-        if let Some(timeout) = env.timeout {
-            if now > timeout {
+        if env.timeout.is_some_and(|timeout| now > timeout) {
+            if !env.state.is_terminal() {
                 env.state = TransferState::Expired;
                 self.completed_ops.insert(op_id);
                 self.in_transit.retain(|entry| entry.operation_id != op_id);
-                return Err(BoundaryError::TransferExpired(op_id));
             }
+            return Err(BoundaryError::TransferExpired(op_id));
         }
 
         if env.state != TransferState::Reserved
@@ -331,8 +342,12 @@ impl<T: Clone> BoundaryChannel<T> {
             });
         }
 
+        let word_pos = rng.word_pos();
         let delay = self.delay_distribution.sample(rng);
-        let arrival_time = SimTime::from_ticks(now.ticks() + delay.ticks());
+        let Some(arrival_time) = now.checked_add(SimDuration::from_ticks(delay.ticks())) else {
+            rng.set_word_pos(word_pos);
+            return Err(BoundaryError::ArrivalOverflow(op_id));
+        };
 
         env.state = TransferState::InTransit;
         env.depart_at = Some(now);
@@ -371,8 +386,8 @@ impl<T: Clone> BoundaryChannel<T> {
         arrived
     }
 
-    /// Acknowledges transfer completion by receiver.
-    /// Finalizes custody handover and releases channel resources.
+    /// Acknowledges transfer completion at or after its scheduled arrival.
+    /// Accepts due in-transit or arrived transfers and releases channel resources.
     pub fn acknowledge(
         &mut self,
         op_id: HandoverOperationId,
@@ -383,7 +398,9 @@ impl<T: Clone> BoundaryChannel<T> {
             .get_mut(&op_id)
             .ok_or(BoundaryError::OperationNotFound(op_id))?;
 
-        if env.state != TransferState::Arrived && env.state != TransferState::InTransit {
+        if !matches!(env.state, TransferState::InTransit | TransferState::Arrived)
+            || env.arrive_at.is_none_or(|arrival| now < arrival)
+        {
             return Err(BoundaryError::InvalidStateTransition {
                 op_id,
                 current: env.state,
