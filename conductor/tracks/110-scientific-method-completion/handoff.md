@@ -2,6 +2,58 @@
 
 Updated 27 November 2026. Status **In Progress**.
 
+## API inventory and downstream replay — 27 November 2026
+
+The [inventory](inventory.md) binds S01–S17 to the named owner, public
+API, observed caller, method version, admitted range and frozen oracle.
+Historical GPU, distributed, FMI, I/O, debugger and hybrid results retain
+their original source and scope. The [replay receipt](evidence/inventory-replay-20261127.json)
+records the fresh Rust 1.99.1/macOS ARM64 runs, input and lock hashes, and
+command exits.
+
+- **Paignia** `dbc647c9` passed 11 native admission, checkpoint and RNG
+  tests with its `235e6a3` pin and 11 with the extracted Kairos `7cd0b182`.
+  A separate trace readback compared 64 seeds for each of the entity and
+  comparison streams. All 128 records matched byte for byte through chance,
+  action, native dispatch and scheduler counters. The tests also check
+  sibling policy and queue isolation and typed rejection before scheduler
+  mutation. This is in-process replay with a fresh scheduler per restore.
+- **CareOps ED** `13e54f0e` passed the nominal scenario's same-seed replay
+  and 1/2/4-worker equivalence on its recorded `07410266` provider and the
+  scratch Kairos `7cd0b182` candidate. The recorded pin passed all eight
+  arrival tests. The candidate passed seven and failed the frozen
+  seed-11 SplitMix64 golden. Fresh processes for each provider replayed
+  its own five arrival records exactly. The recorded provider's ticks are
+  `[5, 5, 6, 9, 9]`, and the ChaCha8 candidate's are `[1, 3, 3, 6, 8]`.
+  Keep the recorded pin and golden for historical trajectories. A CareOps
+  migration needs a versioned new arrival profile and receiving acceptance.
+- **Standalone cohort and method oracles** passed. Its seven checks cover
+  paired-arm replay, reconvergence, analytic competing risks and typed IPC.
+  The 14 source tests for Sobol, sensitivity, CRN and ABC-SMC and 11
+  analytical hazard and clock-replay tests passed. The fixed-batch scorer
+  also passed serial/parallel parity through its retained interface. The
+  legacy Sobol trajectory and existing arrival and method goldens retain
+  their identity.
+
+The consumer experiments used copies of committed sources. Paignia's four
+provider paths and CareOps' extracted provider were selected in isolated
+consumer directories. Both candidate dependency graphs resolved within
+the input locks by package name, version, source and checksum. The
+candidate CareOps graph first rejected the existing lock, then built with
+the bounded scratch resolution.
+
+The independent review reconstructed the Paignia traces from the raw
+logs, verified the CareOps golden rejection and reconciled the method
+counts. The review corrections identify the Paignia profile caller, the
+optimistic runtime, hierarchy, spawning and egress callers, the FMI impact
+window, the ABC tolerance bounds and the streaming alias migration. The
+next-phase decision is to integrate the completed Phase 0 inventory and
+continue Phase 1 with the CareOps migration boundary recorded.
+
+Wider debugger workloads and general hybrid synchronization remain open.
+Browser transport requires a live endpoint and an agreed protocol for
+recovery and commands. [Browser transport decision](../103-tungstenite-transport/handoff.md#downstream-evidence-and-entry-decision).
+
 ## S17 boundary arrival horizon — 27 November 2026
 
 `BoundaryChannel::depart` accepts an arrival at the largest representable
@@ -403,8 +455,10 @@ The tested runtime commit SHA is `c5959a9ce92dbbc8991ce4f54480b281099a8e34`.
 The published commit SHA is `9b6921782e8c7fc9a82a7e3f1a6c0dd540c2ca60` on the pushed ref `origin/main`.
 Its tree matches the tested PR tree.
 `scripts/validate_conductor_git_closeout.ps1 -RequireCleanWorkingTree`
-passed against the integrated source. The next-phase decision keeps Phase 0 open
-for the remaining caller and version map and oracle identities. The later
-phases retain their downstream, wider native and held-out acceptance work.
+passed against the integrated source. That review left Phase 0 open for the
+caller and version map and oracle identities. The later
+[inventory and replay packet](#api-inventory-and-downstream-replay--27-november-2026)
+records the local completion evidence. The wider native cases and CareOps
+provider migration remain separate work.
 [Implementation and checks](https://github.com/edithatogo/kairos/pull/461/checks)
 

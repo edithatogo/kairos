@@ -41,12 +41,13 @@ Close every stated scientific/advanced method with a correct implementation and 
 
 ## Phase 0: Contract and defect inventory
 
-- [ ] 110.0.1: Bind completion IDs S01–S17 to exact APIs/callers, original owner, numerical/runtime contract and version implications.
-  - The [register](../../scientific-completion.md) and [workpack](../../execution/README.md) cover every obligation. The full caller and version map for wider native profiles remains open.
+- [x] 110.0.1: Bind completion IDs S01–S17 to exact APIs/callers, original owner, numerical/runtime contract and version implications.
+  - The [API and caller inventory](inventory.md) records the active and retired surfaces, the scanned consumer revisions and the unqualified profiles.
 - [x] 110.0.2: Retain distinguishing controls for the retired RK4/Nash APIs, nonstandard Sobol, identity inference and host-owned RL rewards. [Paignia transfer controls](../../contracts/game-extraction-map.md) · [Numerical, inference and queue controls](../../scientific-completion.md#qualified-s05s10-scopes)
-- [ ] 110.0.3: Freeze oracle versions, licences, input hashes and supported parameter/shape ranges before implementation.
-  - The linked executed scopes record the available fixture identities and supported ranges. Establish equivalent input provenance before extending any wider profile.
-- [ ] 110.0.review: Independently review this phase, apply accepted fixes, execute the named oracles and record the next-phase decision.
+- [x] 110.0.3: Freeze oracle versions, licences, input hashes and supported parameter/shape ranges before implementation.
+  - The [inventory and receipt](inventory.md#frozen-numerical-oracle-inputs) identify the inputs for bounded scopes. The named wider profiles require separate frozen inputs before implementation.
+- [x] 110.0.review: Independently review this phase, apply accepted fixes, execute the named oracles and record the next-phase decision.
+  - The [reviewed local packet](handoff.md#api-inventory-and-downstream-replay--27-november-2026) is ready for Phase 0 integration. CareOps trajectory migration and broader runtime scopes retain their own gates.
 
 ## Phase 1: Numerical and statistical methods
 
@@ -54,7 +55,7 @@ Close every stated scientific/advanced method with a correct implementation and 
 - [x] 110.1.2: Retire the Kairos S04 API and record Paignia CFR/CFR+ qualification on Kuhn and Leduc. [Receiving evidence](../../scientific-completion.md#s01s04-paignia-transfer)
 - [x] 110.1.3: Complete the bounded S05 Sobol and sensitivity, S06 CRN, S07 ABC-SMC and S08 competing-risk and hazard contracts. [References and criteria](../../scientific-completion.md#qualified-s05s10-scopes)
 - [ ] 110.1.4: Version changed trajectories and qualify downstream users; do not silently update goldens.
-  - [ADR 0014](../../../docs/adr/0014-versioned-scientific-methods.md) records the provider migration. Each consumer version and replay case needs its own acceptance.
+  - Paignia replay matches exact candidate traces and the standalone cohort passes at the selected source. CareOps' recorded SplitMix64 arrival vector and new ChaCha8 vector each replay, with a reproducible mismatch between providers. Keep the recorded pin, and require receiving approval of a versioned arrival profile before migration. [Replay results](handoff.md#api-inventory-and-downstream-replay--27-november-2026).
 - [ ] 110.1.review: Independently review this phase, apply accepted fixes, execute the named oracles and record the next-phase decision.
 
 ## Phase 2: Native advanced capability qualification
