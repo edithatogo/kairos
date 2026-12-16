@@ -89,7 +89,7 @@ if (!publishJob.includes("contents: write")) fail("publish job must grant conten
 if (!publishJob.includes("node scripts/release/publish-registry.mjs --mode publish")) {
   fail("publish job missing registry publish helper invocation");
 }
-if (!publishJob.includes("pypa/gh-action-pypi-publish@dc37677b2e1c63e2034f94d8a5b11f265b73ba33")) {
+if (!publishJob.includes("pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086")) {
   fail("publish job missing pinned PyPI trusted-publisher action");
 }
 
@@ -99,8 +99,13 @@ if (!preflightJob.includes("validate-publication-readiness.mjs")) fail("prefligh
 
 for (const marker of [
   "cargo publish --dry-run --workspace",
-  "python -m pip install --upgrade build twine",
-  "python -m twine check dist/*",
+  "releasePython(repoRoot)",
+  '"-I", "-m", "pip", "--isolated", "install"',
+  "--only-binary=:all:",
+  "--require-hashes",
+  "scripts/package-python-tools.lock",
+  'runArgs(python, ["-I", "-m", "build", "--no-isolation"]',
+  'runArgs(python, ["-I", "-m", "twine", "check", "dist/*"]',
   "R CMD build bindings/r",
   "_R_CHECK_FORCE_SUGGESTS_",
   "julia --project=bindings/julia",

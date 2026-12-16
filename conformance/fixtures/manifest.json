@@ -3,6 +3,18 @@
   "root": "conformance/fixtures",
   "fixtures": [
     {
+      "id": "scheduler_preview_v1",
+      "status": "planned",
+      "kind": "scheduler",
+      "source": null,
+      "consumers": ["01", "02"],
+      "assertions": [
+        "preview returns the next live event in time, priority, and insertion order",
+        "cancelled events are skipped",
+        "repeated preview does not dispatch or change observable scheduler state"
+      ]
+    },
+    {
       "id": "scheduler_ordering_v1",
       "status": "ready",
       "kind": "ordering",
@@ -22,6 +34,18 @@
       "assertions": [
         "cancelled events do not appear in the remaining dispatch order",
         "remaining dispatch order stays stable"
+      ]
+    },
+    {
+      "id": "scheduler_reservation_v1",
+      "status": "ready",
+      "kind": "cancellation",
+      "source": "track50_scheduler_reservation.json",
+      "consumers": ["01", "50"],
+      "assertions": [
+        "the reserved scheduler grows past its initial capacity",
+        "cancellation, equal-time priority and insertion order match the default scheduler",
+        "checkpoint restoration preserves the same dispatch trace and counters"
       ]
     },
     {
@@ -45,6 +69,18 @@
         "scenario manifest and seed manifest exist",
         "replay comparison is tied to scheduler_ordering_v1",
         "summary hash and required output names stay stable"
+      ]
+    },
+    {
+      "id": "optimistic_envelope_v2_conformance",
+      "status": "ready",
+      "kind": "wire_envelope",
+      "source": "optimistic_envelope_v2_conformance.json",
+      "consumers": ["81", "82", "83"],
+      "assertions": [
+        "independent protobuf peer wire bytes decode to matching semantic fields",
+        "production protobuf wire encoding reproduces independent reference protobuf wire bytes identically",
+        "128-bit timestamps, namespaces, epochs and ancestry chains roundtrip with zero drift"
       ]
     },
     {
@@ -87,13 +123,13 @@
     },
     {
       "id": "des_resource_queue_v1",
-      "status": "planned",
+      "status": "ready",
       "kind": "des",
-      "source": null,
-      "consumers": ["01", "02", "06", "07", "08", "09", "10", "11"],
+      "source": "track107-careops-staged-allocation.json",
+      "consumers": ["107"],
       "assertions": [
-        "resource queue behavior is stable",
-        "queue semantics do not change across bindings"
+        "capacity-one contention creates one active revisioned lease and FIFO queued work",
+        "dispatching a release promotes the next queued request"
       ]
     },
     {

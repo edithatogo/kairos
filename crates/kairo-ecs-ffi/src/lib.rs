@@ -1,5 +1,9 @@
 #![allow(unsafe_code)]
 
+/// Trusted owned native domain C Data imports; no arbitrary safe raw import.
+#[cfg(feature = "native-data")]
+pub mod native_tables;
+
 use std::cell::RefCell;
 use std::collections::HashMap;
 use std::ffi::CString;
@@ -129,21 +133,42 @@ pub enum KairoEcsStatusCode {
     KAIRO_ECS_ERR_PANIC = 100,
 }
 
+#[derive(Clone, Debug)]
+struct FfiEventLogRecord {
+    schema_version: u16,
+    run_id: String,
+    event_id_index: u64,
+    event_id_gen: u32,
+    entity_id_index: Option<u64>,
+    entity_id_gen: Option<u32>,
+    time_ticks_hi: u64,
+    time_ticks_lo: u64,
+    time_scale: String,
+    priority: i32,
+    sequence: u64,
+    event_kind: String,
+    status: String,
+    payload_ref: Option<String>,
+}
+
 #[derive(Debug, Default)]
 struct EngineState {
     scheduler: Scheduler,
     _world: World,
     stats: KairoEcsStats,
     _run_seed: u64,
-    next_event_handle: u64,
     event_handles: HashMap<u64, ScheduledEventHandle>,
     event_handles_by_id: HashMap<EventId, u64>,
+    event_log: Vec<FfiEventLogRecord>,
+    next_sequence: u64,
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 struct ScheduledEventHandle {
     id: EventId,
     at_ticks: u64,
+    priority: i32,
+    kind: u32,
 }
 
 impl EngineState {
@@ -151,17 +176,21 @@ impl EngineState {
         *self = Self::default();
     }
 
-    fn record_event(&mut self, event_id: EventId, at_ticks: u64) -> u64 {
-        let handle = self
-            .next_event_handle
-            .checked_add(1)
-            .unwrap_or(self.next_event_handle.wrapping_add(1));
-        self.next_event_handle = handle;
+    fn record_event(
+        &mut self,
+        handle: u64,
+        event_id: EventId,
+        at_ticks: u64,
+        priority: i32,
+        kind: u32,
+    ) -> u64 {
         self.event_handles.insert(
             handle,
             ScheduledEventHandle {
                 id: event_id,
                 at_ticks,
+                priority,
+                kind,
             },
         );
         self.event_handles_by_id.insert(event_id, handle);
@@ -174,19 +203,34 @@ impl EngineState {
         }
     }
 
-    fn schedule_at(&mut self, at_ticks: u64, priority: i32, kind: u32) -> u64 {
+    fn schedule_at(&mut self, at_ticks: u64, priority: i32, kind: u32, handles: &AtomicU64) -> u64 {
+        let at = SimTime::from_ticks(at_ticks as u128);
+        if at < self.scheduler.now() {
+            set_last_error("event time precedes the current simulation tick");
+            return 0;
+        }
+        let Some(handle) = allocate_handle(handles) else {
+            set_last_error("event handle space exhausted");
+            return 0;
+        };
         let event_id = self.scheduler.schedule(ScheduleRequest {
-            at: SimTime::from_ticks(at_ticks as u128),
+            at,
             priority,
             entity: None,
             kind: EventKind::Custom(kind),
         });
         self.stats.scheduled_events += 1;
         self.stats.pending_events = self.scheduler.pending_events() as u64;
-        self.record_event(event_id, at_ticks)
+        self.record_event(handle, event_id, at_ticks, priority, kind)
     }
 
-    fn schedule_after(&mut self, after_ticks: u64, priority: i32, kind: u32) -> Option<u64> {
+    fn schedule_after(
+        &mut self,
+        after_ticks: u64,
+        priority: i32,
+        kind: u32,
+        handles: &AtomicU64,
+    ) -> Option<u64> {
         let at = self
             .scheduler
             .now()
@@ -194,7 +238,7 @@ impl EngineState {
             .unwrap_or_else(|| SimTime::from_ticks(u128::MAX));
         u64::try_from(at.ticks())
             .ok()
-            .map(|ticks| self.schedule_at(ticks, priority, kind))
+            .map(|ticks| self.schedule_at(ticks, priority, kind, handles))
     }
 
     fn apply_outcome(&mut self, outcome: StepOutcome) {
@@ -203,7 +247,40 @@ impl EngineState {
                 self.stats.dispatched_events += 1;
                 self.stats.now_ticks = self.scheduler.now().ticks() as u64;
                 self.stats.pending_events = self.scheduler.pending_events() as u64;
+                let scheduled = self
+                    .event_handles_by_id
+                    .get(&event.id)
+                    .and_then(|handle| self.event_handles.get(handle))
+                    .copied();
                 self.forget_event(event.id);
+
+                let ticks = event.at.ticks();
+                let hi = (ticks >> 64) as u64;
+                let lo = (ticks & 0xffff_ffff_ffff_ffff) as u64;
+                let (ent_idx, ent_gen) = match event.entity {
+                    Some(ent) => (Some(ent.index), Some(ent.generation)),
+                    None => (None, None),
+                };
+                let kind_str = match event.kind {
+                    EventKind::Custom(k) => format!("custom:{k}"),
+                };
+                self.event_log.push(FfiEventLogRecord {
+                    schema_version: 2,
+                    run_id: "default_run".to_string(),
+                    event_id_index: event.id.index,
+                    event_id_gen: event.id.generation,
+                    entity_id_index: ent_idx,
+                    entity_id_gen: ent_gen,
+                    time_ticks_hi: hi,
+                    time_ticks_lo: lo,
+                    time_scale: "ticks".to_string(),
+                    priority: scheduled.map_or(event.priority, |item| item.priority),
+                    sequence: self.next_sequence,
+                    event_kind: kind_str,
+                    status: "dispatched".to_string(),
+                    payload_ref: None,
+                });
+                self.next_sequence = self.next_sequence.saturating_add(1);
             }
             StepOutcome::Empty | StepOutcome::LimitReached => {
                 self.stats.now_ticks = self.scheduler.now().ticks() as u64;
@@ -225,6 +302,24 @@ impl EngineState {
         let cancelled = self.scheduler.cancel(scheduled.id);
         if cancelled {
             self.stats.cancelled_events += 1;
+            let ticks = u128::from(scheduled.at_ticks);
+            self.event_log.push(FfiEventLogRecord {
+                schema_version: 2,
+                run_id: "default_run".to_string(),
+                event_id_index: scheduled.id.index,
+                event_id_gen: scheduled.id.generation,
+                entity_id_index: None,
+                entity_id_gen: None,
+                time_ticks_hi: (ticks >> 64) as u64,
+                time_ticks_lo: ticks as u64,
+                time_scale: "ticks".to_string(),
+                priority: scheduled.priority,
+                sequence: self.next_sequence,
+                event_kind: format!("custom:{}", scheduled.kind),
+                status: "cancelled".to_string(),
+                payload_ref: None,
+            });
+            self.next_sequence = self.next_sequence.saturating_add(1);
         } else {
             set_last_error("event handle not found");
         }
@@ -286,10 +381,10 @@ struct BridgeRegistry {
 
 impl BridgeRegistry {
     fn insert(&mut self, engine: EngineState) -> u64 {
-        let handle = self
-            .next_handle
-            .fetch_add(1, Ordering::Relaxed)
-            .wrapping_add(1);
+        let Some(handle) = allocate_handle(&self.next_handle) else {
+            set_last_error("engine handle space exhausted");
+            return 0;
+        };
         self.engines.insert(handle, engine);
         handle
     }
@@ -303,7 +398,19 @@ impl BridgeRegistry {
     }
 }
 
+fn allocate_handle(counter: &AtomicU64) -> Option<u64> {
+    counter
+        .try_update(Ordering::Relaxed, Ordering::Relaxed, |value| {
+            value.checked_add(1)
+        })
+        .ok()
+        .map(|previous| previous + 1)
+}
+
 static REGISTRY: OnceLock<Mutex<BridgeRegistry>> = OnceLock::new();
+// This sequence outlives every engine and prevents a foreign event from
+// aliasing a live event in the receiving engine.
+static NEXT_EVENT_HANDLE: AtomicU64 = AtomicU64::new(0);
 static TELEMETRY_STORE: OnceLock<Mutex<HashMap<usize, Vec<u8>>>> = OnceLock::new();
 
 thread_local! {
@@ -433,7 +540,7 @@ pub extern "C" fn kairo_ecs_schedule_at(
 ) -> u64 {
     ffi_boundary(0, || {
         with_engine_mut(handle, |engine| {
-            engine.schedule_at(at_ticks, priority, kind)
+            engine.schedule_at(at_ticks, priority, kind, &NEXT_EVENT_HANDLE)
         })
         .unwrap_or(0)
     })
@@ -449,7 +556,7 @@ pub extern "C" fn kairo_ecs_schedule_after(
     ffi_boundary(0, || {
         with_engine_mut(handle, |engine| {
             engine
-                .schedule_after(after_ticks, priority, kind)
+                .schedule_after(after_ticks, priority, kind, &NEXT_EVENT_HANDLE)
                 .ok_or_else(|| {
                     set_last_error("ffi tick range exceeded");
                     KairoEcsStatusCode::KAIRO_ECS_ERR_INVALID_ARGUMENT
@@ -596,7 +703,86 @@ pub extern "C" fn kairo_ecs_buffer_free(buffer: KairoEcsBuffer) {
 }
 
 const ARROW_SCHEMA_FORMAT_STRUCT: &[u8] = b"+s\0";
-const ARROW_SCHEMA_NAME_EVENT_LOG: &[u8] = b"kairo_ecs.event_log.v1\0";
+const ARROW_SCHEMA_NAME_EVENT_LOG_V2: &[u8] = b"kairo_ecs.event_log.v2\0";
+
+struct ColumnSchemaDef {
+    name: &'static [u8],
+    format: &'static [u8],
+    flags: i64,
+}
+
+const EVENT_LOG_COLUMNS_V2: [ColumnSchemaDef; 14] = [
+    ColumnSchemaDef {
+        name: b"schema_version\0",
+        format: b"S\0",
+        flags: 0,
+    },
+    ColumnSchemaDef {
+        name: b"run_id\0",
+        format: b"U\0",
+        flags: 0,
+    },
+    ColumnSchemaDef {
+        name: b"event_id_index\0",
+        format: b"L\0",
+        flags: 0,
+    },
+    ColumnSchemaDef {
+        name: b"event_id_gen\0",
+        format: b"I\0",
+        flags: 0,
+    },
+    ColumnSchemaDef {
+        name: b"entity_id_index\0",
+        format: b"L\0",
+        flags: 2,
+    },
+    ColumnSchemaDef {
+        name: b"entity_id_gen\0",
+        format: b"I\0",
+        flags: 2,
+    },
+    ColumnSchemaDef {
+        name: b"time_ticks_hi\0",
+        format: b"L\0",
+        flags: 0,
+    },
+    ColumnSchemaDef {
+        name: b"time_ticks_lo\0",
+        format: b"L\0",
+        flags: 0,
+    },
+    ColumnSchemaDef {
+        name: b"time_scale\0",
+        format: b"U\0",
+        flags: 0,
+    },
+    ColumnSchemaDef {
+        name: b"priority\0",
+        format: b"i\0",
+        flags: 0,
+    },
+    ColumnSchemaDef {
+        name: b"sequence\0",
+        format: b"L\0",
+        flags: 0,
+    },
+    ColumnSchemaDef {
+        name: b"event_kind\0",
+        format: b"U\0",
+        flags: 0,
+    },
+    ColumnSchemaDef {
+        name: b"status\0",
+        format: b"U\0",
+        flags: 0,
+    },
+    ColumnSchemaDef {
+        name: b"payload_ref\0",
+        format: b"U\0",
+        flags: 2,
+    },
+];
 
 #[repr(C)]
 #[derive(Clone, Copy, Debug)]
@@ -660,20 +846,153 @@ impl Default for KairoArrowArray {
     }
 }
 
+/// ABI mirror of the Arrow C Stream Interface. Stream callbacks transfer
+/// ownership through Arrow's release functions.
+#[repr(C)]
+#[derive(Clone, Copy, Debug)]
+pub struct KairoArrowArrayStream {
+    pub get_schema:
+        Option<unsafe extern "C" fn(*mut KairoArrowArrayStream, *mut KairoArrowSchema) -> i32>,
+    pub get_next:
+        Option<unsafe extern "C" fn(*mut KairoArrowArrayStream, *mut KairoArrowArray) -> i32>,
+    pub get_last_error: Option<unsafe extern "C" fn(*mut KairoArrowArrayStream) -> *const c_char>,
+    pub release: Option<unsafe extern "C" fn(*mut KairoArrowArrayStream)>,
+    pub private_data: *mut core::ffi::c_void,
+}
+
+impl Default for KairoArrowArrayStream {
+    fn default() -> Self {
+        Self {
+            get_schema: None,
+            get_next: None,
+            get_last_error: None,
+            release: None,
+            private_data: core::ptr::null_mut(),
+        }
+    }
+}
+
+#[cfg(feature = "native-data")]
+fn arrow_event_log_records(engine: &EngineState) -> Vec<kairo_ecs_arrow::EventLogRecord> {
+    use kairo_ecs_arrow::{EventLogRecord, EventStatus, SCHEMA_VERSION_V2, TIME_SCALE_TICKS};
+
+    engine
+        .event_log
+        .iter()
+        .map(|record| EventLogRecord {
+            schema_version: SCHEMA_VERSION_V2,
+            run_id: record.run_id.clone(),
+            event_id: EventId::new(record.event_id_index, record.event_id_gen),
+            entity_id: record
+                .entity_id_index
+                .zip(record.entity_id_gen)
+                .map(|(index, generation)| kairo_ecs_types::EntityId::new(index, generation)),
+            time_ticks: (u128::from(record.time_ticks_hi) << 64) | u128::from(record.time_ticks_lo),
+            time_scale: TIME_SCALE_TICKS.to_string(),
+            priority: record.priority,
+            sequence: record.sequence,
+            event_kind: record.event_kind.clone(),
+            status: match record.status.as_str() {
+                "dispatched" => EventStatus::Dispatched,
+                "cancelled" => EventStatus::Cancelled,
+                "skipped" => EventStatus::Skipped,
+                _ => EventStatus::Error,
+            },
+            payload_ref: record.payload_ref.clone(),
+        })
+        .collect()
+}
+
+#[cfg(feature = "native-data")]
+fn bridge_arrow_stream(
+    stream: kairo_ecs_arrow::arrow_c_data::ArrowArrayStream,
+) -> KairoArrowArrayStream {
+    use kairo_ecs_arrow::arrow_c_data::arrow_ffi as abi;
+    // SAFETY: Both types are repr(C) declarations of the Arrow C Stream ABI
+    // with identical field order and pointer signatures. Ownership transfers
+    // with callbacks and private data unchanged.
+    unsafe { core::mem::transmute::<abi::ArrowArrayStream, KairoArrowArrayStream>(stream) }
+}
+
+#[cfg(feature = "native-data")]
+fn export_stream_body(
+    engine: &EngineState,
+    max_batch_rows: usize,
+) -> Result<KairoArrowArrayStream, KairoEcsStatusCode> {
+    let records = arrow_event_log_records(engine);
+    let dataframe =
+        kairo_ecs_arrow::polars_interop::records_to_dataframe(&records).map_err(|error| {
+            set_last_error(&format!("event log export failed: {error}"));
+            KairoEcsStatusCode::KAIRO_ECS_ERR_INVALID_ARGUMENT
+        })?;
+    let stream = kairo_ecs_arrow::arrow_c_data::export_stream(&dataframe, max_batch_rows, None)
+        .map_err(|error| {
+            set_last_error(&format!("event log export failed: {error}"));
+            KairoEcsStatusCode::KAIRO_ECS_ERR_INVALID_ARGUMENT
+        })?;
+    Ok(bridge_arrow_stream(stream))
+}
+
+#[cfg(not(feature = "native-data"))]
+fn export_stream_body(
+    _engine: &EngineState,
+    _max_batch_rows: usize,
+) -> Result<KairoArrowArrayStream, KairoEcsStatusCode> {
+    set_last_error("populated Arrow C stream export requires the native-data feature");
+    Err(KairoEcsStatusCode::KAIRO_ECS_ERR_INVALID_ARGUMENT)
+}
+
+#[allow(clippy::vec_box)]
+struct SchemaPrivateData {
+    _child_schemas: Vec<Box<KairoArrowSchema>>,
+    children_ptrs: Vec<*mut KairoArrowSchema>,
+}
+
+unsafe extern "C" fn release_arrow_child_schema(schema: *mut KairoArrowSchema) {
+    if schema.is_null() {
+        return;
+    }
+    (*schema).release = None;
+}
+
 unsafe extern "C" fn release_arrow_schema(schema: *mut KairoArrowSchema) {
     if schema.is_null() {
         return;
     }
+    if !(*schema).private_data.is_null() {
+        let _ = Box::from_raw((*schema).private_data as *mut SchemaPrivateData);
+        (*schema).private_data = core::ptr::null_mut();
+    }
     (*schema).format = core::ptr::null();
     (*schema).name = core::ptr::null();
     (*schema).metadata = core::ptr::null();
+    (*schema).n_children = 0;
+    (*schema).children = core::ptr::null_mut();
     (*schema).release = None;
-    (*schema).private_data = core::ptr::null_mut();
+}
+
+#[allow(clippy::vec_box)]
+struct ArrayPrivateData {
+    _child_arrays: Vec<Box<KairoArrowArray>>,
+    children_ptrs: Vec<*mut KairoArrowArray>,
+    _buffers_storage: Vec<Box<[*const core::ffi::c_void]>>,
+    _allocated_data: Vec<Box<dyn core::any::Any>>,
+}
+
+unsafe extern "C" fn release_arrow_child_array(array: *mut KairoArrowArray) {
+    if array.is_null() {
+        return;
+    }
+    (*array).release = None;
 }
 
 unsafe extern "C" fn release_arrow_array(array: *mut KairoArrowArray) {
     if array.is_null() {
         return;
+    }
+    if !(*array).private_data.is_null() {
+        let _ = Box::from_raw((*array).private_data as *mut ArrayPrivateData);
+        (*array).private_data = core::ptr::null_mut();
     }
     (*array).length = 0;
     (*array).null_count = 0;
@@ -682,12 +1001,50 @@ unsafe extern "C" fn release_arrow_array(array: *mut KairoArrowArray) {
     (*array).n_children = 0;
     (*array).buffers = core::ptr::null_mut();
     (*array).children = core::ptr::null_mut();
-    (*array).dictionary = core::ptr::null_mut();
     (*array).release = None;
-    (*array).private_data = core::ptr::null_mut();
 }
 
-/// Export the canonical `kairo_ecs.event_log.v1` Arrow C Data Interface schema.
+fn build_validity_bitmap(validity: &[bool]) -> Vec<u8> {
+    let num_bytes = validity.len().div_ceil(8);
+    let mut bytes = vec![0u8; num_bytes];
+    for (i, &valid) in validity.iter().enumerate() {
+        if valid {
+            bytes[i / 8] |= 1 << (i % 8);
+        }
+    }
+    bytes
+}
+
+fn build_utf8_buffers(strings: &[Option<&str>]) -> (Vec<u8>, Vec<i64>, Vec<u8>, usize) {
+    let mut null_count = 0;
+    let mut validity = Vec::with_capacity(strings.len());
+    let mut offsets = Vec::with_capacity(strings.len() + 1);
+    let mut data = Vec::new();
+    let mut current_offset: i64 = 0;
+    offsets.push(current_offset);
+
+    for s in strings {
+        match s {
+            Some(text) => {
+                validity.push(true);
+                data.extend_from_slice(text.as_bytes());
+                current_offset = current_offset
+                    .checked_add(text.len() as i64)
+                    .unwrap_or(current_offset);
+                offsets.push(current_offset);
+            }
+            None => {
+                null_count += 1;
+                validity.push(false);
+                offsets.push(current_offset);
+            }
+        }
+    }
+    let bitmap = build_validity_bitmap(&validity);
+    (bitmap, offsets, data, null_count)
+}
+
+/// Export the canonical `kairo_ecs.event_log.v2` Arrow C Data Interface schema.
 ///
 /// # Safety
 /// `out_schema` must be either null (which returns `KAIRO_ECS_ERR_INVALID_ARGUMENT`)
@@ -701,17 +1058,44 @@ pub unsafe extern "C" fn kairo_ecs_export_event_log_arrow_schema(
             set_last_error("out_schema pointer must not be null");
             return KairoEcsStatusCode::KAIRO_ECS_ERR_INVALID_ARGUMENT;
         }
+
+        let mut child_schemas: Vec<Box<KairoArrowSchema>> = Vec::with_capacity(14);
+        for col in &EVENT_LOG_COLUMNS_V2 {
+            child_schemas.push(Box::new(KairoArrowSchema {
+                format: col.format.as_ptr().cast::<c_char>(),
+                name: col.name.as_ptr().cast::<c_char>(),
+                metadata: core::ptr::null(),
+                flags: col.flags,
+                n_children: 0,
+                children: core::ptr::null_mut(),
+                dictionary: core::ptr::null_mut(),
+                release: Some(release_arrow_child_schema),
+                private_data: core::ptr::null_mut(),
+            }));
+        }
+
+        let children_ptrs: Vec<*mut KairoArrowSchema> = child_schemas
+            .iter_mut()
+            .map(|b| &mut **b as *mut KairoArrowSchema)
+            .collect();
+
+        let private_data = Box::into_raw(Box::new(SchemaPrivateData {
+            _child_schemas: child_schemas,
+            children_ptrs: children_ptrs.clone(),
+        }));
+
         *out_schema = KairoArrowSchema {
             format: ARROW_SCHEMA_FORMAT_STRUCT.as_ptr().cast::<c_char>(),
-            name: ARROW_SCHEMA_NAME_EVENT_LOG.as_ptr().cast::<c_char>(),
+            name: ARROW_SCHEMA_NAME_EVENT_LOG_V2.as_ptr().cast::<c_char>(),
             metadata: core::ptr::null(),
             flags: 0,
-            n_children: 0,
-            children: core::ptr::null_mut(),
+            n_children: 14,
+            children: (*private_data).children_ptrs.as_mut_ptr(),
             dictionary: core::ptr::null_mut(),
             release: Some(release_arrow_schema),
-            private_data: core::ptr::null_mut(),
+            private_data: private_data as *mut core::ffi::c_void,
         };
+
         KairoEcsStatusCode::KAIRO_ECS_OK
     })
 }
@@ -731,28 +1115,465 @@ pub unsafe extern "C" fn kairo_ecs_export_event_log_arrow_array(
             set_last_error("engine and out_array pointers must not be null");
             return KairoEcsStatusCode::KAIRO_ECS_ERR_INVALID_ARGUMENT;
         }
+
         let handle = *engine;
-        match with_engine_mut(handle, |eng| {
-            eng.stats.dispatched_events + eng.stats.cancelled_events
+        let records = match with_engine_mut(handle, |eng| eng.event_log.clone()) {
+            Ok(r) => r,
+            Err(code) => return code,
+        };
+
+        let row_count = records.len() as i64;
+
+        let mut child_arrays: Vec<Box<KairoArrowArray>> = Vec::with_capacity(14);
+        let mut buffers_storage: Vec<Box<[*const core::ffi::c_void]>> = Vec::with_capacity(14);
+        let mut allocated_data: Vec<Box<dyn core::any::Any>> = Vec::with_capacity(30);
+
+        // 1. schema_version (UInt16)
+        let schema_ver: Vec<u16> = records.iter().map(|r| r.schema_version).collect();
+        let schema_ver_ptr = schema_ver.as_ptr().cast::<core::ffi::c_void>();
+        allocated_data.push(Box::new(schema_ver));
+        let mut b1 = Box::new([core::ptr::null(), schema_ver_ptr]);
+        let b1_ptr = b1.as_mut_ptr();
+        buffers_storage.push(b1);
+        child_arrays.push(Box::new(KairoArrowArray {
+            length: row_count,
+            null_count: 0,
+            offset: 0,
+            n_buffers: 2,
+            n_children: 0,
+            buffers: b1_ptr,
+            children: core::ptr::null_mut(),
+            dictionary: core::ptr::null_mut(),
+            release: Some(release_arrow_child_array),
+            private_data: core::ptr::null_mut(),
+        }));
+
+        // 2. run_id (Utf8)
+        let run_id_strs: Vec<Option<&str>> =
+            records.iter().map(|r| Some(r.run_id.as_str())).collect();
+        let (r_bmp, r_off, r_dat, r_nulls) = build_utf8_buffers(&run_id_strs);
+        let r_bmp_ptr = if r_nulls > 0 {
+            r_bmp.as_ptr().cast()
+        } else {
+            core::ptr::null()
+        };
+        let r_off_ptr = r_off.as_ptr().cast::<core::ffi::c_void>();
+        let r_dat_ptr = r_dat.as_ptr().cast::<core::ffi::c_void>();
+        allocated_data.push(Box::new(r_bmp));
+        allocated_data.push(Box::new(r_off));
+        allocated_data.push(Box::new(r_dat));
+        let mut b2 = Box::new([r_bmp_ptr, r_off_ptr, r_dat_ptr]);
+        let b2_ptr = b2.as_mut_ptr();
+        buffers_storage.push(b2);
+        child_arrays.push(Box::new(KairoArrowArray {
+            length: row_count,
+            null_count: r_nulls as i64,
+            offset: 0,
+            n_buffers: 3,
+            n_children: 0,
+            buffers: b2_ptr,
+            children: core::ptr::null_mut(),
+            dictionary: core::ptr::null_mut(),
+            release: Some(release_arrow_child_array),
+            private_data: core::ptr::null_mut(),
+        }));
+
+        // 3. event_id_index (UInt64)
+        let ev_idx: Vec<u64> = records.iter().map(|r| r.event_id_index).collect();
+        let ev_idx_ptr = ev_idx.as_ptr().cast::<core::ffi::c_void>();
+        allocated_data.push(Box::new(ev_idx));
+        let mut b3 = Box::new([core::ptr::null(), ev_idx_ptr]);
+        let b3_ptr = b3.as_mut_ptr();
+        buffers_storage.push(b3);
+        child_arrays.push(Box::new(KairoArrowArray {
+            length: row_count,
+            null_count: 0,
+            offset: 0,
+            n_buffers: 2,
+            n_children: 0,
+            buffers: b3_ptr,
+            children: core::ptr::null_mut(),
+            dictionary: core::ptr::null_mut(),
+            release: Some(release_arrow_child_array),
+            private_data: core::ptr::null_mut(),
+        }));
+
+        // 4. event_id_gen (UInt32)
+        let ev_gen: Vec<u32> = records.iter().map(|r| r.event_id_gen).collect();
+        let ev_gen_ptr = ev_gen.as_ptr().cast::<core::ffi::c_void>();
+        allocated_data.push(Box::new(ev_gen));
+        let mut b4 = Box::new([core::ptr::null(), ev_gen_ptr]);
+        let b4_ptr = b4.as_mut_ptr();
+        buffers_storage.push(b4);
+        child_arrays.push(Box::new(KairoArrowArray {
+            length: row_count,
+            null_count: 0,
+            offset: 0,
+            n_buffers: 2,
+            n_children: 0,
+            buffers: b4_ptr,
+            children: core::ptr::null_mut(),
+            dictionary: core::ptr::null_mut(),
+            release: Some(release_arrow_child_array),
+            private_data: core::ptr::null_mut(),
+        }));
+
+        // 5. entity_id_index (UInt64, nullable)
+        let ent_idx_validity: Vec<bool> = records
+            .iter()
+            .map(|r| r.entity_id_index.is_some())
+            .collect();
+        let ent_idx_nulls = ent_idx_validity.iter().filter(|&&v| !v).count();
+        let ent_idx_bmp = build_validity_bitmap(&ent_idx_validity);
+        let ent_idx_bmp_ptr = if ent_idx_nulls > 0 {
+            ent_idx_bmp.as_ptr().cast()
+        } else {
+            core::ptr::null()
+        };
+        let ent_idx: Vec<u64> = records
+            .iter()
+            .map(|r| r.entity_id_index.unwrap_or(0))
+            .collect();
+        let ent_idx_ptr = ent_idx.as_ptr().cast::<core::ffi::c_void>();
+        allocated_data.push(Box::new(ent_idx_bmp));
+        allocated_data.push(Box::new(ent_idx));
+        let mut b5 = Box::new([ent_idx_bmp_ptr, ent_idx_ptr]);
+        let b5_ptr = b5.as_mut_ptr();
+        buffers_storage.push(b5);
+        child_arrays.push(Box::new(KairoArrowArray {
+            length: row_count,
+            null_count: ent_idx_nulls as i64,
+            offset: 0,
+            n_buffers: 2,
+            n_children: 0,
+            buffers: b5_ptr,
+            children: core::ptr::null_mut(),
+            dictionary: core::ptr::null_mut(),
+            release: Some(release_arrow_child_array),
+            private_data: core::ptr::null_mut(),
+        }));
+
+        // 6. entity_id_gen (UInt32, nullable)
+        let ent_gen_validity: Vec<bool> =
+            records.iter().map(|r| r.entity_id_gen.is_some()).collect();
+        let ent_gen_nulls = ent_gen_validity.iter().filter(|&&v| !v).count();
+        let ent_gen_bmp = build_validity_bitmap(&ent_gen_validity);
+        let ent_gen_bmp_ptr = if ent_gen_nulls > 0 {
+            ent_gen_bmp.as_ptr().cast()
+        } else {
+            core::ptr::null()
+        };
+        let ent_gen: Vec<u32> = records
+            .iter()
+            .map(|r| r.entity_id_gen.unwrap_or(0))
+            .collect();
+        let ent_gen_ptr = ent_gen.as_ptr().cast::<core::ffi::c_void>();
+        allocated_data.push(Box::new(ent_gen_bmp));
+        allocated_data.push(Box::new(ent_gen));
+        let mut b6 = Box::new([ent_gen_bmp_ptr, ent_gen_ptr]);
+        let b6_ptr = b6.as_mut_ptr();
+        buffers_storage.push(b6);
+        child_arrays.push(Box::new(KairoArrowArray {
+            length: row_count,
+            null_count: ent_gen_nulls as i64,
+            offset: 0,
+            n_buffers: 2,
+            n_children: 0,
+            buffers: b6_ptr,
+            children: core::ptr::null_mut(),
+            dictionary: core::ptr::null_mut(),
+            release: Some(release_arrow_child_array),
+            private_data: core::ptr::null_mut(),
+        }));
+
+        // 7. time_ticks_hi (UInt64)
+        let ticks_hi: Vec<u64> = records.iter().map(|r| r.time_ticks_hi).collect();
+        let ticks_hi_ptr = ticks_hi.as_ptr().cast::<core::ffi::c_void>();
+        allocated_data.push(Box::new(ticks_hi));
+        let mut b7 = Box::new([core::ptr::null(), ticks_hi_ptr]);
+        let b7_ptr = b7.as_mut_ptr();
+        buffers_storage.push(b7);
+        child_arrays.push(Box::new(KairoArrowArray {
+            length: row_count,
+            null_count: 0,
+            offset: 0,
+            n_buffers: 2,
+            n_children: 0,
+            buffers: b7_ptr,
+            children: core::ptr::null_mut(),
+            dictionary: core::ptr::null_mut(),
+            release: Some(release_arrow_child_array),
+            private_data: core::ptr::null_mut(),
+        }));
+
+        // 8. time_ticks_lo (UInt64)
+        let ticks_lo: Vec<u64> = records.iter().map(|r| r.time_ticks_lo).collect();
+        let ticks_lo_ptr = ticks_lo.as_ptr().cast::<core::ffi::c_void>();
+        allocated_data.push(Box::new(ticks_lo));
+        let mut b8 = Box::new([core::ptr::null(), ticks_lo_ptr]);
+        let b8_ptr = b8.as_mut_ptr();
+        buffers_storage.push(b8);
+        child_arrays.push(Box::new(KairoArrowArray {
+            length: row_count,
+            null_count: 0,
+            offset: 0,
+            n_buffers: 2,
+            n_children: 0,
+            buffers: b8_ptr,
+            children: core::ptr::null_mut(),
+            dictionary: core::ptr::null_mut(),
+            release: Some(release_arrow_child_array),
+            private_data: core::ptr::null_mut(),
+        }));
+
+        // 9. time_scale (Utf8)
+        let ts_strs: Vec<Option<&str>> = records
+            .iter()
+            .map(|r| Some(r.time_scale.as_str()))
+            .collect();
+        let (ts_bmp, ts_off, ts_dat, ts_nulls) = build_utf8_buffers(&ts_strs);
+        let ts_bmp_ptr = if ts_nulls > 0 {
+            ts_bmp.as_ptr().cast()
+        } else {
+            core::ptr::null()
+        };
+        let ts_off_ptr = ts_off.as_ptr().cast::<core::ffi::c_void>();
+        let ts_dat_ptr = ts_dat.as_ptr().cast::<core::ffi::c_void>();
+        allocated_data.push(Box::new(ts_bmp));
+        allocated_data.push(Box::new(ts_off));
+        allocated_data.push(Box::new(ts_dat));
+        let mut b9 = Box::new([ts_bmp_ptr, ts_off_ptr, ts_dat_ptr]);
+        let b9_ptr = b9.as_mut_ptr();
+        buffers_storage.push(b9);
+        child_arrays.push(Box::new(KairoArrowArray {
+            length: row_count,
+            null_count: ts_nulls as i64,
+            offset: 0,
+            n_buffers: 3,
+            n_children: 0,
+            buffers: b9_ptr,
+            children: core::ptr::null_mut(),
+            dictionary: core::ptr::null_mut(),
+            release: Some(release_arrow_child_array),
+            private_data: core::ptr::null_mut(),
+        }));
+
+        // 10. priority (Int32)
+        let priority: Vec<i32> = records.iter().map(|r| r.priority).collect();
+        let priority_ptr = priority.as_ptr().cast::<core::ffi::c_void>();
+        allocated_data.push(Box::new(priority));
+        let mut b10 = Box::new([core::ptr::null(), priority_ptr]);
+        let b10_ptr = b10.as_mut_ptr();
+        buffers_storage.push(b10);
+        child_arrays.push(Box::new(KairoArrowArray {
+            length: row_count,
+            null_count: 0,
+            offset: 0,
+            n_buffers: 2,
+            n_children: 0,
+            buffers: b10_ptr,
+            children: core::ptr::null_mut(),
+            dictionary: core::ptr::null_mut(),
+            release: Some(release_arrow_child_array),
+            private_data: core::ptr::null_mut(),
+        }));
+
+        // 11. sequence (UInt64)
+        let seq: Vec<u64> = records.iter().map(|r| r.sequence).collect();
+        let seq_ptr = seq.as_ptr().cast::<core::ffi::c_void>();
+        allocated_data.push(Box::new(seq));
+        let mut b11 = Box::new([core::ptr::null(), seq_ptr]);
+        let b11_ptr = b11.as_mut_ptr();
+        buffers_storage.push(b11);
+        child_arrays.push(Box::new(KairoArrowArray {
+            length: row_count,
+            null_count: 0,
+            offset: 0,
+            n_buffers: 2,
+            n_children: 0,
+            buffers: b11_ptr,
+            children: core::ptr::null_mut(),
+            dictionary: core::ptr::null_mut(),
+            release: Some(release_arrow_child_array),
+            private_data: core::ptr::null_mut(),
+        }));
+
+        // 12. event_kind (Utf8)
+        let ek_strs: Vec<Option<&str>> = records
+            .iter()
+            .map(|r| Some(r.event_kind.as_str()))
+            .collect();
+        let (ek_bmp, ek_off, ek_dat, ek_nulls) = build_utf8_buffers(&ek_strs);
+        let ek_bmp_ptr = if ek_nulls > 0 {
+            ek_bmp.as_ptr().cast()
+        } else {
+            core::ptr::null()
+        };
+        let ek_off_ptr = ek_off.as_ptr().cast::<core::ffi::c_void>();
+        let ek_dat_ptr = ek_dat.as_ptr().cast::<core::ffi::c_void>();
+        allocated_data.push(Box::new(ek_bmp));
+        allocated_data.push(Box::new(ek_off));
+        allocated_data.push(Box::new(ek_dat));
+        let mut b12 = Box::new([ek_bmp_ptr, ek_off_ptr, ek_dat_ptr]);
+        let b12_ptr = b12.as_mut_ptr();
+        buffers_storage.push(b12);
+        child_arrays.push(Box::new(KairoArrowArray {
+            length: row_count,
+            null_count: ek_nulls as i64,
+            offset: 0,
+            n_buffers: 3,
+            n_children: 0,
+            buffers: b12_ptr,
+            children: core::ptr::null_mut(),
+            dictionary: core::ptr::null_mut(),
+            release: Some(release_arrow_child_array),
+            private_data: core::ptr::null_mut(),
+        }));
+
+        // 13. status (Utf8)
+        let st_strs: Vec<Option<&str>> = records.iter().map(|r| Some(r.status.as_str())).collect();
+        let (st_bmp, st_off, st_dat, st_nulls) = build_utf8_buffers(&st_strs);
+        let st_bmp_ptr = if st_nulls > 0 {
+            st_bmp.as_ptr().cast()
+        } else {
+            core::ptr::null()
+        };
+        let st_off_ptr = st_off.as_ptr().cast::<core::ffi::c_void>();
+        let st_dat_ptr = st_dat.as_ptr().cast::<core::ffi::c_void>();
+        allocated_data.push(Box::new(st_bmp));
+        allocated_data.push(Box::new(st_off));
+        allocated_data.push(Box::new(st_dat));
+        let mut b13 = Box::new([st_bmp_ptr, st_off_ptr, st_dat_ptr]);
+        let b13_ptr = b13.as_mut_ptr();
+        buffers_storage.push(b13);
+        child_arrays.push(Box::new(KairoArrowArray {
+            length: row_count,
+            null_count: st_nulls as i64,
+            offset: 0,
+            n_buffers: 3,
+            n_children: 0,
+            buffers: b13_ptr,
+            children: core::ptr::null_mut(),
+            dictionary: core::ptr::null_mut(),
+            release: Some(release_arrow_child_array),
+            private_data: core::ptr::null_mut(),
+        }));
+
+        // 14. payload_ref (Utf8, nullable)
+        let pr_strs: Vec<Option<&str>> = records.iter().map(|r| r.payload_ref.as_deref()).collect();
+        let (pr_bmp, pr_off, pr_dat, pr_nulls) = build_utf8_buffers(&pr_strs);
+        let pr_bmp_ptr = if pr_nulls > 0 {
+            pr_bmp.as_ptr().cast()
+        } else {
+            core::ptr::null()
+        };
+        let pr_off_ptr = pr_off.as_ptr().cast::<core::ffi::c_void>();
+        let pr_dat_ptr = pr_dat.as_ptr().cast::<core::ffi::c_void>();
+        allocated_data.push(Box::new(pr_bmp));
+        allocated_data.push(Box::new(pr_off));
+        allocated_data.push(Box::new(pr_dat));
+        let mut b14 = Box::new([pr_bmp_ptr, pr_off_ptr, pr_dat_ptr]);
+        let b14_ptr = b14.as_mut_ptr();
+        buffers_storage.push(b14);
+        child_arrays.push(Box::new(KairoArrowArray {
+            length: row_count,
+            null_count: pr_nulls as i64,
+            offset: 0,
+            n_buffers: 3,
+            n_children: 0,
+            buffers: b14_ptr,
+            children: core::ptr::null_mut(),
+            dictionary: core::ptr::null_mut(),
+            release: Some(release_arrow_child_array),
+            private_data: core::ptr::null_mut(),
+        }));
+
+        let children_ptrs: Vec<*mut KairoArrowArray> = child_arrays
+            .iter_mut()
+            .map(|b| &mut **b as *mut KairoArrowArray)
+            .collect();
+
+        let private_data = Box::into_raw(Box::new(ArrayPrivateData {
+            _child_arrays: child_arrays,
+            children_ptrs: children_ptrs.clone(),
+            _buffers_storage: buffers_storage,
+            _allocated_data: allocated_data,
+        }));
+
+        // Struct arrays have one buffer slot for their validity bitmap even
+        // when every parent row is valid. Keep the slot alive with the other
+        // exported buffers for the lifetime of the C array.
+        let mut parent_buffers = Box::new([core::ptr::null()]);
+        let parent_buffers_ptr = parent_buffers.as_mut_ptr();
+        (*private_data)._buffers_storage.push(parent_buffers);
+
+        *out_array = KairoArrowArray {
+            length: row_count,
+            null_count: 0,
+            offset: 0,
+            n_buffers: 1,
+            n_children: 14,
+            buffers: parent_buffers_ptr,
+            children: (*private_data).children_ptrs.as_mut_ptr(),
+            dictionary: core::ptr::null_mut(),
+            release: Some(release_arrow_array),
+            private_data: private_data as *mut core::ffi::c_void,
+        };
+
+        KairoEcsStatusCode::KAIRO_ECS_OK
+    })
+}
+
+/// Export the current event log as a bounded Arrow C Stream. The symbol is
+/// always present; builds without `native-data` return an explicit error.
+///
+/// # Safety
+/// `engine` and `out_stream` must be valid writable pointers when non-null.
+#[no_mangle]
+pub unsafe extern "C" fn kairo_ecs_export_event_log_arrow_stream(
+    engine: *mut u64,
+    max_batch_rows: i64,
+    out_stream: *mut KairoArrowArrayStream,
+) -> KairoEcsStatusCode {
+    ffi_boundary_status(|| {
+        if engine.is_null() || out_stream.is_null() {
+            set_last_error("engine and out_stream pointers must not be null");
+            return KairoEcsStatusCode::KAIRO_ECS_ERR_INVALID_ARGUMENT;
+        }
+        if max_batch_rows <= 0 {
+            set_last_error("max_batch_rows must be positive");
+            return KairoEcsStatusCode::KAIRO_ECS_ERR_INVALID_ARGUMENT;
+        }
+        match with_engine_mut(*engine, |engine| {
+            export_stream_body(engine, max_batch_rows as usize)
         }) {
-            Ok(row_count) => {
-                *out_array = KairoArrowArray {
-                    length: row_count as i64,
-                    null_count: 0,
-                    offset: 0,
-                    n_buffers: 1,
-                    n_children: 0,
-                    buffers: core::ptr::null_mut(),
-                    children: core::ptr::null_mut(),
-                    dictionary: core::ptr::null_mut(),
-                    release: Some(release_arrow_array),
-                    private_data: core::ptr::null_mut(),
-                };
+            Ok(Ok(stream)) => {
+                *out_stream = stream;
                 KairoEcsStatusCode::KAIRO_ECS_OK
             }
-            Err(code) => code,
+            Ok(Err(code)) | Err(code) => code,
         }
     })
+}
+
+/// Export a bounded Arrow C Stream as the native polars-arrow stream type.
+#[cfg(feature = "native-data")]
+pub fn export_event_log_arrow_stream(
+    engine_handle: u64,
+    max_batch_rows: usize,
+) -> Result<kairo_ecs_arrow::arrow_c_data::ArrowArrayStream, KairoEcsStatusCode> {
+    let records = with_engine_mut(engine_handle, |engine| arrow_event_log_records(engine))?;
+    let dataframe =
+        kairo_ecs_arrow::polars_interop::records_to_dataframe(&records).map_err(|error| {
+            set_last_error(&format!("event log export failed: {error}"));
+            KairoEcsStatusCode::KAIRO_ECS_ERR_INVALID_ARGUMENT
+        })?;
+    kairo_ecs_arrow::arrow_c_data::export_stream(&dataframe, max_batch_rows, None).map_err(
+        |error| {
+            set_last_error(&format!("event log export failed: {error}"));
+            KairoEcsStatusCode::KAIRO_ECS_ERR_INVALID_ARGUMENT
+        },
+    )
 }
 
 #[cfg(test)]
@@ -839,6 +1660,16 @@ typedef struct KairoArrowArray {
 KairoEcsStatusCode kairo_ecs_export_event_log_arrow_schema(KairoArrowSchema* out_schema);
 KairoEcsStatusCode kairo_ecs_export_event_log_arrow_array(KairoEcsEngineHandle* engine, KairoArrowArray* out_array);
 
+typedef struct KairoArrowArrayStream {
+  int (*get_schema)(struct KairoArrowArrayStream* stream, KairoArrowSchema* out_schema);
+  int (*get_next)(struct KairoArrowArrayStream* stream, KairoArrowArray* out_array);
+  const char* (*get_last_error)(struct KairoArrowArrayStream* stream);
+  void (*release)(struct KairoArrowArrayStream* stream);
+  void* private_data;
+} KairoArrowArrayStream;
+
+KairoEcsStatusCode kairo_ecs_export_event_log_arrow_stream(KairoEcsEngineHandle* engine, int64_t max_batch_rows, KairoArrowArrayStream* out_stream);
+
 #ifdef __cplusplus
 }
 #endif
@@ -883,6 +1714,54 @@ KairoEcsStatusCode kairo_ecs_export_event_log_arrow_array(KairoEcsEngineHandle* 
             kairo_ecs_engine_free(handle),
             KairoEcsStatusCode::KAIRO_ECS_OK
         );
+    }
+
+    #[test]
+    fn event_handle_exhaustion_does_not_schedule_or_recover_after_reset() {
+        // Manipulate an isolated allocator so parallel ABI tests remain usable.
+        let handles = AtomicU64::new(0);
+        let mut engine = EngineState::default();
+        let first = engine.schedule_at(10, 0, 1, &handles);
+        assert_ne!(first, 0);
+
+        handles.store(u64::MAX - 1, Ordering::Relaxed);
+        let last = engine.schedule_after(20, 0, 2, &handles).unwrap();
+        assert_eq!(last, u64::MAX);
+        let before = engine.stats;
+        assert_eq!(before.scheduled_events, 2);
+        assert_eq!(before.pending_events, 2);
+
+        assert_eq!(engine.schedule_at(30, 0, 3, &handles), 0);
+        assert!(kairo_ecs_last_error_string().contains("event handle space exhausted"));
+        assert_eq!(engine.stats, before);
+        assert_eq!(engine.schedule_after(40, 0, 4, &handles), Some(0));
+        assert!(kairo_ecs_last_error_string().contains("event handle space exhausted"));
+        assert_eq!(engine.stats, before);
+
+        // A failed allocation must not overwrite either live handle.
+        assert_eq!(engine.cancel(first), Ok(true));
+        assert_eq!(engine.cancel(last), Ok(true));
+        for _ in 0..2 {
+            engine.reset();
+        }
+        assert_eq!(engine.schedule_at(1, 0, 5, &handles), 0);
+        assert!(kairo_ecs_last_error_string().contains("event handle space exhausted"));
+        assert_eq!(engine.stats, KairoEcsStats::default());
+    }
+
+    #[test]
+    fn engine_handle_exhaustion_preserves_the_existing_owner() {
+        let mut registry = BridgeRegistry {
+            next_handle: AtomicU64::new(u64::MAX - 1),
+            ..BridgeRegistry::default()
+        };
+        let last = registry.insert(EngineState::default());
+        assert_eq!(last, u64::MAX);
+        assert_eq!(registry.insert(EngineState::default()), 0);
+        assert!(kairo_ecs_last_error_string().contains("engine handle space exhausted"));
+        assert_eq!(registry.engines.len(), 1);
+        assert!(registry.remove(last).is_some());
+        assert_eq!(registry.insert(EngineState::default()), 0);
     }
 
     #[test]

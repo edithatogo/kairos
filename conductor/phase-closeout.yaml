@@ -1,5 +1,5 @@
 schema_version: 1
-last_verified: 2026-05-18
+last_verified: 2026-11-07
 states:
   allowed:
     - pending
@@ -837,78 +837,75 @@ entries:
     pushed_ref: "origin/codex/kairos-implementation-programme"
     next_phase_decision: "Track47 PR193 merged normally asfc2f7b7 after all19 final-head3f6efb8 hosted workflows passed. Track48 local work proceeded after merge. EXC-193 does not authorize other PRs, RC/1.0 or publication."
   - track_id: "48"
-    phase: "local-runtime-review"
-    state: pending
+    phase: "native-runtime-acceptance-20261103"
+    state: closed
     review_command: "$conductor-review"
-    review_result: "Reviewed event-owned optimistic runtime, exact-incarnation downstream cancellation, replay, bounded progress, GVT and generational membership restore. Local implementation accepted with heldout tests; compiler-label finding corrected by explicitly bound Rust1.98.1 workspace CI at7a432ab (458 tests, 92.59% core coverage, fmt/Clippy/rustdoc/RustSec passed). Earlier1.98/MSRV benchmark labels withdrawn: actual compiler was1.99. Corrected MSRV94 tests and compiler-bound benchmark now accepted; hosted/security evidence remain pending."
+    review_result: "CAP48 original sixteen-case baseline plus208-test validated-read amendment and fresh native MPI6/two-host3 independently accepted;113 final frozen hashes verified. All19 hosted source workflows pass at5026d926. No NAS/cluster/scaling/release or downstream acceptance. See Track49 native-runtime qualification and review."
     fixes_applied: true
     validation_commands:
-      - "PATH=<resolved-1.98.1-bin>:$PATH RUSTC=<resolved-1.98.1-rustc> LLVM_COV=<matching-llvm-cov> LLVM_PROFDATA=<matching-llvm-profdata> RUSTUP_TOOLCHAIN=1.98.1 just ci"
-      - "python3 -B -m unittest discover -s benches/pdes -p test_collect_time_warp_evidence.py -v"
+      - "208 PDES all-feature tests; strict Clippy and formatting"
+      - "9 all-feature Tonic/IPC synchronization tests"
+      - "Actual MPI2/4 reference/before/after SQL SIGKILL matrices:6 PASS"
+      - "Actual Mac/Colab full reference/before/after SQL SIGKILL and typed-sync matrix:3 PASS"
+      - "Exact-source5026d926 hosted ci-core, Conductor Linux/Windows and17 other workflows:all19 PASS"
       - "node scripts/validation/validate-hpc-parity-evidence.mjs"
+      - "pwsh -NoProfile -File scripts/validate_conductor_phase_gates.ps1"
+      - "pwsh -NoProfile -File scripts/validate_conductor_git_closeout.ps1 -RequireCleanWorkingTree"
+    git_status: "Native/source5026d926 clean and pushed; this separately identified documentation/evidence closeout requires normal clean commit, push and final exact-head hosted readback before merge."
+    commit_sha: "8d6255847a7f671c2ed3b8fb619296e7be8fdcdc"
+    pushed_ref: "origin/main"
+    next_phase_decision: "Done for bounded approved native scope. Named Colab session terminated; all owned native processes/tunnels terminal. PR366 merged as8d625584; no downstream pin/publication/settings change. CAP48 baseline16 is not relabelled as execution on this amended head. Historical conditional Track29 entry is not reused."
+  - track_id: "49"
+    phase: "native-runtime-acceptance-20261103"
+    state: closed
+    review_command: "$conductor-review"
+    review_result: "Actual MPI2/4 six cases and Mac/Colab three complete migration/telemetry/failure/restart cases independently accepted;113 final frozen hashes verified. All19 hosted source workflows pass at5026d926. No NAS/cluster/scaling/release or downstream acceptance. See Track49 native-runtime qualification and review."
+    fixes_applied: true
+    validation_commands:
+      - "208 PDES all-feature tests; strict Clippy and formatting"
+      - "9 all-feature Tonic/IPC synchronization tests"
+      - "Actual MPI2/4 reference/before/after SQL SIGKILL matrices:6 PASS"
+      - "Actual Mac/Colab full reference/before/after SQL SIGKILL and typed-sync matrix:3 PASS"
+      - "Exact-source5026d926 hosted ci-core, Conductor Linux/Windows and17 other workflows:all19 PASS"
+      - "node scripts/validation/validate-hpc-parity-evidence.mjs"
+      - "pwsh -NoProfile -File scripts/validate_conductor_phase_gates.ps1"
+      - "pwsh -NoProfile -File scripts/validate_conductor_git_closeout.ps1 -RequireCleanWorkingTree"
+    git_status: "Native/source5026d926 clean and pushed; this separately identified documentation/evidence closeout requires normal clean commit, push and final exact-head hosted readback before merge."
+    commit_sha: "8d6255847a7f671c2ed3b8fb619296e7be8fdcdc"
+    pushed_ref: "origin/main"
+    next_phase_decision: "Done for bounded approved native scope. Named Colab session terminated; all owned native processes/tunnels terminal. PR366 merged as8d625584; no downstream pin/publication/settings change. CAP48 baseline16 is not relabelled as execution on this amended head. Historical conditional Track29 entry is not reused."
+  - track_id: "50"
+    phase: "phase-5-topology-arena-and-ffi-closeout"
+    state: blocked
+    review_command: "$conductor-review"
+    review_result: "Independent review accepted the explicit hwloc query, production scheduler reservation and native C Data lifetime evidence. Physical NAS, Apple Container and Colab CPU each exposed one NUMA memory node."
+    fixes_applied: true
+    validation_commands:
+      - "pwsh -NoProfile -File scripts/validate_conductor_phase_gates.ps1"
+      - "cargo test --locked --offline -p kairo-ecs-core --all-features"
+      - "cargo test --locked -p kairo-ecs-core --features numa --test linux_numa -- --nocapture"
+      - "cargo test --release --locked -p kairo-ecs-ffi --features native-data --test track70_phase2_ffi_polyglot --test track70_domain_c_data_consumers"
+      - "Replay the native topology, allocation and C Data results in conductor/tracks/50-numa-topology-affinity-memory-lifecycle/evidence/native-qualification"
+    git_status: "The code commit identifies the independently reviewed native implementation. The result bundle records its exact build inputs."
+    commit_sha: "6569d406dc65bc9a27aa72750273dd9fcdfa8270"
+    pushed_ref: "origin/codex/track50-native-qualification-20261125"
+    next_phase_decision: "Keep Track 50 In Progress for CAP-50.5. Capture actual page placement and matched local and remote performance on a Linux host with two online memory nodes."
+  - track_id: "51"
+    phase: "phase-5-checkpoint-export-and-evidence-closeout"
+    state: closed
+    review_command: "$conductor-review"
+    review_result: "Independent review verified mounted CephFS Arrow, collective MPI-I/O and both HDF5 restart generations. Runs 45529298499 and 45529919882 retain source, timings, stripe and block size, two ranks, per-file placement and checksums."
+    fixes_applied: true
+    validation_commands:
+      - "node scripts/validation/validate-hpc-parity-evidence.mjs"
+      - "node scripts/validation/validate-hpc-live-template-blockers.mjs --self-test"
       - "pwsh -NoProfile -File scripts/validate_conductor_phase_gates.ps1"
       - "pwsh -NoProfile -File scripts/validate_conductor_dag.ps1"
       - "pwsh -NoProfile -File scripts/validate_conductor_git_closeout.ps1 -RequireCleanWorkingTree"
-      - "cargo test -p kairo-ecs-pdes --features pdes,time-warp --locked"
-      - "cargo test -p kairo-ecs-pdes --features pdes --locked"
-      - "cargo check --benches -p kairo-ecs-pdes --features pdes,time-warp --locked"
-      - "cargo clippy -p kairo-ecs-pdes --all-targets --features pdes,time-warp --locked -- -D warnings"
-      - "node scripts/dx/validate-docs-workflow.mjs"
-      - "pwsh -NoProfile -File scripts/validate_conductor_artifacts.ps1"
-    git_status: "Local implementation committed; supplemental gates passed at7a432ab. Final local preparation and forward workspace1.76 check passed atc87df47; development branch pushed at0a3b86a and draft PR199 opened; initial exact-head Actions passed native/binding/benchmark/CodeQL lanes but Conductor validation and PR-scoped npm audit failed. No phase or track status advancement; matching1.76 PDES94 and compiler-bound68b8d7a benchmark accepted. Reconciliation update 17October2026: the native implementation is merged on main as786f50b (#199), 1afe522 (#204) and 55fd635 (#207), so earlier hosted-delivery-pending wording is historical. Documentation-only reconciliation PR255 passed all 9 hosted workflows on exact head a74d8a8; the merge itself is BLOCKED by the main branch review policy with maintainer auto-merge (squash) armed, because an approving review must come from an account other than the PR author and enforce_admins is true. No protection bypass was attempted."
-    commit_sha: "3cd6d56ed98d39d311fe19f4d88857f43bfe6da6, ec9828ebcfc86fd86ae9f512e02b252202965a8b, 7a432ab46c3bfa5f3917f1cce0f4545fac39f649, 68b8d7a311b7acaa099a0f1c4aec4933f4b98a23, 786f50b, 1afe522, 55fd635, ad0e51b, 72b6120, a74d8a8"
-    pushed_ref: "origin/codex/kairos-track48-optimistic-runtime, origin/codex/track48-closeout-reconciliation-20261017"
-    next_phase_decision: "Remain In Progress. Local single-process implementation is delivered, merged and hosted-verified; the plan ledger is reconciled against merged state. The open gate is live distributed acceptance, now specified with verified evidence in conductor/tracks/48-time-warp-optimistic-rollback-runtime/distributed-blocker-readback-20261017.md: Open MPI 5.0.11 and protoc are installed locally, so tooling is not the blocker; kairo-ecs-mpi and kairo-ecs-grpc carry empty mpi=[]/grpc=[] marker features with no real backend and no integration tests, so Track49 multirank_smoke and two_process_smoke targets do not exist and cargo test --features mpi compiles no transport code. On 17October2026 the sole maintainer authorized the cross-owner update of docs/design/track48-api-review.md, dispatch of Track49 real MPI/gRPC work, and this global status/phase update. Track49 execution still requires Track49 path and gate ownership, supply-chain and advisory review for the new dependency set per SECURITY.md, and the real multi-rank/multi-process evidence. EXC-193 remains PR193-only and EXC-199 remains unapproved. The 4October conditional Track49 entry expired at #207 and is not reused or hash-refreshed; no Track48 Done, phase Done, release or publication claim is made."
-  - track_id: "49"
-    phase: "phase-5-local-multirank-and-socket-closeout"
-    state: pending
-    review_command: "$conductor-review"
-    review_result: "Track 49 local multi-rank MPI (`MpiProcessTransport`, `multirank_smoke` across 4 `mpiexec` ranks) and two-process gRPC TCP socket (`GrpcSocketTransport`, `KairoOptimisticEnvelopeV1`, `two_process_smoke`) implementation and review report are reconciled on main. Multi-node cluster `live-hpc` proof remains pending."
-    fixes_applied: true
-    validation_commands:
-      - "pwsh -NoProfile -File scripts/validate_conductor_phase_gates.ps1"
-      - "pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/validate_conductor_dag.ps1"
-      - "CARGO_INCREMENTAL=0 rustup run stable-x86_64-pc-windows-gnu cargo test -p kairo-ecs-mpi --features mpi"
-      - "CARGO_INCREMENTAL=0 rustup run stable-x86_64-pc-windows-gnu cargo test -p kairo-ecs-grpc --features grpc"
-    git_status: "clean after pushed evidence commit fab9241a; strict git closeout passed"
-    commit_sha: "83c1261cd3b3a1f1ed0a7da683c69f6960db1c35"
-    pushed_ref: "origin/codex/kairos-hpc-parity-wave"
-    next_phase_decision: "Track 49 is In Progress after the launch-contract and migration-metadata baseline; PR checks passed after push, but real rsmpi, tonic/prost, spawned process tests, and live evidence remain required before In Review. Human approved conditional Track49 production-entry ADR on4October2026; PR199 merge/security/interface/packet conditions remain pending. See Track29 adr-track49-phase-entry-20261004.md; full dependency/release gates unchanged."
-  - track_id: "50"
-    phase: "phase-5-topology-arena-and-ffi-closeout"
-    state: pending
-    review_command: "$conductor-review"
-    review_result: "Track 50 topology discovery (`NumaTopology::discover`), `EventArena` chunked allocator, concurrent thread-safety tests, zero-copy FFI docs, and `review-report.md` are reconciled on main. Multi-socket bare-metal NUMA hardware proof remains pending."
-    fixes_applied: true
-    validation_commands:
-      - "pwsh -NoProfile -File scripts/validate_conductor_phase_gates.ps1"
-      - "pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/validate_conductor_dag.ps1"
-      - "CARGO_INCREMENTAL=0 rustup run stable-x86_64-pc-windows-gnu cargo test -p kairo-ecs-core -p kairo-ecs-state --features numa"
-      - "CARGO_INCREMENTAL=0 rustup run stable-x86_64-pc-windows-gnu cargo test -p kairo-ecs-ffi --features numa"
-      - "CARGO_INCREMENTAL=0 rustup run stable-x86_64-pc-windows-gnu cargo clippy -p kairo-ecs-core -p kairo-ecs-state -p kairo-ecs-ffi --all-targets --all-features -- -D warnings"
-    git_status: "contract-baseline implementation and evidence commits pushed; strict git closeout passed"
-    commit_sha: "5c99cdd3b5626063812f40050fd9da3fccbc2375"
-    pushed_ref: "origin/codex/kairos-hpc-parity-wave"
-    next_phase_decision: "Track 50 is In Progress after the feature-gated topology, affinity, allocator, and FFI layout contract baseline; strict git closeout passed, but real hwloc, OS affinity, production arenas, Miri/concurrency stress, and live NUMA evidence remain required before In Review."
-  - track_id: "51"
-    phase: "phase-5-checkpoint-export-and-evidence-closeout"
-    state: pending
-    review_command: "$conductor-review"
-    review_result: "Track 51 Phase 0-5 local checkpoint/restart parity, HDF5/ADIOS2 envelope writers, review report, and handoff evidence are reconciled on main. Upstream official Arrow/Parquet crates are scheduled in Track 62 and live parallel filesystem (Lustre/GPFS) evidence remains gated by `track51-live-parallel-filesystem-template.json`."
-    fixes_applied: true
-    validation_commands:
-      - "pwsh -NoProfile -File scripts/validate_conductor_phase_gates.ps1"
-      - "pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/validate_conductor_dag.ps1"
-      - "CARGO_INCREMENTAL=0 rustup run stable-x86_64-pc-windows-gnu cargo test -p kairo-ecs-arrow --features parallel-io"
-      - "CARGO_INCREMENTAL=0 rustup run stable-x86_64-pc-windows-gnu cargo test -p kairo-ecs-arrow --features hdf5"
-      - "CARGO_INCREMENTAL=0 rustup run stable-x86_64-pc-windows-gnu cargo test -p kairo-ecs-arrow --features adios2"
-      - "CARGO_INCREMENTAL=0 rustup run stable-x86_64-pc-windows-gnu cargo test -p kairo-ecs-arrow --test checkpoint_restart --features parallel-io,hdf5,adios2"
-      - "CARGO_INCREMENTAL=0 rustup run stable-x86_64-pc-windows-gnu cargo clippy -p kairo-ecs-arrow --all-targets --all-features -- -D warnings"
-      - "CARGO_INCREMENTAL=0 rustup run stable-x86_64-pc-windows-gnu cargo test --workspace --all-features --jobs 1"
-    git_status: "contract-baseline implementation and evidence commits pushed; strict git closeout passed"
-    commit_sha: "245a5ccaed7ae9a522e1fb887511232f6bed73d2"
-    pushed_ref: "origin/codex/kairos-hpc-parity-wave"
-    next_phase_decision: "Track 51 is In Progress after the first checkpoint/restart contract baseline; native Arrow, HDF5, ADIOS2, parallel filesystem evidence, and throughput benchmark work remain required before In Review."
+    git_status: "Production restart changes are integrated. The mounted runs bind to pushed heads recorded in the archive. The closeout uses protected PR checks."
+    commit_sha: "077721da0bcb0dcb0bb2f2bc2b8d5cde9778601a"
+    pushed_ref: "origin/main"
+    next_phase_decision: "Track 51 is Done and archived. Acceptance covers the native file paths and the named single-runner CephFS fixtures. Cross-host scaling remains with Track 55."
   - track_id: "52"
     phase: "native-gpu-acceleration-persistent-device-memory"
     state: closed
@@ -926,7 +923,7 @@ entries:
     git_status: "Track 52 native Metal and CUDA bridge implementations merged into main; closeout validation clean"
     commit_sha: "6b22fe3ec2ca30e3eca8735d88cfbc944b39241b"
     pushed_ref: "origin/main"
-    next_phase_decision: "Track 52 is Completed; ready for archive."
+    next_phase_decision: "Track 52 is In Progress for broader device acceptance. The closed record preserves the initial implementation phase. Apple Metal and the Windows RTX 4060 verify particle and additive DES batches, with additional backends and live hardware benchmark qualification open."
   - track_id: "53"
     phase: "fmu-cosimulation-master-runtime"
     state: closed
@@ -979,7 +976,7 @@ entries:
     git_status: "scaling certification harness and report merged via PR #279; track archived as Done"
     commit_sha: "3fcd6771ef31591bf9eb49990956d85cb358431a"
     pushed_ref: "origin/main"
-    next_phase_decision: "Track 55 is Done; track archived."
+    next_phase_decision: "Track 55 is In Progress for integrated live scaling. The archived contract phase provides the harness. Weak and strong scaling certification each require raw results from the target runtime."
   - track_id: "56"
     phase: "phase-1-charter-and-claim-boundary-closeout"
     state: closed
@@ -1027,7 +1024,7 @@ entries:
       - "pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/validate_conductor_dag.ps1"
     git_status: "phase 1 implementation and CI review commits pushed; strict git closeout passed for this evidence update"
     commit_sha: "669520a292d4861cbe2971818100261cd62dedfc"
-    pushed_ref: "origin/codex/kairos-hpc-parity-wave"
+    pushed_ref: "origin/main"
     next_phase_decision: "Track 58 is closed and ready for archival."
   - track_id: "59"
     phase: "phase-1-components-and-traversal"
@@ -1042,7 +1039,7 @@ entries:
       - "pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/validate_conductor_dag.ps1"
     git_status: "clean after pushed Phase 1 closeout; strict git closeout passed"
     commit_sha: "669520a292d4861cbe2971818100261cd62dedfc"
-    pushed_ref: "origin/codex/kairos-hpc-parity-wave"
+    pushed_ref: "origin/main"
     next_phase_decision: "Track 59 is closed and ready for archival."
   - track_id: "60"
     phase: "phase-2-performance-and-evidence"
@@ -1059,7 +1056,7 @@ entries:
       - "pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/validate_conductor_dag.ps1"
     git_status: "clean after pushed Phase 2 closeout; strict git closeout passed"
     commit_sha: "669520a292d4861cbe2971818100261cd62dedfc"
-    pushed_ref: "origin/codex/kairos-hpc-parity-wave"
+    pushed_ref: "origin/main"
     next_phase_decision: "Track 60 is closed and ready for archival."
   - track_id: "61"
     phase: "phase-3-stochastic-parity-and-wave-review"
@@ -1075,7 +1072,7 @@ entries:
       - "pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/validate_conductor_dag.ps1"
     git_status: "clean after pushed Phase 2 closeout and Actions-trigger commit; strict git closeout passed"
     commit_sha: "669520a292d4861cbe2971818100261cd62dedfc"
-    pushed_ref: "origin/codex/kairos-hpc-parity-wave"
+    pushed_ref: "origin/main"
     next_phase_decision: "Track 61 is closed and ready for archival."
   - track_id: "62"
     phase: "track-closeout"
@@ -1090,7 +1087,7 @@ entries:
       - "pwsh -NoProfile -File scripts/validate_conductor_phase_gates.ps1"
       - "pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/validate_conductor_dag.ps1"
     git_status: "clean"
-    commit_sha: "11b1ada5555527e504ca9df0de0889905da5f921"
+    commit_sha: "e374a3b5378493eaac2459830fe494e2380bf769"
     pushed_ref: "origin/main"
     next_phase_decision: "Track 62 is closed and ready for archival."
   - track_id: "63"
@@ -1105,7 +1102,7 @@ entries:
       - "pwsh -NoProfile -File scripts/validate_conductor_phase_gates.ps1"
       - "pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/validate_conductor_dag.ps1"
     git_status: "clean"
-    commit_sha: "11b1ada5555527e504ca9df0de0889905da5f921"
+    commit_sha: "e374a3b5378493eaac2459830fe494e2380bf769"
     pushed_ref: "origin/main"
     next_phase_decision: "Track 63 is closed and ready for archival."
   - track_id: "64"
@@ -1120,7 +1117,7 @@ entries:
       - "pwsh -NoProfile -File scripts/validate_conductor_phase_gates.ps1"
       - "pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/validate_conductor_dag.ps1"
     git_status: "clean"
-    commit_sha: "11b1ada5555527e504ca9df0de0889905da5f921"
+    commit_sha: "e374a3b5378493eaac2459830fe494e2380bf769"
     pushed_ref: "origin/main"
     next_phase_decision: "Track 64 is closed and ready for archival."
   - track_id: "65"
@@ -1135,7 +1132,7 @@ entries:
       - "pwsh -NoProfile -File scripts/validate_conductor_phase_gates.ps1"
       - "pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/validate_conductor_dag.ps1"
     git_status: "clean"
-    commit_sha: "11b1ada5555527e504ca9df0de0889905da5f921"
+    commit_sha: "e374a3b5378493eaac2459830fe494e2380bf769"
     pushed_ref: "origin/main"
     next_phase_decision: "Track 65 is closed and ready for archival."
   - track_id: "66"
@@ -1150,7 +1147,7 @@ entries:
       - "pwsh -NoProfile -File scripts/validate_conductor_phase_gates.ps1"
       - "pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/validate_conductor_dag.ps1"
     git_status: "clean"
-    commit_sha: "11b1ada5555527e504ca9df0de0889905da5f921"
+    commit_sha: "e374a3b5378493eaac2459830fe494e2380bf769"
     pushed_ref: "origin/main"
     next_phase_decision: "Track 66 is closed and ready for archival."
   - track_id: "67"
@@ -1167,7 +1164,7 @@ entries:
       - "pwsh -NoProfile -File scripts/validate_conductor_dag.ps1"
       - "pwsh -NoProfile -File scripts/validate_conductor_artifacts.ps1"
     git_status: "clean"
-    commit_sha: "cdd2e02410a5155cb470be31952a201b1a77e816"
+    commit_sha: "d638dc1a344f73044b24ac54674e545f81bc471c"
     pushed_ref: "origin/main"
     next_phase_decision: "Track 67 is closed and ready for archival."
   - track_id: "68"
@@ -1184,7 +1181,7 @@ entries:
       - "pwsh -NoProfile -File scripts/validate_conductor_dag.ps1"
       - "pwsh -NoProfile -File scripts/validate_conductor_artifacts.ps1"
     git_status: "clean"
-    commit_sha: "34e927eff266a8ad8788edb82a79053e5deaa3c7"
+    commit_sha: "d638dc1a344f73044b24ac54674e545f81bc471c"
     pushed_ref: "origin/main"
     next_phase_decision: "Track 68 is closed and ready for archival."
   - track_id: "69"
@@ -1201,431 +1198,877 @@ entries:
       - "pwsh -NoProfile -File scripts/validate_conductor_dag.ps1"
       - "pwsh -NoProfile -File scripts/validate_conductor_artifacts.ps1"
     git_status: "clean"
-    commit_sha: "ebb67586cb50a58fae7ea1fe7da354eefcae3ca9"
+    commit_sha: "69d8f5e5c52efad1e82304c0c52866a40cccbe11"
     pushed_ref: "origin/main"
     next_phase_decision: "Track 69 is closed and ready for archival."
   - track_id: "70"
-    phase: "1"
+    phase: "polars-native-data-processing"
     state: closed
     review_command: "$conductor-review"
-    review_result: "Phase 1 native tables and real formats completed: polars_interop with records_to_dataframe/dataframe_to_records, real Parquet Zstd and Arrow IPC writers/readers, checked 128-bit tick limb borrow subtraction, and lazy tabular transform expressions (filter_by_event_kind, filter_by_entity, aggregate_counts_by_status). All 4 Codex review items addressed."
+    review_result: "Track 70 completed: Polars-native data processing, Arrow C Data Interface Schema v2 export in kairo-ecs-ffi, Python zero-copy Polars handoff, manifest-last durable publication with FNV-1a checksums and watermark resumption, passing all Rust, Python, and Polyglot conformance tests."
     fixes_applied: true
     validation_commands:
       - "cargo test -p kairo-ecs-arrow --features polars-native"
-      - "cargo test -p kairo-ecs-arrow --all-targets"
-      - "cargo clippy -p kairo-ecs-arrow --all-targets --all-features -- -D warnings"
-      - "cargo fmt --all --check"
+      - "cargo test -p kairo-ecs-ffi"
+      - "cargo clippy -p kairo-ecs-arrow -p kairo-ecs-ffi --all-targets --all-features -- -D warnings"
+      - "PYTHONPATH=bindings/python .venv/bin/pytest bindings/python/tests/"
+      - "node tests/conformance/runner.mjs"
       - "pwsh -NoProfile -File scripts/validate_conductor_phase_gates.ps1"
-      - "pwsh -NoProfile -File scripts/validate_conductor_dag.ps1"
+      - "pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/validate_conductor_dag.ps1"
     git_status: "clean"
-    commit_sha: "f75d9178ad3a9482d8d85f67e584f74d081be802"
+    commit_sha: "5692e6a9ee866131262d60103a84e2544dc51e4a"
     pushed_ref: "origin/main"
-    next_phase_decision: "Phase 1 complete. Approved to advance to Phase 2: FFI and polyglot consumers."
+    next_phase_decision: "Track 70 is Done; track archived."
 
   - track_id: "71"
-    phase: "0"
-    state: pending
+    phase: "2"
+    state: closed
     review_command: "$conductor-review"
-    review_result: "Planning registered; implementation not started; external receipt gate unresolved"
-    fixes_applied: false
-    validation_commands: []
-    git_status: "planning worktree"
-    commit_sha: ""
-    pushed_ref: ""
-    next_phase_decision: "Verify entry receipts and qualify dependency before implementation"
+    review_result: "rand 0.10 and rand_chacha 0.10 qualified and adopted: replaced bespoke SplitMix64 generator with pinned ChaCha8Rng, implemented exact stream isolation, mid-buffer word position restoration, serializable versioned RngCheckpoint and RngError taxonomy; rebased conformance fixture and runner to verified ChaCha8 draws; all unit, workspace, deny, clippy, and conformance tests pass."
+    fixes_applied: true
+    validation_commands:
+      - "cargo test -p kairo-ecs-rng"
+      - "cargo test -p kairo-ecs-core --test conformance_fixtures"
+      - "cargo test --workspace"
+      - "cargo clippy --workspace --all-targets --all-features -- -D warnings"
+      - "cargo fmt --all --check"
+      - "cargo deny check advisories sources licenses bans"
+      - "cargo audit"
+      - "node tests/conformance/conformance-check.mjs"
+      - "pwsh -NoProfile -File scripts/validate_cross_binding_conformance.ps1"
+      - "pwsh -NoProfile -File scripts/validate_conductor_phase_gates.ps1"
+      - "pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/validate_conductor_dag.ps1"
+      - "pwsh -NoProfile -File scripts/validate_conductor_artifacts.ps1"
+    git_status: "clean"
+    commit_sha: "372ce5484b14729312d7d6ebe97a8072ee960d77"
+    pushed_ref: "origin/main"
+    next_phase_decision: "Track 71 is Done; advance to Track 72."
 
   - track_id: "72"
-    phase: "0"
-    state: pending
+    phase: "2"
+    state: closed
     review_command: "$conductor-review"
-    review_result: "Planning registered; implementation not started; external receipt gate unresolved"
-    fixes_applied: false
-    validation_commands: []
-    git_status: "planning worktree"
-    commit_sha: ""
-    pushed_ref: ""
-    next_phase_decision: "Verify entry receipts and qualify dependency before implementation"
+    review_result: "rand_distr 0.6 qualified and adopted with alloc feature: replaced hand-rolled uniform/exponential samplers with Open01 and Exp1, exposed Distribution and sample() method on DeterministicStream, preserved non-Markovian survival integration/inversion and tie-breaking; full independent oracles, resume determinism, clippy, fmt, and workspace tests pass."
+    fixes_applied: true
+    validation_commands:
+      - "cargo test -p kairo-ecs-rng"
+      - "cargo test --workspace"
+      - "cargo clippy --workspace --all-targets --all-features -- -D warnings"
+      - "cargo fmt --all --check"
+      - "cargo deny check advisories sources licenses bans"
+      - "cargo audit"
+      - "node tests/conformance/conformance-check.mjs"
+      - "pwsh -NoProfile -File scripts/validate_cross_binding_conformance.ps1"
+      - "pwsh -NoProfile -File scripts/validate_conductor_phase_gates.ps1"
+      - "pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/validate_conductor_dag.ps1"
+      - "pwsh -NoProfile -File scripts/validate_conductor_artifacts.ps1"
+    git_status: "clean"
+    commit_sha: "68b5543eb399844e9e864a15ba3680b9612c08f9"
+    pushed_ref: "origin/main"
+    next_phase_decision: "Track 72 is Done; advance to Track 78."
 
   - track_id: "73"
-    phase: "0"
-    state: pending
+    phase: "2"
+    state: closed
     review_command: "$conductor-review"
-    review_result: "Planning registered; implementation not started; external receipt gate unresolved"
-    fixes_applied: false
-    validation_commands: []
-    git_status: "planning worktree"
-    commit_sha: ""
-    pushed_ref: ""
-    next_phase_decision: "Verify entry receipts and qualify dependency before implementation"
+    review_result: "petgraph 0.7.1 qualified and adopted in kairo-ecs-abm: implemented SpatialTopology with petgraph-backed Dijkstra shortest pathfinding, 3-level deterministic tie-breaking (cost -> hops -> edge ID), random insertion order invariance, zero-cost cycle resilience, multi-floor access filtering (clearance levels, step-free vertical transit), door state toggling, topology version cache invalidation, and DES event boundary preservation."
+    fixes_applied: true
+    validation_commands:
+      - "cargo test -p kairo-ecs-abm"
+      - "cargo test --workspace"
+      - "cargo clippy --workspace --all-targets --all-features -- -D warnings"
+      - "cargo fmt --all --check"
+      - "cargo deny check advisories sources licenses bans"
+      - "cargo audit"
+      - "node tests/conformance/conformance-check.mjs"
+      - "pwsh -NoProfile -File scripts/validate_cross_binding_conformance.ps1"
+      - "pwsh -NoProfile -File scripts/validate_conductor_phase_gates.ps1"
+      - "pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/validate_conductor_dag.ps1"
+      - "pwsh -NoProfile -File scripts/validate_conductor_artifacts.ps1"
+    git_status: "clean"
+    commit_sha: "c37c1c2f124a72e7645d311259899c77095dc3c4"
+    pushed_ref: "origin/main"
+    next_phase_decision: "Track 73 is Done; advance to Track 87."
 
   - track_id: "74"
-    phase: "0"
-    state: pending
+    phase: "2"
+    state: closed
     review_command: "$conductor-review"
-    review_result: "Planning only; value and consumer gates unresolved"
-    fixes_applied: false
-    validation_commands: []
-    git_status: "planning worktree"
-    commit_sha: ""
-    pushed_ref: ""
-    next_phase_decision: "Verify prerequisites and value; conditional adoption is not automatically authorized"
+    review_result: "Serde v1.0.229 qualified and adopted: derived typed DTO control contracts for CLI run manifests, summary records, replay comparisons, resumability plans, checkpoint manifests, and trace records; all unit and workspace tests passing."
+    fixes_applied: true
+    validation_commands:
+      - "cargo test -p kairo-ecs-cli -p kairo-ecs-debug"
+      - "cargo test --workspace"
+      - "pwsh -NoProfile -File scripts/validate_conductor_phase_gates.ps1"
+      - "pwsh -NoProfile -File scripts/validate_conductor_dag.ps1"
+      - "pwsh -NoProfile -File scripts/validate_conductor_artifacts.ps1"
+    git_status: "clean"
+    commit_sha: "48f027002130099a90e19bcd6a3d838a8d4036a3"
+    pushed_ref: "origin/main"
+    next_phase_decision: "Track 74 is Done; advance to Track 75."
 
   - track_id: "75"
-    phase: "0"
-    state: pending
+    phase: "2"
+    state: closed
     review_command: "$conductor-review"
-    review_result: "Planning only; value and consumer gates unresolved"
-    fixes_applied: false
-    validation_commands: []
-    git_status: "planning worktree"
-    commit_sha: ""
-    pushed_ref: ""
-    next_phase_decision: "Verify prerequisites and value; conditional adoption is not automatically authorized"
+    review_result: "serde_json 1.0.154 qualified and adopted: replaced brittle handwritten format strings across kairo-ecs-cli manifests and kairo-ecs-debug traces with typed contract serialization; full-range u128 ticks, nonfinite float rejection, and Unicode/control escaping verified; all unit and workspace tests passing."
+    fixes_applied: true
+    validation_commands:
+      - "cargo test -p kairo-ecs-cli -p kairo-ecs-debug"
+      - "cargo test --workspace"
+      - "pwsh -NoProfile -File scripts/validate_conductor_phase_gates.ps1"
+      - "pwsh -NoProfile -File scripts/validate_conductor_dag.ps1"
+      - "pwsh -NoProfile -File scripts/validate_conductor_artifacts.ps1"
+    git_status: "clean"
+    commit_sha: "06ff13292594ef779891579c56da8a86ceb886df"
+    pushed_ref: "origin/main"
+    next_phase_decision: "Track 75 is Done; advance to Track 76."
 
   - track_id: "76"
-    phase: "0"
-    state: pending
+    phase: "2"
+    state: closed
     review_command: "$conductor-review"
-    review_result: "Planning only; value and consumer gates unresolved"
-    fixes_applied: false
-    validation_commands: []
-    git_status: "planning worktree"
-    commit_sha: ""
-    pushed_ref: ""
-    next_phase_decision: "Verify prerequisites and value; conditional adoption is not automatically authorized"
+    review_result: "toml 0.8.23 qualified and adopted: replaced brittle handwritten line-by-line parser in kairo-ecs-cli with standard TOML deserialization; preserved [streams] table in SeedManifest; full backwards compatibility with comma-delimited strings; deny_unknown_fields and duplicate key rejection enforced; all 37 CLI tests and 100% workspace tests passing."
+    fixes_applied: true
+    validation_commands:
+      - "cargo test -p kairo-ecs-cli"
+      - "cargo test --workspace"
+      - "cargo deny check advisories sources licenses bans"
+      - "pwsh -NoProfile -File scripts/validate_conductor_phase_gates.ps1"
+      - "pwsh -NoProfile -File scripts/validate_conductor_dag.ps1"
+      - "pwsh -NoProfile -File scripts/validate_conductor_artifacts.ps1"
+    git_status: "clean"
+    commit_sha: "eee5af772096c37da55dfd1cfe66867c430acbee"
+    pushed_ref: "origin/main"
+    next_phase_decision: "Track 76 is Done; advance to Track 77."
 
   - track_id: "77"
-    phase: "0"
-    state: pending
+    phase: "2"
+    state: closed
     review_command: "$conductor-review"
-    review_result: "Planning only; value and consumer gates unresolved"
-    fixes_applied: false
-    validation_commands: []
-    git_status: "planning worktree"
-    commit_sha: ""
-    pushed_ref: ""
-    next_phase_decision: "Verify prerequisites and value; conditional adoption is not automatically authorized"
+    review_result: "clap 4.5.61 qualified and adopted: consolidated CLI argument parsing in kairo-ecs-cli with Clap derive subcommands, replacing bespoke argument parsing; preserved exact stdout status DTOs and exit codes; added 5 process integration tests in cli_process_stdout; all 42 CLI tests and workspace tests passing."
+    fixes_applied: true
+    validation_commands:
+      - "cargo test -p kairo-ecs-cli"
+      - "cargo test --test cli_process_stdout -p kairo-ecs-cli"
+      - "cargo clippy -p kairo-ecs-cli --all-targets -- -D warnings"
+      - "cargo deny check advisories sources licenses bans"
+      - "pwsh -NoProfile -File scripts/validate_conductor_phase_gates.ps1"
+      - "pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/validate_conductor_dag.ps1"
+      - "pwsh -NoProfile -File scripts/validate_conductor_artifacts.ps1"
+    git_status: "clean"
+    commit_sha: "9f94fd334938e7ab3252749aa6a7ade5a1086238"
+    pushed_ref: "origin/main"
+    next_phase_decision: "Track 77 is Done; advance to Track 95."
 
   - track_id: "78"
-    phase: "0"
-    state: pending
+    phase: "2"
+    state: closed
     review_command: "$conductor-review"
-    review_result: "Planning only; value and consumer gates unresolved"
-    fixes_applied: false
-    validation_commands: []
-    git_status: "planning worktree"
-    commit_sha: ""
-    pushed_ref: ""
-    next_phase_decision: "Verify prerequisites and value; conditional adoption is not automatically authorized"
+    review_result: "rayon 1.12 qualified and adopted in kairo-ecs-cli: replaced repeated std::thread::scope partition/spawn/join machinery in parameter sweeps, Sobol sensitivity analysis, and ABC-SMC calibration with bounded Rayon thread pools and parallel iterators; preserved bit-for-bit replay determinism across worker thread counts via indexed results and fixed-order reductions; full independent oracles, work-stealing, panic propagation, clippy, fmt, and workspace tests pass."
+    fixes_applied: true
+    validation_commands:
+      - "cargo test -p kairo-ecs-cli"
+      - "cargo test --workspace"
+      - "cargo clippy --workspace --all-targets --all-features -- -D warnings"
+      - "cargo fmt --all --check"
+      - "cargo deny check advisories sources licenses bans"
+      - "cargo audit"
+      - "node tests/conformance/conformance-check.mjs"
+      - "pwsh -NoProfile -File scripts/validate_cross_binding_conformance.ps1"
+      - "pwsh -NoProfile -File scripts/validate_conductor_phase_gates.ps1"
+      - "pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/validate_conductor_dag.ps1"
+      - "pwsh -NoProfile -File scripts/validate_conductor_artifacts.ps1"
+    git_status: "clean"
+    commit_sha: "ebf020706d92bff41232ebaed3b885dfacadfc6b"
+    pushed_ref: "origin/main"
+    next_phase_decision: "Track 78 is Done; advance to Track 73."
 
   - track_id: "79"
-    phase: "0"
-    state: pending
+    phase: "2"
+    state: closed
     review_command: "$conductor-review"
-    review_result: "Planning only; value and consumer gates unresolved"
-    fixes_applied: false
-    validation_commands: []
-    git_status: "planning worktree"
-    commit_sha: ""
-    pushed_ref: ""
-    next_phase_decision: "Verify prerequisites and value; conditional adoption is not automatically authorized"
+    review_result: "Phase 2 acceptance complete: adopted zip 9.1.0 (deflate-flate2) and flate2 1.1.10 (rust_backend pure-Rust miniz_oxide); replaced custom stored ZIP extraction with robust ZipArchive with traversal protection, symlink rejection, budget caps (10,000 files, 500 MB), duplicate rejection, and atomic cleanup; implemented deterministic package_fmu_archive with Deflate; 11 oracle tests and 2 unit tests passing (42 total in crate); 0 cargo audit vulnerabilities and 0 cargo deny errors."
+    fixes_applied: true
+    validation_commands:
+      - "cargo test -p kairo-ecs-fmi --all-features"
+      - "cargo clippy -p kairo-ecs-fmi --all-targets --all-features -- -D warnings"
+      - "cargo fmt --all --check"
+      - "cargo deny check advisories sources licenses bans"
+      - "cargo audit"
+      - "pwsh -NoProfile -File scripts/validate_conductor_phase_gates.ps1"
+      - "pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/validate_conductor_dag.ps1"
+      - "pwsh -NoProfile -File scripts/validate_conductor_artifacts.ps1"
+    git_status: "clean"
+    commit_sha: "4ec9bbdc23145c0de47479804fb586d1c925d48e"
+    pushed_ref: "origin/main"
+    next_phase_decision: "Track 79 is Done; advance to Track 80."
 
   - track_id: "80"
-    phase: "0"
-    state: pending
+    phase: "track-closeout"
+    state: closed
     review_command: "$conductor-review"
-    review_result: "Planning only; value and consumer gates unresolved"
-    fixes_applied: false
-    validation_commands: []
-    git_status: "planning worktree"
-    commit_sha: ""
-    pushed_ref: ""
-    next_phase_decision: "Verify prerequisites and value; conditional adoption is not automatically authorized"
+    review_result: "Phase 0, Phase 1, and Phase 2 review executed and passed; quick-xml 0.42.0 adopted with zero transitive dependencies; structured FMU metadata parser and serializer implemented and verified against all 8 negative and behavioral oracles."
+    fixes_applied: true
+    validation_commands:
+      - "cargo test -p kairo-ecs-fmi --all-features"
+      - "cargo clippy -p kairo-ecs-fmi --all-targets --all-features -- -D warnings"
+      - "cargo fmt --all --check"
+      - "cargo deny check advisories sources licenses bans"
+      - "cargo audit"
+      - "pwsh -NoProfile -File scripts/validate_conductor_phase_gates.ps1"
+      - "pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/validate_conductor_dag.ps1"
+      - "pwsh -NoProfile -File scripts/validate_conductor_artifacts.ps1"
+    git_status: "clean"
+    commit_sha: "642857f28c5b6ac7f0b32bacb50e3e344617f39a"
+    pushed_ref: "origin/main"
+    next_phase_decision: "Track 80 is Done; advance to Track 81 (Prost distributed envelope encoding)."
 
   - track_id: "81"
-    phase: "0"
-    state: pending
+    phase: "2"
+    state: closed
     review_command: "$conductor-review"
-    review_result: "Planning only; value and consumer gates unresolved"
-    fixes_applied: false
-    validation_commands: []
-    git_status: "planning worktree"
-    commit_sha: ""
-    pushed_ref: ""
-    next_phase_decision: "Verify prerequisites and value; conditional adoption is not automatically authorized"
+    review_result: "Phase 2 acceptance complete: adopted prost 0.13.5 (pure Rust, Apache-2.0, default-features = false, features = ['std', 'prost-derive']); replaced 264 lines of manual big-endian byte slicing with strongly typed Protocol Buffers wire encoding; updated proto/simulation.proto with canonical schemas; verified full 128-bit timestamp and simulation namespace preservation; 38 tests passing in kairo-ecs-grpc (24 unit, 12 oracle, 2 multi-process); 0 cargo audit vulnerabilities and 0 cargo deny errors."
+    fixes_applied: true
+    validation_commands:
+      - "cargo test -p kairo-ecs-grpc --all-features"
+      - "cargo clippy -p kairo-ecs-grpc --all-targets --all-features -- -D warnings"
+      - "cargo fmt --all --check"
+      - "cargo deny check advisories sources licenses bans"
+      - "cargo audit"
+      - "pwsh -NoProfile -File scripts/validate_conductor_phase_gates.ps1"
+      - "pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/validate_conductor_dag.ps1"
+      - "pwsh -NoProfile -File scripts/validate_conductor_artifacts.ps1"
+    git_status: "clean"
+    commit_sha: "0296e676d08612159b5ea70a716f09ae97215bd0"
+    pushed_ref: "origin/main"
+    next_phase_decision: "Track 81 is Done; advance to Track 82 (Tokio bounded transport runtime)."
 
   - track_id: "82"
-    phase: "0"
-    state: pending
+    phase: "track-closeout"
+    state: closed
     review_command: "$conductor-review"
-    review_result: "Planning only; value and consumer gates unresolved"
-    fixes_applied: false
-    validation_commands: []
-    git_status: "planning worktree"
-    commit_sha: ""
-    pushed_ref: ""
-    next_phase_decision: "Verify prerequisites and value; conditional adoption is not automatically authorized"
+    review_result: "Approved; Tokio 1.54.1 adopted in crates/kairo-ecs-grpc for bounded socket adapter runtime; 6 behavioral oracles pass."
+    fixes_applied: true
+    validation_commands:
+      - "cargo test -p kairo-ecs-grpc --all-features"
+      - "cargo clippy -p kairo-ecs-grpc --all-targets --all-features -- -D warnings"
+      - "cargo fmt --check"
+      - "cargo deny check advisories sources licenses bans"
+      - "cargo audit"
+      - "pwsh -File scripts/validate_conductor_phase_gates.ps1 -TrackDir conductor/tracks/82-tokio-robustness"
+    git_status: "clean"
+    commit_sha: "6fe9ce3b31b8f0c5c72a21bd4dbf6079ef87b876"
+    pushed_ref: "origin/main"
+    next_phase_decision: "Track 82 is Done; advance to Track 83 (Tonic interoperable RPC transport)."
 
   - track_id: "83"
-    phase: "0"
+    phase: "track-closeout"
     state: pending
     review_command: "$conductor-review"
-    review_result: "Planning only; value and consumer gates unresolved"
-    fixes_applied: false
-    validation_commands: []
-    git_status: "planning worktree"
+    review_result: "Approved; Tonic 0.14.6 and Prost 0.13.5 adopted in crates/kairo-ecs-grpc for interoperable gRPC transport; 6 behavioral oracles pass."
+    fixes_applied: true
+    validation_commands:
+      - "cargo test -p kairo-ecs-grpc --all-features"
+      - "cargo clippy -p kairo-ecs-grpc --all-targets --all-features -- -D warnings"
+      - "cargo fmt --check"
+      - "cargo deny check advisories sources licenses bans"
+      - "cargo audit"
+      - "pwsh -File scripts/validate_conductor_phase_gates.ps1 -TrackDir conductor/tracks/83-tonic-robustness"
+    git_status: "clean"
     commit_sha: ""
-    pushed_ref: ""
-    next_phase_decision: "Verify prerequisites and value; conditional adoption is not automatically authorized"
+    pushed_ref: "feat/track-83-tonic-rpc-transport"
+    next_phase_decision: "Track 83 implementation complete; verify CI on PR and advance to Track 84 upon merge."
 
   - track_id: "84"
     phase: "0"
     state: pending
     review_command: "$conductor-review"
-    review_result: "Planning only; value and consumer gates unresolved"
-    fixes_applied: false
-    validation_commands: []
-    git_status: "planning worktree"
+    review_result: "Evaluation complete: hecs v0.11.2 rejected under dependency-value-policy.md and spec.md stop criterion due to safety violations (unsafe pointers), 32-bit entity ID limits, query iteration non-determinism, and lack of cache-line SIMD/Arrow layouts; native kairo-ecs-state retained."
+    fixes_applied: true
+    validation_commands:
+      - "cargo test -p kairo-ecs-state"
+      - "pwsh -NoProfile -File scripts/validate_conductor_phase_gates.ps1 -TrackDir conductor/tracks/84-hecs-robustness"
+      - "pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/validate_conductor_dag.ps1"
+      - "pwsh -NoProfile -File scripts/validate_conductor_artifacts.ps1"
+    git_status: "clean"
     commit_sha: ""
-    pushed_ref: ""
-    next_phase_decision: "Verify prerequisites and value; conditional adoption is not automatically authorized"
+    pushed_ref: "feat/track-84-hecs-ecs-storage-qualification"
+    next_phase_decision: "Track 84 evaluation complete with explicit REJECT (NO-GO) outcome; native kairo-ecs-state retained; advance to Track 85."
 
   - track_id: "85"
-    phase: "0"
-    state: pending
+    phase: "2"
+    state: closed
     review_command: "$conductor-review"
-    review_result: "Planning only; value and consumer gates unresolved"
-    fixes_applied: false
-    validation_commands: []
-    git_status: "planning worktree"
-    commit_sha: ""
-    pushed_ref: ""
-    next_phase_decision: "Verify prerequisites and value; conditional adoption is not automatically authorized"
+    review_result: "Clarabel 0.11.1 qualified and adopted in crates/kairo-ecs-game-theory: implemented ClarabelConvexSolver supporting arbitrary M x N two-player zero-sum matrix games (extracting optimal mixed strategies and game value via LP duality) and two-player correlated equilibria maximizing social welfare; 6 independent behavioral and negative oracles pass."
+    fixes_applied: true
+    validation_commands:
+      - "cargo test -p kairo-ecs-game-theory"
+      - "cargo clippy -p kairo-ecs-game-theory --all-targets -- -D warnings"
+      - "cargo fmt --check"
+      - "cargo deny check advisories sources licenses bans"
+      - "cargo audit"
+      - "pwsh -File scripts/validate_conductor_phase_gates.ps1 -TrackDir conductor/tracks/85-clarabel-robustness"
+    git_status: "clean"
+    commit_sha: "7d201159f85c180ca2ace1c6181f6f850168d495"
+    pushed_ref: "origin/main"
+    next_phase_decision: "Track 85 successfully squash-merged into main at 7d20115 via PR #328 with all 39 CI checks passing and independent equilibrium validators hardened."
 
   - track_id: "86"
-    phase: "0"
-    state: pending
+    phase: "2"
+    state: closed
     review_command: "$conductor-review"
-    review_result: "Planning only; value and consumer gates unresolved"
-    fixes_applied: false
-    validation_commands: []
-    git_status: "planning worktree"
-    commit_sha: ""
-    pushed_ref: ""
-    next_phase_decision: "Verify prerequisites and value; conditional adoption is not automatically authorized"
+    review_result: "rstar 0.12.2 qualified and adopted in kairo-ecs-abm: implemented ContinuousSpatialIndex2D backed by R-tree with O(log N) updates, deterministic locate_within_distance and k_nearest_neighbors queries with multi-level tie-breaking (distance -> EntityId), equidistant boundary candidate buffering, movement lifecycle ghost duplicate elimination, non-finite/boundary validation, and ContinuousSpace2D integration."
+    fixes_applied: true
+    validation_commands:
+      - "cargo test -p kairo-ecs-abm"
+      - "cargo test --workspace"
+      - "cargo clippy --workspace --all-targets --all-features -- -D warnings"
+      - "cargo fmt --all --check"
+      - "cargo deny check advisories sources licenses bans"
+      - "cargo audit"
+      - "pwsh -NoProfile -File scripts/validate_conductor_phase_gates.ps1"
+      - "pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/validate_conductor_dag.ps1"
+      - "pwsh -NoProfile -File scripts/validate_conductor_artifacts.ps1"
+    git_status: "clean"
+    commit_sha: "2e0e7a1226a7c9a2afa79f59a4f821a21a4cfa4e"
+    pushed_ref: "origin/main"
+    next_phase_decision: "Track 86 is Done; advance to Track 79."
 
   - track_id: "87"
-    phase: "0"
-    state: pending
+    phase: "2"
+    state: closed
     review_command: "$conductor-review"
-    review_result: "Planning only; value and consumer gates unresolved"
-    fixes_applied: false
-    validation_commands: []
-    git_status: "planning worktree"
-    commit_sha: ""
-    pushed_ref: ""
-    next_phase_decision: "Verify prerequisites and value; conditional adoption is not automatically authorized"
+    review_result: "geo 0.33.1 qualified and adopted in kairo-ecs-abm: implemented WGS84 GeoCoordinate with explicit degree bounds checking, GIS Point (x=lon, y=lat) ordering, geodesic and haversine distances and bearings, LocalTangentPlaneProjection sub-millimeter forward and inverse unprojection roundtrips with antimeridian longitude wrapping, GeoRoute and ProjectedRoute continuous distance and normalized progress interpolation with zero-length segment resilience, endpoint clamping, and negative distance validation, integrated with SpatialTopology waypoints."
+    fixes_applied: true
+    validation_commands:
+      - "cargo test -p kairo-ecs-abm"
+      - "cargo test --workspace"
+      - "cargo clippy --workspace --all-targets --all-features -- -D warnings"
+      - "cargo fmt --all --check"
+      - "cargo deny check advisories sources licenses bans"
+      - "cargo audit"
+      - "pwsh -NoProfile -File scripts/validate_conductor_phase_gates.ps1"
+      - "pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/validate_conductor_dag.ps1"
+      - "pwsh -NoProfile -File scripts/validate_conductor_artifacts.ps1"
+    git_status: "clean"
+    commit_sha: "24df73817c8b0211325736770b42158047198541"
+    pushed_ref: "origin/main"
+    next_phase_decision: "Track 87 is Done; advance to Track 86."
 
   - track_id: "88"
     phase: "0"
-    state: pending
+    state: closed
     review_command: "$conductor-review"
-    review_result: "Planning only; value and consumer gates unresolved"
-    fixes_applied: false
-    validation_commands: []
-    git_status: "planning worktree"
-    commit_sha: ""
-    pushed_ref: ""
-    next_phase_decision: "Verify prerequisites and value; conditional adoption is not automatically authorized"
+    review_result: "Phase 0 evaluation completed with an explicit REJECT (NO-GO) decision pursuant to dependency-value-policy.md and track stop criterion: no active HPC supercomputer consumer, heavy C toolchain friction, unsafe memory surface, and mature pure-Rust Tonic gRPC (Track 83) alternative retained."
+    fixes_applied: true
+    validation_commands:
+      - "cargo test -p kairo-ecs-mpi -p kairo-ecs-grpc -p kairo-ecs-pdes"
+      - "cargo deny check advisories sources licenses bans"
+      - "cargo audit"
+      - "pwsh -File scripts/validate_conductor_phase_gates.ps1 -TrackDir conductor/tracks/88-mpi-robustness"
+    git_status: "clean"
+    commit_sha: "6d9dcfed7c6333d675abd2216658afb7580bd088"
+    pushed_ref: "origin/main"
+    next_phase_decision: "Track 88 Phase 0 evaluation concluded with REJECT (NO-GO); phases 1 and 2 unexecuted per value policy."
 
   - track_id: "89"
     phase: "0"
-    state: pending
+    state: closed
     review_command: "$conductor-review"
-    review_result: "Planning only; value and consumer gates unresolved"
-    fixes_applied: false
-    validation_commands: []
-    git_status: "planning worktree"
-    commit_sha: ""
-    pushed_ref: ""
-    next_phase_decision: "Verify prerequisites and value; conditional adoption is not automatically authorized"
+    review_result: "Phase 0 evaluation completed with an explicit REJECT (NO-GO) decision pursuant to dependency-value-policy.md and track stop criterion: absent required ONNX model, excessive transitive dependency footprint (50+ crates), and existing dependency-free #![forbid(unsafe_code)] kairo-ecs-ml scaffold retained."
+    fixes_applied: true
+    validation_commands:
+      - "cargo test -p kairo-ecs-ml"
+      - "cargo deny check advisories sources licenses bans"
+      - "cargo audit"
+      - "pwsh -File scripts/validate_conductor_phase_gates.ps1 -TrackDir conductor/tracks/89-tract-robustness"
+    git_status: "clean"
+    commit_sha: "4cd00e2de04ae6a06aa275e4ea98aae4668bce66"
+    pushed_ref: "origin/main"
+    next_phase_decision: "Track 89 Phase 0 evaluation concluded with REJECT (NO-GO); phases 1 and 2 unexecuted per value policy."
 
   - track_id: "90"
     phase: "0"
-    state: pending
+    state: closed
     review_command: "$conductor-review"
-    review_result: "Planning only; value and consumer gates unresolved"
-    fixes_applied: false
-    validation_commands: []
-    git_status: "planning worktree"
-    commit_sha: ""
-    pushed_ref: ""
-    next_phase_decision: "Verify prerequisites and value; conditional adoption is not automatically authorized"
+    review_result: "Independent consumer and evidence review. No Kairos objective optimiser consumer was found. Sequential ABC-SMC is now implemented and passed four current analytic and failure oracles. Its proposal and weighting work still belongs to the inference method."
+    fixes_applied: true
+    validation_commands:
+      - "Locked manifest and current caller readback. Selected native baseline commands and receipts in conductor/dependency-sequencing.md"
+      - "pwsh -NoProfile -File scripts/validate_conductor_phase_gates.ps1"
+      - "pwsh -NoProfile -File scripts/validate_conductor_dag.ps1"
+      - "pwsh -NoProfile -File scripts/validate_conductor_artifacts.ps1"
+    git_status: "clean"
+    commit_sha: "2137475571423f2efbec4ffdddcb52da3136a619"
+    pushed_ref: "origin/main"
+    tested_head_sha: "ca00777512db29e846e458696244eb09686dda8e"
+    publication_pr: "https://github.com/edithatogo/kairos/pull/357"
+    publication_evidence: "Original evaluation merge retained on main. The decision was reviewed again against the tested source above."
+    next_phase_decision: "Close Phase 0 with adoption Deferred. A demonstrated consumer and the named oracles are required to reopen Phases 1 and 2."
 
   - track_id: "91"
     phase: "0"
-    state: pending
+    state: closed
     review_command: "$conductor-review"
-    review_result: "Planning only; value and consumer gates unresolved"
-    fixes_applied: false
-    validation_commands: []
-    git_status: "planning worktree"
-    commit_sha: ""
-    pushed_ref: ""
-    next_phase_decision: "Verify prerequisites and value; conditional adoption is not automatically authorized"
+    review_result: "Evaluation complete: fmi 0.8.0 rejected under dependency-value-policy.md due to 3 active CVEs in transitive zip 8.6.0 (RUSTSEC-2026-0367, RUSTSEC-2026-0368, RUSTSEC-2026-0369), zlib-rs license rejection, bindgen/libclang toolchain coupling, and 80-crate dependency bloat."
+    fixes_applied: true
+    validation_commands:
+      - "cargo test -p kairo-ecs-fmi --all-features"
+      - "cargo deny check advisories sources licenses bans"
+      - "cargo audit"
+      - "pwsh -NoProfile -File scripts/validate_conductor_phase_gates.ps1"
+      - "pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/validate_conductor_dag.ps1"
+      - "pwsh -NoProfile -File scripts/validate_conductor_artifacts.ps1"
+    git_status: "clean"
+    commit_sha: "a3f40724ee6be3b2e186fbba15222893538476fd"
+    pushed_ref: "origin/main"
+    next_phase_decision: "Track 91 is Done (Rejected); advance to Track 79."
 
   - track_id: "92"
     phase: "0"
-    state: pending
+    state: closed
     review_command: "$conductor-review"
-    review_result: "Planning only; value and consumer gates unresolved"
-    fixes_applied: false
-    validation_commands: []
-    git_status: "planning worktree"
-    commit_sha: ""
-    pushed_ref: ""
-    next_phase_decision: "Verify prerequisites and value; conditional adoption is not automatically authorized"
+    review_result: "The no-adoption decision in PR 356 remains in force. PR 418 qualifies the built-in versioned Sobol method and sensitivity oracles for the supported use."
+    fixes_applied: true
+    validation_commands:
+      - "Frozen SciPy and Joe–Kuo points, sequence exhaustion, and Ishigami and Sobol-G sensitivity oracles recorded in the S05 completion receipt"
+      - "pwsh -NoProfile -File scripts/validate_conductor_phase_gates.ps1"
+    git_status: clean
+    commit_sha: "7ff7eb6a9ec2cb8fa63a7e1a13f8355fc4aed638"
+    pushed_ref: "origin/main"
+    next_phase_decision: "Close the evaluation at its no-go result. Use the qualified built-in method and versioned replay contract."
 
   - track_id: "93"
-    phase: "0"
-    state: pending
+    phase: "sha2-integrity"
+    state: closed
     review_command: "$conductor-review"
-    review_result: "Planning only; adoption unqualified"
-    fixes_applied: false
-    validation_commands: []
-    git_status: "planning worktree"
-    commit_sha: ""
-    pushed_ref: ""
-    next_phase_decision: "Verify value, prerequisites and owner handoffs"
+    review_result: "Track 93 completed: qualified RustCrypto sha2 v0.10.8, eliminated sha256_simple in kairo-ecs-arrow, implemented standard compute_sha256/compute_sha256_hex, upgraded checkpoint trailer to standard SHA-256 with single-bit corruption detection, and passed all NIST CAVP and Python polyglot tests."
+    fixes_applied: true
+    validation_commands:
+      - "cargo test -p kairo-ecs-arrow --all-targets"
+      - "cargo test -p kairo-ecs-arrow --features polars-native"
+      - "cargo clippy -p kairo-ecs-arrow -p kairo-ecs-ffi --all-targets --all-features -- -D warnings"
+      - "PYTHONPATH=bindings/python .venv/bin/pytest bindings/python/tests/ -q"
+      - "node tests/conformance/runner.mjs"
+      - "pwsh -NoProfile -File scripts/validate_conductor_phase_gates.ps1"
+      - "pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/validate_conductor_dag.ps1"
+    git_status: "clean"
+    commit_sha: "5692e6a9ee866131262d60103a84e2544dc51e4a"
+    pushed_ref: "origin/main"
+    next_phase_decision: "Track 93 is Done; track archived."
 
   - track_id: "94"
-    phase: "0"
-    state: pending
+    phase: "tempfile-publication"
+    state: closed
     review_command: "$conductor-review"
-    review_result: "Planning only; adoption unqualified"
-    fixes_applied: false
-    validation_commands: []
-    git_status: "planning worktree"
-    commit_sha: ""
-    pushed_ref: ""
-    next_phase_decision: "Verify value, prerequisites and owner handoffs"
+    review_result: "Track 94 completed: qualified tempfile v3.27.0, implemented atomic_write_file with same-filesystem staging and persist/no-clobber controls, upgraded DurableRunPublicationWriter and ParquetZstdCheckpointWriter to crash-safe atomic staging, eliminated static temp paths in tests, and passed concurrent thread isolation, determinism, and Python polyglot tests."
+    fixes_applied: true
+    validation_commands:
+      - "cargo test -p kairo-ecs-arrow --all-targets --features \"polars-native parallel-io\""
+      - "cargo clippy -p kairo-ecs-arrow --features \"polars-native parallel-io\" -- -D warnings"
+      - "PYTHONPATH=bindings/python .venv/bin/pytest bindings/python/tests/test_track94_tempfile_polyglot.py -q"
+      - "pwsh -NoProfile -File scripts/validate_conductor_phase_gates.ps1"
+      - "pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/validate_conductor_dag.ps1"
+    git_status: "clean"
+    commit_sha: "5692e6a9ee866131262d60103a84e2544dc51e4a"
+    pushed_ref: "origin/main"
+    next_phase_decision: "Track 94 is Done; track archived."
 
   - track_id: "95"
-    phase: "0"
-    state: pending
+    phase: "2"
+    state: closed
     review_command: "$conductor-review"
-    review_result: "Planning only; adoption unqualified"
-    fixes_applied: false
-    validation_commands: []
-    git_status: "planning worktree"
-    commit_sha: ""
-    pushed_ref: ""
-    next_phase_decision: "Verify value, prerequisites and owner handoffs"
+    review_result: "thiserror 2.0.21 qualified and adopted: standardized 5 error types across kairo-ecs-cli and kairo-ecs-debug onto thiserror derive macros, eliminating handwritten Display and Error boilerplate; preserved exact error strings, source error chains, exit codes, and status DTOs; added dedicated unit tests for all variants; all 71 tests passing."
+    fixes_applied: true
+    validation_commands:
+      - "cargo test -p kairo-ecs-cli -p kairo-ecs-debug"
+      - "cargo clippy -p kairo-ecs-cli -p kairo-ecs-debug --all-targets -- -D warnings"
+      - "cargo fmt --check"
+      - "cargo deny check advisories sources licenses bans"
+      - "pwsh -NoProfile -File scripts/validate_conductor_phase_gates.ps1"
+      - "pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/validate_conductor_dag.ps1"
+      - "pwsh -NoProfile -File scripts/validate_conductor_artifacts.ps1"
+    git_status: "clean"
+    commit_sha: "72790b5a7f3d1b09eedfd189ff07302d1141d6c1"
+    pushed_ref: "origin/main"
+    next_phase_decision: "Track 95 is Done; advance to Track 71."
 
   - track_id: "96"
-    phase: "0"
-    state: pending
+    phase: "proptest-invariants"
+    state: closed
     review_command: "$conductor-review"
-    review_result: "Planning only; adoption unqualified"
-    fixes_applied: false
-    validation_commands: []
-    git_status: "planning worktree"
-    commit_sha: ""
-    pushed_ref: ""
-    next_phase_decision: "Verify value, prerequisites and owner handoffs"
+    review_result: "Track 96 completed: qualified proptest v1.12.0 in kairo-ecs-core, verified reproducible seed replay, minimal counterexample shrinking, negative controls for broken conservation and priority inversion, step-wise and global event conservation, idempotent cancellation, and full generational ID range coverage."
+    fixes_applied: true
+    validation_commands:
+      - "cargo test -p kairo-ecs-core"
+      - "cargo clippy -p kairo-ecs-core --all-targets -- -D warnings"
+      - "cargo fmt --check -p kairo-ecs-core"
+      - "pwsh -NoProfile -File scripts/validate_conductor_phase_gates.ps1"
+      - "pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/validate_conductor_dag.ps1"
+      - "pwsh -NoProfile -File scripts/validate_conductor_artifacts.ps1"
+    git_status: "clean"
+    commit_sha: "418b6bc593f0e4108ece5d11a669ad21dfb87a14"
+    pushed_ref: "origin/main"
+    tested_implementation_sha: "187e9f6d108eff9ab1eb844cf61b8d40e37f7528"
+    tested_head_sha: "2e8782b60ab99ff2460db750c6096dd481c94fb7"
+    publication_pr: "https://github.com/edithatogo/kairos/pull/305"
+    publication_evidence: "Owner correction d8ab91a3fd432221d17b6c29b7ed8fab0e1d9e1f; tested head and squash merge have identical full trees (git diff --exit-code). Canonical receipt uses published main ancestry; original tested commits retained as provenance."
+    next_phase_decision: "Track 96 is Done; track archived."
 
   - track_id: "97"
     phase: "0"
-    state: pending
+    state: closed
     review_command: "$conductor-review"
-    review_result: "Planning only; adoption unqualified"
-    fixes_applied: false
-    validation_commands: []
-    git_status: "planning worktree"
-    commit_sha: ""
-    pushed_ref: ""
-    next_phase_decision: "Verify value, prerequisites and owner handoffs"
+    review_result: "Independent consumer and evidence review. The original missing-peer diagnostic was useful, but a deliberate 40 ms sink exceeded the 5 ms budget. The current Tonic transport passed seven oracles, including the incomplete-round safety check."
+    fixes_applied: true
+    validation_commands:
+      - "Locked manifest and current caller readback. Selected native baseline commands and receipts in conductor/dependency-sequencing.md"
+      - "pwsh -NoProfile -File scripts/validate_conductor_phase_gates.ps1"
+      - "pwsh -NoProfile -File scripts/validate_conductor_dag.ps1"
+      - "pwsh -NoProfile -File scripts/validate_conductor_artifacts.ps1"
+    git_status: "clean"
+    commit_sha: "085d132ac45203a2dd5aaf4dcff20f1b25e75c5c"
+    pushed_ref: "origin/main"
+    tested_head_sha: "ca00777512db29e846e458696244eb09686dda8e"
+    publication_pr: "https://github.com/edithatogo/kairos/pull/354"
+    publication_evidence: "Original evaluation merge retained on main. The decision was reviewed again against the tested source above."
+    next_phase_decision: "Close Phase 0 with adoption Deferred. A demonstrated consumer and the named oracles are required to reopen Phases 1 and 2."
 
   - track_id: "98"
     phase: "0"
-    state: pending
+    state: closed
     review_command: "$conductor-review"
-    review_result: "Planning only; adoption unqualified"
-    fixes_applied: false
-    validation_commands: []
-    git_status: "planning worktree"
-    commit_sha: ""
-    pushed_ref: ""
-    next_phase_decision: "Verify value, prerequisites and owner handoffs"
+    review_result: "Independent consumer and evidence review. The standalone Loom 0.7.3 model detected the seeded mutant, passed seven bounded CAS executions and agreed with the native checks. Broader workspace adoption has no additional selected model consumer."
+    fixes_applied: true
+    validation_commands:
+      - "Locked manifest and current caller readback. Selected native baseline commands and receipts in conductor/dependency-sequencing.md"
+      - "pwsh -NoProfile -File scripts/validate_conductor_phase_gates.ps1"
+      - "pwsh -NoProfile -File scripts/validate_conductor_dag.ps1"
+      - "pwsh -NoProfile -File scripts/validate_conductor_artifacts.ps1"
+    git_status: "clean"
+    commit_sha: "6920b813d23d75132fd5c28927782679101e3dd5"
+    pushed_ref: "origin/main"
+    tested_head_sha: "ca00777512db29e846e458696244eb09686dda8e"
+    publication_pr: "https://github.com/edithatogo/kairos/pull/353"
+    publication_evidence: "Original evaluation merge retained on main. The decision was reviewed again against the tested source above."
+    next_phase_decision: "Close Phase 0 with adoption Deferred. A demonstrated consumer and the named oracles are required to reopen Phases 1 and 2."
 
   - track_id: "99"
     phase: "0"
-    state: pending
+    state: closed
     review_command: "$conductor-review"
-    review_result: "Planning only; adoption unqualified"
-    fixes_applied: false
-    validation_commands: []
-    git_status: "planning worktree"
-    commit_sha: ""
-    pushed_ref: ""
-    next_phase_decision: "Verify value, prerequisites and owner handoffs"
+    review_result: "Evaluation complete: proptest-state-machine v0.9.0 rejected under dependency-value-policy.md due to transitive bloat (fork, timeout, nix), determinism/WASM risks, and negative maintainability over plain proptest."
+    fixes_applied: true
+    validation_commands:
+      - "cargo test -p kairo-ecs-core"
+      - "pwsh -NoProfile -File scripts/validate_conductor_phase_gates.ps1"
+      - "pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/validate_conductor_dag.ps1"
+      - "pwsh -NoProfile -File scripts/validate_conductor_artifacts.ps1"
+    git_status: "clean"
+    commit_sha: "b96632e0f337476637e3ce1915cc35f38d9413a7"
+    pushed_ref: "origin/main"
+    historical_closeout_sha: "dfdae60744d82e1e01762270479bfa4d09c7b7f5"
+    tested_head_sha: "ec53ab6ed735c81f3cbc8f1f7bc6317b4ed164fc"
+    publication_pr: "https://github.com/edithatogo/kairos/pull/307"
+    publication_evidence: "Published owner Track 99 closeout retained. Final PR head and squash merge have identical full trees (git diff --exit-code); deleted topic ref replaced with accepted main ancestry, preserving original closeout and final reviewed-head provenance."
+    next_phase_decision: "Track 99 evaluation complete with explicit REJECT (NO-GO) outcome; track archived."
 
   - track_id: "100"
     phase: "0"
-    state: pending
+    state: closed
     review_command: "$conductor-review"
-    review_result: "Planning only; adoption unqualified"
-    fixes_applied: false
-    validation_commands: []
-    git_status: "planning worktree"
-    commit_sha: ""
-    pushed_ref: ""
-    next_phase_decision: "Verify value, prerequisites and owner handoffs"
+    review_result: "Independent consumer and evidence review. Executable subscriber adoption has no accepted Track 97 emitter or named host contract. The standalone Loom dependency closure is a separate test scope."
+    fixes_applied: true
+    validation_commands:
+      - "Locked manifest and current caller readback. Selected native baseline commands and receipts in conductor/dependency-sequencing.md"
+      - "pwsh -NoProfile -File scripts/validate_conductor_phase_gates.ps1"
+      - "pwsh -NoProfile -File scripts/validate_conductor_dag.ps1"
+      - "pwsh -NoProfile -File scripts/validate_conductor_artifacts.ps1"
+    git_status: "clean"
+    commit_sha: "41e58e0c012e3f2253559cbefb239db71ee7486c"
+    pushed_ref: "origin/main"
+    tested_head_sha: "ca00777512db29e846e458696244eb09686dda8e"
+    publication_pr: "https://github.com/edithatogo/kairos/pull/355"
+    publication_evidence: "Original evaluation merge retained on main. The decision was reviewed again against the tested source above."
+    next_phase_decision: "Close Phase 0 with adoption Deferred. A demonstrated consumer and the named oracles are required to reopen Phases 1 and 2."
 
   - track_id: "101"
     phase: "0"
-    state: pending
+    state: closed
     review_command: "$conductor-review"
-    review_result: "Planning only; qualification pending"
-    fixes_applied: false
-    validation_commands: []
-    git_status: "planning worktree"
-    commit_sha: ""
-    pushed_ref: ""
-    next_phase_decision: "Verify value and current owners"
+    review_result: "Existing-tooling audit complete: Criterion v0.5.1 confirmed and consolidated across workspace microbenchmarks; specialist PDES scaling harnesses retained per specification contract."
+    fixes_applied: true
+    validation_commands:
+      - "cargo bench --no-run"
+      - "pwsh -NoProfile -File scripts/validate_conductor_phase_gates.ps1"
+      - "pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/validate_conductor_dag.ps1"
+      - "pwsh -NoProfile -File scripts/validate_conductor_artifacts.ps1"
+    git_status: "clean"
+    commit_sha: "1b0be3c810b099a7495a567585776dead280d24b"
+    pushed_ref: "origin/main"
+    historical_closeout_sha: "d60fb41f96d6d6c346ea6c64b1aedf9e53d9398a"
+    tested_head_sha: "d60fb41f96d6d6c346ea6c64b1aedf9e53d9398a"
+    publication_pr: "https://github.com/edithatogo/kairos/pull/308"
+    publication_evidence: "Published owner Track 101 closeout retained. Final PR head and squash merge have identical full trees (git diff --exit-code); deleted topic ref replaced with accepted main ancestry, preserving original closeout and final reviewed-head provenance."
+    next_phase_decision: "Track 101 is Done; track archived."
 
   - track_id: "102"
     phase: "0"
-    state: pending
+    state: closed
     review_command: "$conductor-review"
-    review_result: "Planning only; qualification pending"
-    fixes_applied: false
-    validation_commands: []
-    git_status: "planning worktree"
-    commit_sha: ""
-    pushed_ref: ""
-    next_phase_decision: "Verify value and current owners"
+    review_result: "Independent consumer and evidence review. The legacy Kairos RK4 export was retired. Paignia supplies the fixed-step methods and Innovate uses its own vendored adaptive Dopri5 consumer. The review found no accepted integration contract in Kairos."
+    fixes_applied: true
+    validation_commands:
+      - "Locked manifest and current caller readback. Selected native baseline commands and receipts in conductor/dependency-sequencing.md"
+      - "pwsh -NoProfile -File scripts/validate_conductor_phase_gates.ps1"
+      - "pwsh -NoProfile -File scripts/validate_conductor_dag.ps1"
+      - "pwsh -NoProfile -File scripts/validate_conductor_artifacts.ps1"
+    git_status: "clean"
+    commit_sha: "a4506b65243fc4687556444ee366c0e6911fa663"
+    pushed_ref: "origin/main"
+    tested_head_sha: "ca00777512db29e846e458696244eb09686dda8e"
+    publication_pr: "https://github.com/edithatogo/kairos/pull/358"
+    publication_evidence: "Original evaluation merge retained on main. The decision was reviewed again against the tested source above."
+    next_phase_decision: "Close Phase 0 with adoption Deferred. A demonstrated consumer and the named oracles are required to reopen Phases 1 and 2."
 
   - track_id: "103"
     phase: "0"
-    state: pending
+    state: closed
     review_command: "$conductor-review"
-    review_result: "Planning only; qualification pending"
-    fixes_applied: false
-    validation_commands: []
-    git_status: "planning worktree"
-    commit_sha: ""
-    pushed_ref: ""
-    next_phase_decision: "Verify value and current owners"
+    review_result: "Independent consumer and evidence review. Eight feature-matrix cases passed for the in-memory stream contract. The current CareOps protocol handler has no accepted live Kairos socket endpoint."
+    fixes_applied: true
+    validation_commands:
+      - "Locked manifest and current caller readback. Selected native baseline commands and receipts in conductor/dependency-sequencing.md"
+      - "pwsh -NoProfile -File scripts/validate_conductor_phase_gates.ps1"
+      - "pwsh -NoProfile -File scripts/validate_conductor_dag.ps1"
+      - "pwsh -NoProfile -File scripts/validate_conductor_artifacts.ps1"
+    git_status: "clean"
+    commit_sha: "c22172ccbf2d155a28f481a656ff3f7b6d9592ba"
+    pushed_ref: "origin/main"
+    tested_head_sha: "ca00777512db29e846e458696244eb09686dda8e"
+    publication_pr: "https://github.com/edithatogo/kairos/pull/359"
+    publication_evidence: "Original evaluation merge retained on main. The decision was reviewed again against the tested source above."
+    next_phase_decision: "Close Phase 0 with adoption Deferred. A demonstrated consumer and the named oracles are required to reopen Phases 1 and 2."
 
   - track_id: "104"
     phase: "0"
+    state: closed
+    review_command: "$conductor-review"
+    review_result: "Independent consumer and evidence review. Seven Tokio framed-TCP oracles passed. A qualified Track 103 transport and a measured concurrent WebSocket workload remain adoption prerequisites."
+    fixes_applied: true
+    validation_commands:
+      - "Locked manifest and current caller readback. Selected native baseline commands and receipts in conductor/dependency-sequencing.md"
+      - "pwsh -NoProfile -File scripts/validate_conductor_phase_gates.ps1"
+      - "pwsh -NoProfile -File scripts/validate_conductor_dag.ps1"
+      - "pwsh -NoProfile -File scripts/validate_conductor_artifacts.ps1"
+    git_status: "clean"
+    commit_sha: "615b2e17cf97f39d1090b591061f193b2faf4cb3"
+    pushed_ref: "origin/main"
+    tested_head_sha: "ca00777512db29e846e458696244eb09686dda8e"
+    publication_pr: "https://github.com/edithatogo/kairos/pull/360"
+    publication_evidence: "Original evaluation merge retained on main. The decision was reviewed again against the tested source above."
+    next_phase_decision: "Close Phase 0 with adoption Deferred. A demonstrated consumer and the named oracles are required to reopen Phases 1 and 2."
+
+  - track_id: "105"
+    phase: "0"
     state: pending
     review_command: "$conductor-review"
-    review_result: "Planning only; qualification pending"
+    review_result: "Prior candidate evidence retained; current-main acceptance pending"
     fixes_applied: false
     validation_commands: []
-    git_status: "planning worktree"
+    git_status: "planning registration"
     commit_sha: ""
     pushed_ref: ""
-    next_phase_decision: "Verify value and current owners"
+    next_phase_decision: "Reconcile active-use inventory, exact source evidence and owners"
+
+  - track_id: "106"
+    phase: "track-closeout"
+    state: closed
+    review_command: "$conductor-review"
+    review_result: "Conductor review completed with no remaining in-scope code findings. Core scheduler, conformance and API compatibility reviewer-agent assessments passed. CareOps retained-pin consumer checks passed; candidate pin RNG change was identified as separate migration risk and not adopted."
+    fixes_applied: true
+    validation_commands:
+      - "cargo test --locked -p kairo-ecs-core --test track106_scheduler_preview"
+      - "cargo test --locked -p kairo-ecs-core"
+      - "cargo fmt --all --check"
+      - "cargo doc --locked -p kairo-ecs-core --no-deps"
+      - "pwsh -NoProfile -File scripts/validate_conformance_fixtures.ps1"
+      - "pwsh -NoProfile -File scripts/validate_conductor_artifacts.ps1"
+      - "pwsh -NoProfile -File scripts/validate_conductor_phase_gates.ps1"
+      - "pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/validate_conductor_dag.ps1"
+    git_status: "PR #333 squash-merged; reviewed source and validation provenance retained in the Track 106 handoff"
+    commit_sha: "797e969b4a3cd3605a617a32d0134d0a093aa06a"
+    pushed_ref: "origin/main"
+    next_phase_decision: "Keep CareOps pin unchanged and handle RNG replay qualification separately"
+
+  - track_id: "107"
+    phase: "1"
+    state: closed
+    review_command: "$conductor-review"
+    review_result: "Independent review verified exact provider/consumer staged source, fixture, test and accepted R10.3 bridge pin."
+    fixes_applied: true
+    validation_commands:
+      - "cargo fmt --all -- --check"
+      - "cargo test --locked -p kairo-ecs-des --test careops_staged_allocation_compatibility"
+      - "cargo test --locked --workspace"
+      - "cargo check --workspace --locked"
+      - "pwsh -NoProfile -File docs/design/validate-compatibility-pack.ps1"
+      - "pwsh -NoProfile -File scripts/validate_conductor_dag.ps1"
+      - "pwsh -NoProfile -File scripts/validate_conductor_phase_gates.ps1"
+    git_status: "PR #334 merged. CareOps Sim #188–190 merged."
+    commit_sha: "8eafd77d6e337449658c6d6c5eed8331ef2dcc34"
+    pushed_ref: "origin/main"
+    next_phase_decision: "Close bounded staged compatibility. Keep accepted bridge; newer mainline RNG and Track 108 consumer gates remain separate."
+
+  - track_id: "109"
+    phase: "0"
+    state: closed
+    review_command: "$conductor-review"
+    review_result: "Independent native interface review accepted the retirement inventory, negative controls, and installed native-core-v1 API/lifetime evidence at e2875387. The handoff names the exact supported matrix and remaining adapter profiles."
+    fixes_applied: true
+    validation_commands:
+      - "Exact hosted bindings 45051171197 and clean native installations 45051171243"
+      - "run_installed_c and run_installed_python on the downloaded macOS archives and hash-matched fixtures"
+      - "node scripts/validation/validate-frontier-evidence.mjs"
+      - "pwsh -NoProfile -File scripts/validate_conductor_phase_gates.ps1"
+      - "pwsh -NoProfile -File scripts/validate_conductor_git_closeout.ps1 -RequireCleanWorkingTree"
+    git_status: "Verified exact source on protected main."
+    commit_sha: "e2875387ce45c34cd19716ea66f0102251a6aa6f"
+    pushed_ref: "origin/main"
+    next_phase_decision: "Close host-core retirement. Proceed with Phase 1 for the remaining adapter profiles and retain the accepted native-core-v1 surface."
+
+  - track_id: "110"
+    phase: "0"
+    state: pending
+    review_command: "$conductor-review"
+    review_result: "Independent review verified bounded S01–S17 claim links and the exact macOS run receipt. Accepted corrections distinguish 80 Rust cases from the nested TCP peer, narrow S12 to the observed conservative protocol cases and distinguish transfer expiry from movement lease cleanup."
+    fixes_applied: true
+    validation_commands:
+      - "The seven exact commands in conductor/tracks/110-scientific-method-completion/evidence/native-qualification-20261125.json"
+      - "node scripts/validation/validate-frontier-evidence.mjs"
+      - "pwsh -NoProfile -File scripts/validate_conductor_phase_gates.ps1"
+    git_status: "PR #461 published the exact tested tree. The original runtime revision is retained in the native qualification receipt."
+    commit_sha: "9b6921782e8c7fc9a82a7e3f1a6c0dd540c2ca60"
+    pushed_ref: "origin/main"
+    next_phase_decision: "Keep Phase 0 open for the wider API and caller map and oracle freeze. Continue downstream migration and advanced qualification under the named owners."
+
+  - track_id: "111"
+    phase: "3"
+    state: closed
+    review_command: "$conductor-review"
+    review_result: "Independent review accepted Phases 0–3. Recomputed both native captures and all ten held-out choices, checked resume ordering and worker reuse, and reproduced the spatial and SimPy result digests."
+    fixes_applied: true
+    validation_commands:
+      - "cargo test --locked --offline -p kairo-ecs-pdes --features pdes --test production_parity --test production_protocol --test track47_conservative_runtime"
+      - "cargo test --locked --offline -p kairo-ecs-pdes --features pdes-worker-pool --test production_parity --test production_protocol --test track47_conservative_runtime"
+      - "Reproduce both raw captures with the analyzer in conductor/archive/111-measured-performance/evidence/dedicated"
+      - "node scripts/validation/validate-frontier-evidence.mjs"
+      - "pwsh -NoProfile -File scripts/validate_conductor_phase_gates.ps1"
+      - "pwsh -NoProfile -File scripts/validate_conductor_git_closeout.ps1 -RequireCleanWorkingTree"
+    git_status: "PR #472 passed 18 workflows on the tested tree published to main, including exact-base workspace coverage and the 90% core floor."
+    commit_sha: "6b2513c7d2901fc7edd7cdec6cc7b6854785ce13"
+    pushed_ref: "origin/main"
+    next_phase_decision: "Archive Track 111 with Phases 0–3 accepted. Retain explicit executor selection in the measured scope. Track 50 owns scheduler allocation contention and Track 55 owns wider scaling and cross-host restart."
+
+  - track_id: "112"
+    phase: "2"
+    state: closed
+    review_command: "$conductor-review"
+    review_result: "Independent review accepted Phases 0–2 after target and installed-profile binding, pinning the retained Track 49 import, and requiring typed evidence for the existing measured PDES and frontier claims."
+    fixes_applied: true
+    validation_commands:
+      - "node scripts/validation/validate-frontier-evidence.mjs"
+      - "node --test tests/conformance/frontier-evidence-check.mjs"
+      - "npm --prefix website run check:links"
+      - "pwsh -NoProfile -File scripts/validate_conductor_phase_gates.ps1"
+      - "pwsh -NoProfile -File scripts/validate_conductor_dag.ps1"
+      - "pwsh -NoProfile -File scripts/validate_conductor_git_closeout.ps1 -RequireCleanWorkingTree"
+    git_status: "PR #461 passed 22 hosted workflows and the published tree matches the tested integration tree."
+    commit_sha: "9b6921782e8c7fc9a82a7e3f1a6c0dd540c2ca60"
+    pushed_ref: "origin/main"
+    next_phase_decision: "Accept Phases 0–2 and close Track 112. Use the reviewed receipt and generated table for future claims."
+
+  - track_id: "113"
+    phase: "0"
+    state: closed
+    review_command: "$conductor-review"
+    review_result: "Independent review accepted the e2875387 scoped engineering evidence, including both installed CareOps receipts, exact package digests, signed SPDX, full Cargo policy and package dry runs. The maintainer accepted the support matrix, seeded replay break and experimental scope on 25 November 2026, satisfying Gate 9."
+    fixes_applied: true
+    validation_commands:
+      - "node scripts/validation/validate-frontier-evidence.mjs"
+      - "pwsh -NoProfile -File scripts/validate_conductor_phase_gates.ps1"
+      - "verify_native_beta_evidence.py against installation run 45051171243 and both artifact bundles"
+      - "gh attestation verify on the five distinct package digests against SPDX from 45053462090"
+      - "cargo deny --locked check advisories bans licenses sources on exact candidate source"
+      - "build_release_manifest.py --check, Cargo types package verifier and Python build/Twine checks on exact candidate source"
+    git_status: "Verified the installed candidate source on protected main. Approval packet source c5be1e59dbdf9c704356cdd51ebcbde3de150a30."
+    commit_sha: "e2875387ce45c34cd19716ea66f0102251a6aa6f"
+    pushed_ref: "origin/main"
+    next_phase_decision: "Retain the verified native-core-v1 artifacts for Phase 1 qualification. Track 113 remains In Progress. Publication requires a separate maintainer decision."
+
+  - track_id: "114"
+    phase: "3"
+    state: closed
+    review_command: "$conductor-review"
+    review_result: "Independent review accepted Phases 0–3 for the bounded consumer scope, including the actual standalone Rust run, installed CareOps and Innovate receipts, the separate Paignia adapter, and the guarded minimal graph."
+    fixes_applied: true
+    validation_commands:
+      - "cargo run --locked --offline from the independent minimal-consumer workspace"
+      - ".venv/bin/python scripts/check_minimal_features.py"
+      - ".venv/bin/python -m unittest discover -s tests -p test_minimal_features.py -v"
+      - "cargo test --locked --offline --manifest-path crates/paignia-kairos/Cargo.toml --all-targets in archived Paignia e675da1"
+      - "node scripts/validation/validate-frontier-evidence.mjs"
+      - "pwsh -NoProfile -File scripts/validate_conductor_phase_gates.ps1"
+      - "pwsh -NoProfile -File scripts/validate_conductor_git_closeout.ps1 -RequireCleanWorkingTree"
+    git_status: "Runtime evidence uses published source identities. The closeout PR carries the reviewed graph guard and exact receipts."
+    commit_sha: "6316b4d7a2158865e0f3533ff3abe1cd4856099b"
+    pushed_ref: "origin/main"
+    next_phase_decision: "Close the consumer contracts and reuse decisions. Application owners retain release, pin and wider workload acceptance."
+
+  - track_id: "115"
+    phase: "0"
+    state: pending
+    review_command: "$conductor-review"
+    review_result: "Programme approved; implementation and independent acceptance remain scoped to the track plan."
+    fixes_applied: false
+    validation_commands:
+      - "node scripts/validation/validate-frontier-evidence.mjs"
+      - "pwsh -NoProfile -File scripts/validate_conductor_phase_gates.ps1"
+    git_status: "Implementation packet in progress; no phase acceptance claimed."
+    commit_sha: ""
+    pushed_ref: ""
+    next_phase_decision: "Complete Phase 0 oracles and independent review before closing or promoting this track."
+
+  - track_id: "108"
+    phase: "installed-consumer-qualification"
+    state: closed
+    review_command: "$conductor-review"
+    review_result: "Independent CareOps and Innovate acceptance passes bind real dispatch, schema and post-drop buffer reads to PR 419 provider source. The main tree matches the selected candidate tree."
+    fixes_applied: true
+    validation_commands:
+      - "cargo test --offline --locked -p careops-sim --features native-ffi-acceptance --test r143_native_domain_ffi"
+      - "Installed Innovate scenario and Kairos replay selectors plus test_installed_kairos_arrow_after_producer_drop"
+      - "pwsh -NoProfile -File scripts/validate_conductor_phase_gates.ps1"
+      - "pwsh -NoProfile -File scripts/validate_conductor_git_closeout.ps1 -RequireCleanWorkingTree"
+    git_status: clean
+    commit_sha: "3b3b8da0a7cdbd414e12a18722f189996a52c7ab"
+    pushed_ref: "origin/main"
+    next_phase_decision: "Close the installed candidate qualification. Each consumer owns shipping integration and pin promotion."
+
+  - track_id: "116"
+    phase: "provider-phases-0-to-2"
+    state: closed
+    review_command: "$conductor-review"
+    review_result: "Independent review confirmed per-state draw addressing and incidence and survival read from the real split-window Arrow export. Five locked cases and the executable passed from an extracted archive of the reviewed source tree."
+    fixes_applied: true
+    validation_commands:
+      - "cargo test --locked --offline --manifest-path tests/fixtures/cohort-consumer/Cargo.toml"
+      - "cargo run --locked --offline --manifest-path tests/fixtures/cohort-consumer/Cargo.toml"
+      - "node scripts/validation/validate-frontier-evidence.mjs"
+      - "pwsh -NoProfile -File scripts/validate_conductor_phase_gates.ps1"
+      - "pwsh -NoProfile -File scripts/validate_conductor_git_closeout.ps1 -RequireCleanWorkingTree"
+    git_status: clean
+    commit_sha: "6955d3f85c71b21889a6d3aec1ca006a436ed4bd"
+    pushed_ref: "origin/main"
+    next_phase_decision: "Retain accepted provider Phases 0–2 and the passing local Tobac candidate. Receiving PR #202 awaits exact signed inventory renewal and green hosted qualification."

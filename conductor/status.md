@@ -1,4 +1,296 @@
+# KairoECS programme status
+
+Use the [track registry](tracks.yaml) for current statuses and owners, and the
+[release gates](release-gates.md) for candidate decisions. Dated entries retain
+their source and acceptance boundaries.
+
+## Simplification handoff — 25 November 2026
+
+Chat `01a21056-b5b2-7591-9981-88554b9d38ec` owns the scoped proposal in
+`/Users/doughnut/.codex/worktrees/kairos-ponytail-simplification/kairos` at
+`9d76ca7`: Conductor navigation and active Track 36 checks, the local MPI and
+gRPC emulators, and the streaming preview withdrawal and migration notes.
+Native scope is local test execution only. Independent API and behavior review
+on base `9d76ca7` found no code blocker. The patch records the published-alpha
+source break and marks the original Track 36 receipt as historical, as requested
+in review. Next operation: handoff to the main integrator for hosted checks.
+No phase, release, native binding, or downstream pin is promoted.
+
+- **109 / 113:** Reuse the frozen `e2875387` installation and provenance receipts.
+  The maintainer's target and replay decision is separate from publication.
+  Qualify additional adapters only for a named support target.
+- **105 / 116:** Reuse the qualified local Python 3.15.2 work; qualify remaining
+  managed graphs and accelerator targets on their actual provider. For Tobac,
+  wait for the receiving owner's signed inventory, green hosted lanes and
+  receiving-main verification; the provider fixture does not need repeating.
+- **110 / 111 / 115:** Finish advertised methods against independent oracles or
+  withdraw them explicitly. Keep serial as the default and retain negative
+  results. No automatic executor selection or broader research claim without
+  held-out comparisons and an independent oracle.
+- **50 / 52 / 55:** Retain the bounded NUMA, device and two-host receipts. Add
+  arenas, device targets or broader scaling only for a named workload and
+  measured need; keep native recovery and cluster certification gates intact.
+  Leave dependency adoptions deferred until their recorded reopening conditions.
+
+## Planning baseline — 7 November 2026
+
+Ecosystem scope is refined by [ADR 0011](../docs/adr/0011-ecosystem-boundaries.md),
+[consumer inventory](ecosystem-consumers.md) and the [bounded workpack](execution/README.md).
+Track 114 now coordinates game-library extraction, movement/usage contracts and
+consumer-owned adapters. These are accepted directions with implementation
+pending; no runtime method, downstream pin, track phase or release is promoted.
+
+Reviewed source: `d56863505d938feb069af88a737eb7668113d14b`. Tracks 109 and 112 are In Progress; 110, 111, 113, 114 and 115 are Spec Approved. The programme immediately retires host simulation cores, corrects documentation and introduces explicit capability evidence. Scientific fixes, performance improvements, installed-platform qualification, beta/stable acceptance and frontier results remain open in their plans. No new phase is closed by this planning packet.
+
+Kairos is an independent Rust simulation dependency consumed by careops-sim through versioned public interfaces. Consumer-owned models and validation remain downstream; no consumer pin or release is promoted here. See [programme](frontier-programme-20261107.md), [capabilities](capabilities.md) and [release gates](release-gates.md).
+
+Track 113 has a selected installed `native-core-v1` candidate for Linux x86-64
+and macOS ARM64. Track 92's dependency evaluation is closed after the built-in
+sequence and sensitivity qualification in #418.
+[Installed candidate](tracks/113-beta-and-stable-release/handoff.md#native-core-v1-candidate--23-november-2026) ·
+[Sobol disposition](tracks/92-sobol-burley-robustness/handoff.md#evaluation-closeout--23-november-2026).
+
+The previously recorded PR 366 draft state is historical: PR 366 merged on 3 November 2026. Earlier assignment/count snapshots below are retained as dated history and are superseded by the current machine registry and capability register.
+
+The immediate packet is recorded in [PR 378](https://github.com/edithatogo/kairos/pull/378) and the [implementation record](frontier-implementation-20261107.md). Final merge/check status is read from that PR; no phase or release is inferred from a source commit.
+
+## Track 51 mounted filesystem closeout — 25 November 2026
+
+Track 51 is Done. The hosted CephFS jobs verified four Arrow IPC streams,
+two-rank collective MPI-I/O and two retained HDF5 checkpoint generations.
+The separate fresh-process restores matched uninterrupted execution.
+The archive defines the single-runner scope and retains the source and raw
+measurements. [Archived track](archive/51-parallel-io-arrow-checkpoint-export/handoff.md).
+
+## Dependency evaluation closeout — 25 November 2026
+
+Tracks 90, 97, 98, 100, 102, 103 and 104 closed the consumer and value
+evaluations with adoption Deferred. Each decision has a named reopening
+condition. The isolated Loom allocator model remains reproducible. The
+inspected Innovate adaptive ODE consumer remains downstream-owned.
+[Decisions and verification](dependency-sequencing.md#conditional-evaluation-closeout--25-november-2026).
+
+Chat `01a1fd18-51c7-7963-a3cc-d262d54582ba` owns these track and shared
+Conductor entries in `/Users/doughnut/.codex/worktrees/kairos-scientific-evidence-closeout/kairos` on
+`codex/dependency-evaluation-closeout-20261125`. Native scope covers local
+Rust tests and read-only consumer inspection. Next operation is protected
+PR integration and exact-main verification.
+
+## Scientific and claim qualification — 25 November 2026
+
+Track 110 records the exact scientific reference results and bounded native
+qualification. Eighty Rust cases passed on Apple Silicon, and PyArrow
+independently decoded the debugger's retained dispatch export after rewind.
+The track remains In Progress for the wider API and oracle inventory,
+consumer migration and advanced cases. Track 112 accepted all three phases
+against the verified publication of PR #461.
+The generated table links 27 capability entries to scoped evidence, and
+20 guard tests cover evidence and generated-document drift.
+[Scientific register](scientific-completion.md) ·
+[Capability register](capabilities.md) ·
+[Track 110 handoff](tracks/110-scientific-method-completion/handoff.md) ·
+[Track 112 closeout](tracks/112-evidence-and-claim-automation/handoff.md#phase-closeout-evidence)
+
+## Consumer contract closeout — 25 November 2026
+
+Track 114 accepted the independent native provider contracts, dependency
+dispositions and bounded Paignia execution handoff. The 24-package minimal
+normal/build graph and the seeded rejection test passed. Paignia retains
+its separate adapter lock and 12 native execution cases.
+Track 116 accepted the provider phases and recorded the locally passing
+Tobac installed reader. Its receiving PR awaits signed inventory renewal
+and green hosted checks.
+[Track 114 evidence](tracks/114-dependency-and-consumer-contracts/handoff.md#consumer-contract-closeout--25-november-2026) ·
+[Paignia contract](contracts/game-port-acceptance.md#receiving-handoff--25-november-2026) ·
+[Track 116 receiving gate](tracks/116-tobac-cohort-microsimulation-contracts/handoff.md#signed-inventory-renewal--25-november-2026)
+
+## Data and downstream qualification — 23 November 2026
+
+The owned Arrow domain exports and native file metadata are on main through
+PR #419. Track 108's installed CareOps and Innovate cases passed against that
+candidate. [Provider PR](https://github.com/edithatogo/kairos/pull/419) ·
+[Consumer evidence](tracks/108-scientific-ecosystem-alignment/handoff.md#installed-consumer-qualification--23-november-2026).
+
+Track 116's neutral exports and standalone fixture cover the provider phases.
+Installed adapter qualification is tracked in the receiving repositories.
+[Fixture evidence](tracks/116-tobac-cohort-microsimulation-contracts/handoff.md#provider-and-standalone-fixture--23-november-2026).
+
+## Track 111 measured performance closeout — 25 November 2026
+
+Track 111 is Done. The persistent pool batches consecutive logical rounds
+while preserving per-round eligibility, budgets and ordered commits.
+The primary 32-LP PHOLD case improved by 55.2% against the frozen reference
+and 15.4% against the previous runtime on four exclusive Linux CPUs.
+Both tapes passed the declared gates, and the holdout confirmed all ten
+pre-run executor choices. The independent SimPy and spatial replays
+reproduced their archived result hashes. Track 55 owns wider scaling and
+cross-host restart. [Archived evidence](archive/111-measured-performance/handoff.md) ·
+[Verified implementation](https://github.com/edithatogo/kairos/pull/472).
+
+## Track 50 native qualification — 25 November 2026
+
+Explicit hwloc discovery matched Linux sysfs and ran on macOS. The
+production scheduler reservation met its allocator and lifetime budgets
+on both hosts. C and PyArrow retained the exported stream batch after
+releasing its original owners. The physical NAS, Apple Container and
+Colab CPU probes each exposed one NUMA memory node. Track 50 remains
+In Progress for the multi-node placement and performance check.
+[Qualification and remaining gate](tracks/50-numa-topology-affinity-memory-lifecycle/evidence/native-qualification/README.md).
+
+## Native I/O and hardware evidence — 23 November 2026
+
+Track 51 has native Arrow IPC, local write measurements and a self-contained
+HDF5/BP5 service-queue restart. Track 52 has verified particle and additive DES
+execution on Apple Metal and an RTX 4060. Tracks 51, 52 and 55 are In Progress.
+Additional device platforms, live parallel storage and integrated weak/strong
+scaling still require target evidence.
+[Native I/O results](execution/scientific/s14-completion.md) ·
+[Metal results](execution/scientific/s11-completion.md) ·
+[CUDA results](execution/scientific/s11-cuda-completion.md).
+
+## Native core candidate — 25 November 2026
+
+Track 109 closed host-core retirement and accepted the frozen Rust, C ABI v1
+and CPython 3.15.2 surfaces on Linux x86-64 GNU and macOS ARM64. Track 113
+verified the installed `e2875387` candidate packages and signed SBOM.
+The maintainer accepted Gate 9 on 25 November. Track 113 Phase 0 closed
+on 26 November for that candidate. Tracks 109 and 113 remain In Progress.
+[Native runtime acceptance](tracks/109-rust-only-runtime/handoff.md#native-runtime-acceptance--25-november-2026) ·
+[Candidate decision and digests](tracks/113-beta-and-stable-release/handoff.md#native-core-v1-decision--25-november-2026).
+
+## Security PR reconciliation — 25 November 2026
+
+The runner security PRs enforce workflow safeguards and isolate the
+existing pedantic audit on GitHub-hosted Linux. The wider four-layer
+offline profile retains its central qualification gates.
+[Security PR evidence](tracks/13-ci-cd-quality-supply-chain/handoff.md#security-pr-reconciliation--25-november-2026).
+
+## Repository pull request reconciliation — 24 November 2026
+
+The maintained changes from nine original PRs are on main and passed hosted
+verification. Two security PRs await repository prerequisites. The registry
+records 97 of 117 tracks Done, ten In Progress, seven Planned and three Spec
+Approved. [PR, coverage and cleanup evidence](tracks/13-ci-cd-quality-supply-chain/handoff.md#pull-request-and-worktree-reconciliation--24-november-2026).
+
+## Historical status records
+
+## Current Track48/49 acceptance — 3 November 2026
+
+Track48 and49 are **Done for the documented bounded native scope**. Root chat
+01a19bed-7060-7910-af22-38cb31f51446 is the source integrator in isolated standard
+worktree /Users/doughnut/.codex/worktrees/kairos-cap48-gvt/kairos, branch
+codex/cap48-durable-store-20261103, delivering through PR366 branch
+codex/track49-runtime-20261102. Worker source claims and native operations are
+terminal; the named owned Colab CPU session is terminated. Prior assignments
+below remain history; this does not take over main or another worktree.
+
+Actual MPI2/4 six-case and Mac/Colab three-case qualification,208 PDES and9
+all-feature synchronization tests are independently accepted. All19 hosted
+workflows pass at source5026d926. The original CAP48 sixteen-case matrix is
+baseline evidence; the read-snapshot amendment has separate regression/native
+proof. See [qualification](tracks/49-distributed-mpi-grpc-state-synchronization/native-runtime-qualification-20261103.md).
+
+Current registry:109 tracks,97 Done,3 In Progress (50,51,55),8 Planned and1
+Blocked. Other track states are unchanged. API scope remains experimental;
+fixed-LP entity migration does not qualify whole-LP relocation. NAS, cross-host
+MPI, cluster/Slurm, GPU, scaling, release/publication and downstream pin promotion
+are unclaimed. PR366 remains draft/unmerged. Final documentation hosted readback
+is a separate pre-merge gate; default-branch Codecov project-status diagnostic
+drift remains visible without a settings change.
+
+## 29 October 2026: active checkout recovery
+
+Chat `01a18344-cfb8-7711-8c38-fef1052b9fcf` remains the sole Kairos integrator.
+Active standard Git worktree: `/Volumes/PortableSSD/codex-worktrees/kairos-dependency-frontier-recovery-20261029`, branch `codex/dependency-frontier-recovery-20261029`, whole-repository advisory claim. Native scope: none. Next: latest-dependency source, package and platform qualification.
+
+A concurrent bulk filesystem removal deleted the active app-managed checkout and earlier integration checkout during qualification. Git commits and external build evidence survived; uncommitted edits were reconstructed from retained scripts/tool evidence. Managed attachment returned ENOENT. The original managed checkout was restored at its committed base using ordinary `git worktree add --force` solely to release its ownership claim through the supported harness CLI; source work continues in this external fallback. It is not app-managed. Interrupted results are not qualification of the recovered tree. Preserve every active Kairos worktree and external evidence/cache path during cleanup. The user authorized an exclusion message to the storage maintenance chat; cleanup ownership remains unconfirmed.
+
 # KairoECS Conductor Status
+
+## Dependency frontier qualification assignment — 29 October 2026
+
+The user requested all inventoried dependencies be updated to their latest
+versions. Integration chat `01a18344-cfb8-7711-8c38-fef1052b9fcf` owns the
+repo-wide manifest, lock, runtime, policy and API adaptation packet in managed
+worktree `/Users/doughnut/.codex/worktrees/kairos-dependency-frontier-20261029/kairos`,
+branch `codex/dependency-frontier-20261029`. Other worktrees and private/native
+bindings remain with their existing owners. No tenant objects, authentication,
+public registry publication or downstream pin promotion are authorized here.
+
+The inventory snapshot and live registry receipts are retained at
+`/Volumes/PortableSSD/codex-builds/kairos-dependency-inventory-20261029`.
+Update stable release candidates, regenerate locks using supported package tools,
+adapt actual consumers, and qualify affected behavior and security before merge.
+Retain immutable historical evidence and the local HTTP-cache/Polars prototypes.
+Polars has an explicit development-source exception: pin a verified immutable
+revision carrying the dependency security fixes, qualify source/Git consumers,
+and keep crates.io publication as a distinct unresolved gate.
+
+The first candidate integrates the reviewed Arrow/Polars, CI and registry repair
+commits without marking their pending gates passed. Next: dependency updates,
+isolated Python 3.15.2/runtime qualification and focused consumer tests.
+The two October 18 advisory claims were recovered through the supported harness
+after confirming Tracks 65/66 closed, both worktrees removed and no active cwd
+operation. Earlier assignments and acceptance receipts remain historical.
+
+## Track 73: petgraph Spatial Topology and Routing Adoption Review & Archival - 25 October 2026
+
+Track 73 has successfully passed implementation, comprehensive testing, Principal Software Engineer code review, and quality validation across all quality gates, and is archived as `Done`:
+- Adopted `petgraph = { version = "0.7.1", default-features = false, features = ["graphmap", "stable_graph"] }` in `crates/kairo-ecs-abm`.
+- Implemented `SpatialTopology` with petgraph-backed Dijkstra shortest pathfinding, checked non-negative integer costs, and 3-level deterministic tie-breaking (cost -> hops -> lexicographic edge-ID sequence).
+- Added multi-floor access filtering supporting floor levels, vertical connectors (stairs vs lifts), step-free/wheelchair constraints, security clearance levels, and door state toggling.
+- Built topology revision tracking and route caching with automatic cache invalidation upon any topology or access modification.
+- Preserved Discrete-Event Simulation (DES) boundary: route rendering is purely spatial and schedules zero events in the DES scheduler, providing `SimDuration` for explicit agent behavior scheduling.
+- Added bidirectional interoperability with `GraphSpace` CSR views via `GraphSpace::from_spatial_topology`.
+- Verified zero vulnerabilities via `cargo audit` and dual MIT/Apache-2.0 license compliance via `cargo deny`. All 12 independent oracles and 29 total tests in `kairo-ecs-abm` pass.
+
+## Track 78: Rayon Bounded Independent-Work Execution Review & Archival - 24 October 2026
+
+Track 78 has successfully passed implementation, comprehensive testing, Principal Software Engineer code review, and quality validation across all quality gates, and is archived as `Done`:
+- Adopted `rayon = "1.12"` in `crates/kairo-ecs-cli`.
+- Replaced repeated `std::thread::scope` partition/spawn/join machinery in `crates/kairo-ecs-cli/src/ensemble.rs` (`ParallelEnsembleRunner::run_sweep`, `SobolSensitivityAnalyzer::analyze_parallel`, and `AbcSmcCalibrator::evaluate_particles_parallel`) with bounded Rayon thread pools and parallel iterators.
+- Added `build_bounded_thread_pool` and pool-reusing evaluation functions (`run_sweep_with_pool`, `analyze_parallel_with_pool`, `evaluate_particles_parallel_with_pool`) to eliminate thread creation churn across sequential sweeps.
+- Preserved bit-for-bit replay determinism across arbitrary worker thread counts (1, 2, 4, 8) through indexed results collection and fixed-order reductions.
+- Verified work-stealing load balancing on skewed tasks, clean panic propagation to the caller, reusable thread pool isolation, and high-throughput evaluation (>100k evals/sec).
+- Verified zero vulnerabilities via `cargo audit` and dual MIT/Apache-2.0 license compliance via `cargo deny`. All 47 tests in `kairo-ecs-cli` and all workspace tests pass.
+
+## Track 72: rand_distr Statistical Sampling Adoption Review & Archival - 24 October 2026
+
+Track 72 has successfully passed implementation, comprehensive testing, Principal Software Engineer code review, and quality validation across all quality gates, and is archived as `Done`:
+- Adopted `rand_distr = { version = "0.6", default-features = false, features = ["alloc"] }` in `crates/kairo-ecs-rng`.
+- Replaced hand-rolled `draw_uniform_open01` (53-bit mantissa shift) with library `rand_distr::Open01` and `draw_standard_threshold` with `rand_distr::Exp1`.
+- Re-exported `rand_distr` and `rand_distr::Distribution` in `crates/kairo-ecs-rng` and added `DeterministicStream::sample<T, D: Distribution<T>>(&mut self, distr: D) -> T`.
+- Preserved non-Markovian survival integration/inversion (`HazardRate::invert_cumulative_hazard`, `cumulative_hazard`, `hazard_at`), tie-breaking, and censoring semantics.
+- Verified independent analytical oracles and quantiles across `Uniform`, `Open01`, `Exp`, `Exp1`, `Normal`, `StandardNormal`, `Bernoulli`, `Binomial`, `Geometric`, and `Weibull`.
+- Verified mid-buffer checkpoint and restoration bit-for-bit reproducibility and throughput exceeding 500k samples/sec.
+- Verified zero vulnerabilities via `cargo audit` and dual MIT/Apache-2.0 license compliance via `cargo deny`. All 31 tests in `kairo-ecs-rng` and all workspace tests pass.
+
+## Track 71: rand Deterministic RNG Adoption Review & Archival - 24 October 2026
+
+Track 71 has successfully passed implementation, comprehensive testing, Principal Software Engineer code review, and quality validation across all quality gates, and is archived as `Done`:
+- Adopted `rand = "0.10"` and `rand_chacha = "0.10"` (with `default-features = false`) in `crates/kairo-ecs-rng`.
+- Replaced bespoke SplitMix64 generator with pinned `ChaCha8Rng` deterministic generator.
+- Added exact stream isolation via `set_stream(u64)` and `get_stream() -> u64`, preserving CRN coupling and purpose namespace isolation.
+- Implemented mid-buffer word position restoration via `set_word_pos(u128)` and `get_word_pos() -> u128`.
+- Introduced serializable, versioned `RngCheckpoint` and typed `RngError`.
+- Rebased `rng_replay.json` conformance fixture and runner to verified ChaCha8 output stream.
+- Verified zero external vulnerabilities via `cargo audit` and dual MIT/Apache-2.0 license compliance via `cargo deny`. All 14 unit tests in `kairo-ecs-rng` and all workspace tests pass.
+
+
+## Track 101: criterion existing-tooling Review & Archival - 24 October 2026
+
+Track 101 has successfully passed tooling consolidation review pursuant to [Robustness-first dependency acceptance policy](dependency-value-policy.md) and [Dependency sequencing](dependency-sequencing.md) and is archived as `Done`:
+- Verified existing workspace microbenchmark qualification of `criterion` (v0.5.1) across `kairo-ecs-bench`, `kairo-ecs-debug`, and `kairo-ecs-fmi`.
+- Evaluated non-Criterion benchmark targets: preserved specialized parallel scaling harnesses in `kairo-ecs-pdes` per specification contract to retain multi-LP scaling and runtime counter telemetry (`schema_version: kairoecs.pdes.benchmark.v1`).
+- Reached an explicit `CONSOLIDATE & RETAIN` decision with zero new dependency footprint added to the repository.
+
+## Track 99: proptest-state-machine qualification Review & Archival - 24 October 2026
+
+Track 99 has successfully passed evaluation review pursuant to [Robustness-first dependency acceptance policy](dependency-value-policy.md) and is archived as `Done` with an explicit `REJECT (NO-GO)` disposition:
+- Evaluation of `proptest-state-machine` (v0.9.0) concluded that the candidate dependency introduces significant transitive bloat by forcing on `proptest` default features (`fork`, `timeout`, `bit-set`), pulling in POSIX `nix`, background timers, `tempfile`, and `regex-syntax`.
+- Process forking and signal-based timeouts compromise deterministic discrete-event replay and introduce platform incompatibilities on WebAssembly and non-POSIX environments.
+- Plain `proptest` (qualified in Track 96) satisfies all sequential operation and state machine property testing needs in `kairo-ecs-core` with 40% less boilerplate and zero non-deterministic OS dependencies.
+- In accordance with the value gate, no dependency was installed, and Phase 1/2 adoption tasks remain unchecked. Plain `proptest` remains the authoritative testing framework for KairoECS.
 
 ## Track 69: Stochastic Competing Risks & Non-Markovian Hazard Engine Review & Archival - 22 October 2026
 
@@ -280,9 +572,10 @@ Track 49 is `In Progress` with a first MPI/gRPC launch-contract and migration
 metadata baseline in `kairo-ecs-mpi` and `kairo-ecs-grpc`. Track 50 is `In
 Progress` with a first `numa` feature-gated topology, affinity, event-pool,
 component-locality, and FFI zero-copy layout contract baseline. Track 51 is
-`In Progress` with a first `parallel-io` feature-gated checkpoint/restart and
-contiguous-block contract baseline in `kairo-ecs-arrow`; native Arrow arrays,
-HDF5/ADIOS2 writers, and parallel filesystem evidence remain incomplete. Track
+`In Progress` with native HDF5 and serial ADIOS2 BP5 checkpoint files.
+The vendor readers and the local Rust roundtrips passed. Production Arrow
+record batches, representative engine restart and live parallel filesystem
+evidence remain open. Track
 52 is `In Progress` with a first persistent device-memory contract slice in
 `kairo-ecs-gpu` that records resident buffers, copy boundaries, and deterministic
 ABM/DES CPU parity; real wgpu/CUDA device execution and hardware benchmark
@@ -773,9 +1066,23 @@ Reconciled all completed work from `codex/track49-distributed-synchronization` (
 - **Track 51 (`In Progress`, `R2`):** Integrated Phase 5 closeout ledger, `review-report.md`, and `handoff.md` updates.
 - **Track 61 (`In Review`, `R3`):** Integrated Phase 3 stochastic chance-weighted solver closeout receipts and `docs/game-theory/` documentation (`codegen.md`, `extensive-form-runtime.md`, `graph-relations.md`, `ontology-ingestion.md`).
 
-## Track 70 in progress — 23 October 2026
+## Track 94 in progress — 24 October 2026
 
-[Track 70](tracks/70-polars-native-data-processing/index.md) has completed Phase 0 qualification and Phase 1 native tables, advancing to Phase 2 (FFI and polyglot consumers). Dependencies 04/62/63 are routing context, not runtime proof. Complete upstream Phase 4 before CareOps `polars_data_processing_20261022` adopts the pin.
+[Track 94](tracks/94-tempfile-publication/index.md) (`In Progress`): Commencing Phase 0 qualification, inventory, and value gate for tempfile robustness, atomic staging beside destination, and test temporary directory isolation in `kairo-ecs-arrow`.
+
+## Track 94 completed — 24 October 2026
+
+[Track 94](tracks/94-tempfile-publication/index.md) (`Done`): Completed qualification and bounded adoption of `tempfile` (v3.27.0). Implemented `atomic_write_file` with same-filesystem staging and persist/no-clobber controls. Upgraded `DurableRunPublicationWriter` and `ParquetZstdCheckpointWriter` to crash-safe atomic staging. Eliminated static temporary paths in tests, establishing hermetic RAII directory isolation.
+
+## Track 93 completed — 24 October 2026
+
+[Track 93](tracks/93-sha2-integrity/index.md) (`Done`): Completed qualification and bounded adoption of RustCrypto `sha2` (v0.10.8). Custom `sha256_simple` deleted; standard FIPS 180-4 `compute_sha256` and `compute_sha256_hex` implemented and verified against NIST CAVP vectors and Python `hashlib`. Checkpoint integrity reader/writer upgraded to standard SHA-256 trailers.
+
+## Track 70 completed — 24 October 2026
+
+[Track 70](tracks/70-polars-native-data-processing/index.md) has completed all phases (Phases 0–4), verified native tables, Arrow C Data Interface Schema v2 export, Python Polars zero-copy handoff, and manifest-last durable publication. Upstream delivery accepted; CareOps `polars_data_processing_20261022` may adopt the pin.
+
+[Track 74](tracks/74-serde-robustness/index.md) has completed all phases (Phases 0–2), qualifying `serde` and deriving typed, validated DTO control contracts with strict schema versioning and unknown-field denial for `kairo-ecs-cli` and `kairo-ecs-debug`.
 
 ## Library adoption planning — 22 October 2026
 
@@ -787,8 +1094,87 @@ Reconciled all completed work from `codex/track49-distributed-synchronization` (
 
 ## Dependency sequencing refinement
 
-See [current sequencing](dependency-sequencing.md): bounded sha2/tempfile/proptest before Polars acceptance; thiserror after CLI foundation and before RNG; diagnostics/concurrency/state-machine additions conditional. No implementation acceptance.
+See [current sequencing](dependency-sequencing.md): Polars inventory first, with sha2/tempfile/proptest gated only at demonstrated dependent tasks; thiserror after CLI foundation and before RNG; diagnostics/concurrency/state-machine additions conditional. No implementation acceptance.
 
 ## Validation/tooling refinement
 
 [Sequencing](dependency-sequencing.md) registers Criterion reuse, schema-validation gates and conditional ODE/WebSocket work. No runtime acceptance.
+
+## Python runtime qualification — 25 November 2026
+
+[Track 105](tracks/105-python315-runtime-qualification/handoff.md) records the
+active Python 3.15.2 handover, native Devbox and installed-inventory checks.
+Managed accelerator and dependency-graph qualification remain open.
+
+## Frontier experiment — 25 November 2026
+
+[Track 115](tracks/115-frontier-experiments/handoff.md) is In Progress.
+Two runs reproduced the frozen claim-validation corpus. Planning,
+checkpoint branching and hybrid experiments remain gated by their
+execution and evidence requirements.
+
+## Track 76 Phase 0–2 implementation review (2026-10-24)
+
+Track 76 (`toml scenario configuration parsing`) completed Phase 0, 1, and 2:
+- Adopted `toml = "0.8.23"` in `crates/kairo-ecs-cli` for robust scenario and seed manifest parsing.
+- Replaced brittle ad-hoc line-by-line parser (`read_fields`, `required_string`, `required_u64`, `required_list`, `unquote`) with standard `toml::from_str`.
+- Supported comments, escapes, native TOML arrays `[1, 2, 3]` and legacy comma strings `"1, 2, 3"`, preserved `[streams]` table in `SeedManifest`, and enforced unknown field rejection (`#[serde(deny_unknown_fields)]`) and duplicate key rejection.
+- All 37 CLI tests passed; all workspace tests passed; clippy and rustfmt clean; cargo deny clean. Track 76 is complete.
+
+## Track 77 Phase 0–2 implementation review (2026-10-24)
+
+Track 77 (`Clap CLI consolidation`) completed Phase 0, 1, and 2:
+- Qualified and adopted `clap = { version = "4", features = ["derive"] }` in `crates/kairo-ecs-cli`, adding zero new dependencies as `clap 4.5.61` is already locked in workspace.
+- Replaced fragile bespoke argument parsing (`flag_path`, `optional_flag_path`, manual loops, `print_help`) with standard typed Clap derive subcommands (`ValidateScenario`, `Replay`, `ResumePlan`, `Run`, `RunCaptured`, `Checkpoint`, `Resume`, `Careops`, `Nhra`).
+- Preserved exact JSON stdout status contracts, exit codes, and error formatting.
+- Added 5 comprehensive process integration tests in `crates/kairo-ecs-cli/tests/cli_process_stdout.rs` verifying help, missing flags, invalid arguments, and reserved Track 22 stubs.
+- All 42 tests in `kairo-ecs-cli` passed; clippy and rustfmt clean; cargo deny clean. Track 77 is complete.
+
+## Track 95 Phase 0–2 implementation review (2026-10-24)
+
+Track 95 (`thiserror robustness`) completed Phase 0, 1, and 2:
+- Qualified and adopted `thiserror = "2"` in `crates/kairo-ecs-cli` and `crates/kairo-ecs-debug`, adding zero new dependencies as `thiserror 2.0.21` was already locked in workspace.
+- Standardized 5 error enums (`ContractValidationError`, `ScenarioError`, `DebugContractError`, `DebuggerError`, `TraceValidationError`) onto standard `#[derive(thiserror::Error)]` annotations, eliminating verbose handwritten `Display` and empty `Error` boilerplate.
+- Preserved exact string formatting, variant signatures, source chaining (`#[source]`), and status/exit code parity.
+- Added dedicated unit tests for all error messages, trait implementations, and source error chains.
+- All 71 tests in `kairo-ecs-cli` and `kairo-ecs-debug` passed; clippy and rustfmt clean; cargo deny clean. Track 95 is complete.
+
+
+
+
+## Track 106 status — 27 October 2026
+
+[Track 106](archive/106-scheduler-preview-compatibility/index.md) is complete and merged in PR #333 at `797e969b4a3cd3605a617a32d0134d0a093aa06a` after all required hosted checks passed. Focused/core tests, formatting, docs, fixture validation, Conductor validation and core/conformance/API reviewer-agent assessments passed. CareOps R10.3 also passed at the retained Kairos pin and original lock. The candidate pin changes RNG behavior from SplitMix64 to ChaCha8, so its broader pin/lock delta remains a separate migration and the parent pin was not advanced.
+
+## Track 107 in progress — 27 October 2026
+
+[Track 107](tracks/107-careops-staged-flow-compatibility/index.md) adds an experimental purpose-specific `StagedResourceRuntime` candidate on current mainline; PR #334 is open. A hosted fixture-validation failure exposed that the new ready fixture was missing from the conformance runner allowlist; the allowlist, contract-only fixture validation, native-test link and workflow fixture inventory are now updated, and local conformance checks pass. The full local `just ci` still fails at `cargo audit` on three advisories already present in the unchanged base lockfile. Required hosted checks, CareOps consumer migration and RNG replay qualification remain pending; parent pin is unchanged.
+
+## Integration checkpoint — 29 October 2026
+
+Sole integrator chat `01a18344-cfb8-7711-8c38-fef1052b9fcf` accepted dependency/Arrow PR #340 at `4134a3733ba7e833a8c520621ec2af5a4bd4b31a` after 69 passing hosted checks and five conditional skips. The final owned source lane is standard Git worktree `/Volumes/PortableSSD/codex-worktrees/kairos-pr334-frontier-reconcile-20261029`, branch `codex/pr334-frontier-reconcile-20261029`, covering PR #334 source/Conductor integration only. No native objects or parent pin are promoted. Next operation: final exact-head PR #334 checks, merge qualified source, then prune only completed clean owned worktrees with verified recoverable history. Dirty prototypes and unaccepted scientific/consumer work remain preserved.
+
+## Provider follow-through — 29 October 2026
+
+Integrator chat `01a18344-cfb8-7711-8c38-fef1052b9fcf` owns the bounded quality-readback helper/tests and this provider record in managed worktree `/Users/doughnut/.codex/worktrees/kairos-provider-gates-20261029/kairos`, branch `codex/provider-gates-20261029`. Source claims exclude all CareOps runtime/consumer/backport paths. The active CareOps lane owns its temporary compatibility branch and parent acceptance; its five seeded-vector failures against main remain distinct from the passing staged allocation test. No parent pin or RNG acceptance is promoted here.
+
+Next operations: qualify the immutable GitHub commit-status binding, complete native Renovate/Codecov readback, independently review the bounded packet, pass hosted checks, merge and archive only this lane. Polars registry still reports stable 0.55.2; its `polars-io` dependency ranges retain `zstd ^0.13` and `object_store ^0.13.1`. Current Git security closure and disabled Arrow publication remain unchanged pending a suitable published release.
+
+Provider readback update: human GitHub sign-in completed; the authenticated Codecov configuration still places Project coverage/Flags/Components behind Pro Plan. No purchase, entitlement change, flag removal, threshold change or project-to-patch substitution was performed. CareOps supplied reviewed terminal backport/consumer receipts and then resolved privacy-hook registration additively. Its parent is now clean at source `ef781481916f4aa416294a5c4b1d0326fc8141c7` plus status `3172b2f1cde34e77a30451b2cb5762b9b61bae5b`, with normal hooks passed; source remains local, and bounded remote-main integration and full R10.3 acceptance are unclaimed. The current integrator performed read-only registrar discovery only and did not alter that private registry, hooks or checkout.
+
+## Provider queue-state correction
+
+After accepted PR #341, exact-main readback exposed a second diagnostic defect: missing dependent upload/aggregate checks were labelled drift while upstream Actions were still queued. The same owned managed worktree now carries branch `codex/provider-pending-state-20261029` for this bounded helper/test correction. In-flight evidence is restricted to the resolved default-branch SHA and GitHub Actions app; completed failures stay drift, and both genuine upload and project status remain necessary for pass. This changes diagnostics, not provider entitlement, coverage thresholds or acceptance requirements. CareOps entries above are frozen handoff snapshots keyed to their commits; subsequent user-authorized bridge-only native qualification and bounded parent integration remain owned by that separate lane.
+
+
+## Native project coverage replacement — 30 October 2026
+
+User-authorized CI integration owned by chat `01a18344-cfb8-7711-8c38-fef1052b9fcf` in `/Users/doughnut/.codex/worktrees/kairos-provider-gates-20261029/kairos`, branch `codex/coverage-project-gate-20261030`. Scope: `ci-core.yml`, the workspace LCOV comparator and focused tests, quality readback and this bounded gate record. Existing Track 13 CI ownership is consumed through this integrator packet; no track phase or runtime/publication acceptance is advanced.
+
+The candidate replaces the blocked external project-status requirement with an exact-base, complete-workspace, zero-regression Actions decision required by `Rust core quality`. Existing core90% remains mandatory; Codecov stays diagnostic. Both genuine status and artifact provenance failures remain failures. Next operation: independent review, hosted positive/negative wiring proof, then normal protected integration. The local Polars patch and separate CareOps acceptance history remain preserved.
+
+Hosted review correction: baseline eligibility checks the exact run’s latest native job results instead of whole-workflow success, so a diagnostic Codecov upload failure cannot indirectly block later coverage comparisons. Failed/missing/skipped native jobs still reject; the sole pre-replacement bootstrap SHA is explicit.
+
+## Track 107 bounded compatibility acceptance — 1 November 2026
+
+Kairos PR #334 merged the reviewed staged allocation runtime at `8eafd77`. CareOps Sim PR #188 adopted bridge `0741026`, #189 accepted R10.3, and #190 closed R10.4. The staged implementation, DES export, compatibility test and fixture match the merged provider byte for byte. Mainline RNG adoption and Track 108 installed-consumer qualification remain separate. [Evidence](tracks/107-careops-staged-flow-compatibility/handoff.md#bounded-consumer-closeout--1-november-2026).

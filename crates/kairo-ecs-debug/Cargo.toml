@@ -5,10 +5,18 @@ edition = "2021"
 license.workspace = true
 repository = "https://github.com/edithatogo/kairos"
 rust-version.workspace = true
+[features]
+arrow-ipc = ["dep:kairo-ecs-arrow"]
+
 [dependencies]
+kairo-ecs-arrow = { path = "../kairo-ecs-arrow", version = "0.1.0", features = ["parallel-io", "polars-native"], optional = true }
 kairo-ecs-core = { path = "../kairo-ecs-core", version = "0.0.0" }
+kairo-ecs-rng = { path = "../kairo-ecs-rng", version = "0.0.0" }
 kairo-ecs-types = { path = "../kairo-ecs-types", version = "0.0.0" }
-clap = { version = ">=4.5.0, <4.6.0", features = ["derive"] }
+clap = { version = "4.6.7", features = ["derive"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2.0.21"
 
 [lib]
 path = "src/lib.rs"
@@ -18,7 +26,13 @@ name = "kairo-ecs-debug"
 path = "src/main.rs"
 
 [dev-dependencies]
-criterion = "0.5"
+kairo-ecs-des = { path = "../kairo-ecs-des", version = "0.1.0", features = ["checkpoint-json"] }
+criterion = "0.8.2"
+tempfile = "3.27.0"
+
+[[example]]
+name = "staged_allocator_replay"
+test = true
 
 [[bench]]
 name = "reconstruct"

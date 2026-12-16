@@ -1,5 +1,5 @@
 schema_version: 1
-last_verified: 2026-05-19
+last_verified: 2026-11-07
 status_vocabulary:
   - Planned
   - Spec Approved
@@ -434,6 +434,53 @@ tracks:
       - phase-closeout-check
       - toolchain-matrix-current
       - version-drop-policy-check
+
+  - id: 106
+    name: Scheduler Preview API Compatibility
+    status: Done
+    owner: core-api-agent + conformance-agent + api-governance-agent
+    depends_on: ["01", "12", "25"]
+    owned_paths:
+      - conductor/archive/106-scheduler-preview-compatibility/
+      - crates/kairo-ecs-core/src/lib.rs
+      - crates/kairo-ecs-core/tests/track106_scheduler_preview.rs
+      - conformance/fixtures/track106-scheduler-preview.json
+      - conformance/fixtures/manifest.json
+    required_gates:
+      - phase-closeout-check
+      - dependency-106-preview-behaviour
+      - core-api-agent-review
+      - conformance-agent-review
+      - api-compatibility-agent-review
+
+  - id: 107
+    name: CareOps staged allocation flow compatibility
+    status: Done
+    owner: des-api-agent + conformance-agent + api-governance-agent
+    depends_on: ["03", "12", "25", "106"]
+    owned_paths:
+      - conductor/tracks/107-careops-staged-flow-compatibility/
+      - crates/kairo-ecs-des/src/lib.rs
+      - crates/kairo-ecs-des/src/staged_runtime.rs
+      - crates/kairo-ecs-des/tests/careops_staged_allocation_compatibility.rs
+      - conformance/fixtures/manifest.json
+      - conformance/fixtures/track107-careops-staged-allocation.json
+      - tests/conformance/runner.mjs
+      - tests/conformance/runner-self-test.mjs
+      - .github/workflows/conformance.yml
+      - docs/design/protected-surface-inventory.json
+      - docs/design/compatibility-matrix.md
+      - conductor/api-design-review.md
+      - conductor/contracts/versioning-compatibility.md
+      - docs/adr/adr-track107-careops-staged-flow.md
+      - docs/release/compatibility.md
+      - docs/release/migration.md
+      - CHANGELOG.md
+    required_gates:
+      - phase-closeout-check
+      - dependency-107-runtime-contract
+      - dependency-107-api-review
+      - dependency-107-consumer-conformance
   - id: 31
     name: Performance Regression Guard
     status: Done
@@ -510,8 +557,6 @@ tracks:
       - docs/streaming/
     required_gates:
       - phase-closeout-check
-      - kafka-smoke
-      - arrow-flight-smoke
       - realtime-wallclock-check
   - id: 37
     name: ML/AI Integration & Inference
@@ -704,7 +749,7 @@ tracks:
   - id: 48
     name: Time Warp Optimistic Rollback Runtime
     status: Done
-    # Local implementation merged (#199/#204/#207); PR #255 merged 2026-10-17. Distributed acceptance resolved by Track 49. Hosted security/package gates remain recorded by maintainer.
+    # Bounded native acceptance 2026-11-03: CAP48 baseline16 + reviewed amendment, Track49 MPI6/two-host3; source5026d926 hosted19 green. PR366 remains unmerged.
     owner: pdes-agent + timetravel-agent + ecs-agent
     depends_on: ["47"]
     owned_paths:
@@ -739,7 +784,7 @@ tracks:
       - hpc-evidence-manifest
   - id: 50
     name: NUMA Topology, Affinity & HPC Memory Lifecycle
-    status: Done
+    status: In Progress
     owner: core-scheduler-agent + ecs-agent + ffi-agent
     depends_on: ["01", "02", "46"]
     owned_paths:
@@ -761,11 +806,12 @@ tracks:
     owner: arrow-agent + cloud-agent + performance-agent
     depends_on: ["04", "39", "46"]
     owned_paths:
+      - crates/kairo-ecs-adios2/
       - crates/kairo-ecs-arrow/
       - schemas/arrow/
       - examples/telemetry/
       - docs/parallel-io/
-      - conductor/tracks/51-parallel-io-arrow-checkpoint-export/
+      - conductor/archive/51-parallel-io-arrow-checkpoint-export/
     required_gates:
       - phase-closeout-check
       - arrow-recordbatch-real
@@ -775,7 +821,7 @@ tracks:
       - checkpoint-restart-parity
   - id: 52
     name: Native GPU Acceleration with Persistent Device Memory
-    status: Completed
+    status: In Progress
     owner: gpu-compute-agent + performance-agent
     depends_on: ["32", "33", "46", "50"]
     owned_paths:
@@ -829,7 +875,7 @@ tracks:
       - scheduler-runtime-evidence
   - id: 55
     name: End-to-End Weak/Strong Scaling Certification
-    status: Done
+    status: In Progress
     owner: performance-agent + benchmark-agent + cloud-agent + release-agent
     depends_on: ["47", "48", "49", "50", "51", "52", "53", "54"]
     owned_paths:
@@ -1084,12 +1130,13 @@ tracks:
       - independent-stream-rng-reproducibility
   - id: 70
     name: Polars-Native Data Processing and Standard Interchange
-    status: In Progress
+    status: Done
     owner: arrow-agent + ffi-agent + conformance-agent
-    depends_on: ["04", "62", "63", "93", "94", "96"]
+    depends_on: ["04", "62", "63"]
     owned_paths:
       - conductor/tracks/70-polars-native-data-processing/
       - crates/kairo-ecs-arrow/
+      - crates/kairo-ecs-arrow-ffi/
       - schemas/arrow/
     required_gates:
       - phase-closeout-check
@@ -1101,12 +1148,14 @@ tracks:
 
   - id: 71
     name: rand deterministic RNG adoption
-    status: Planned
+    status: Done
     owner: rng-agent + conformance-agent
     depends_on: ["70", "69", "77", "95"]
     owned_paths:
       - conductor/tracks/71-rand-deterministic-rng/
       - crates/kairo-ecs-rng/
+      - conformance/fixtures/rng_replay.json
+      - tests/conformance/runner.mjs
     required_gates:
       - phase-closeout-check
       - rng-versioned-replay
@@ -1115,7 +1164,7 @@ tracks:
 
   - id: 72
     name: rand_distr statistical sampling adoption
-    status: Planned
+    status: Done
     owner: rng-agent + vv-uq-agent + des-api-agent
     depends_on: ["71", "69"]
     owned_paths:
@@ -1129,7 +1178,7 @@ tracks:
 
   - id: 73
     name: petgraph spatial topology and routing adoption
-    status: Planned
+    status: Done
     owner: abm-api-agent + contracts-agent
     depends_on: ["72", "64"]
     owned_paths:
@@ -1143,7 +1192,7 @@ tracks:
 
   - id: 74
     name: Serde typed control contracts
-    status: Planned
+    status: Done
     owner: contracts-agent
     depends_on: ["70"]
     owned_paths:
@@ -1155,7 +1204,7 @@ tracks:
 
   - id: 75
     name: serde_json metadata and control encoding
-    status: Planned
+    status: Done
     owner: contracts-agent
     depends_on: ["74"]
     owned_paths:
@@ -1167,11 +1216,13 @@ tracks:
 
   - id: 76
     name: toml scenario configuration parsing
-    status: Planned
+    status: Done
     owner: contracts-agent
     depends_on: ["75"]
     owned_paths:
       - conductor/tracks/76-toml-robustness/
+      - crates/kairo-ecs-cli/src/scenario.rs
+      - crates/kairo-ecs-cli/Cargo.toml
     required_gates:
       - phase-closeout-check
       - dependency-value-proof
@@ -1179,11 +1230,14 @@ tracks:
 
   - id: 77
     name: Clap CLI consolidation
-    status: Planned
+    status: Done
     owner: contracts-agent
     depends_on: ["76"]
     owned_paths:
       - conductor/tracks/77-clap-robustness/
+      - crates/kairo-ecs-cli/src/main.rs
+      - crates/kairo-ecs-cli/Cargo.toml
+      - crates/kairo-ecs-cli/tests/cli_process_stdout.rs
     required_gates:
       - phase-closeout-check
       - dependency-value-proof
@@ -1191,11 +1245,15 @@ tracks:
 
   - id: 78
     name: Rayon bounded independent-work execution
-    status: Planned
+    status: Done
     owner: experiment-agent
     depends_on: ["72", "77"]
     owned_paths:
       - conductor/tracks/78-rayon-robustness/
+      - crates/kairo-ecs-cli/src/ensemble.rs
+      - crates/kairo-ecs-cli/Cargo.toml
+      - crates/kairo-ecs-cli/src/lib.rs
+      - crates/kairo-ecs-cli/tests/rayon_ensemble_oracles.rs
     required_gates:
       - phase-closeout-check
       - dependency-value-proof
@@ -1203,7 +1261,7 @@ tracks:
 
   - id: 79
     name: zip FMU archive replacement
-    status: Planned
+    status: Done
     owner: fmi-agent
     depends_on: ["78"]
     owned_paths:
@@ -1215,11 +1273,15 @@ tracks:
 
   - id: 80
     name: quick-xml FMU metadata replacement
-    status: Planned
+    status: Done
     owner: fmi-agent
     depends_on: ["79"]
     owned_paths:
       - conductor/tracks/80-quick-xml-robustness/
+      - crates/kairo-ecs-fmi/Cargo.toml
+      - crates/kairo-ecs-fmi/src/import/fmu_loader.rs
+      - crates/kairo-ecs-fmi/src/export/model_description.rs
+      - crates/kairo-ecs-fmi/tests/quick_xml_metadata_oracles.rs
     required_gates:
       - phase-closeout-check
       - dependency-value-proof
@@ -1227,11 +1289,15 @@ tracks:
 
   - id: 81
     name: Prost distributed envelope encoding
-    status: Planned
+    status: Done
     owner: distributed-agent
     depends_on: ["78"]
     owned_paths:
       - conductor/tracks/81-prost-robustness/
+      - crates/kairo-ecs-grpc/Cargo.toml
+      - crates/kairo-ecs-grpc/src/envelope.rs
+      - crates/kairo-ecs-grpc/proto/simulation.proto
+      - crates/kairo-ecs-grpc/tests/prost_envelope_oracles.rs
     required_gates:
       - phase-closeout-check
       - dependency-value-proof
@@ -1239,7 +1305,7 @@ tracks:
 
   - id: 82
     name: Tokio bounded transport runtime
-    status: Planned
+    status: Done
     owner: distributed-agent
     depends_on: ["81"]
     owned_paths:
@@ -1251,7 +1317,7 @@ tracks:
 
   - id: 83
     name: Tonic interoperable RPC transport
-    status: Planned
+    status: Done
     owner: distributed-agent
     depends_on: ["82"]
     owned_paths:
@@ -1263,7 +1329,7 @@ tracks:
 
   - id: 84
     name: hecs ECS storage qualification
-    status: Planned
+    status: Done
     owner: ecs-agent
     depends_on: ["78", "64"]
     owned_paths:
@@ -1275,7 +1341,7 @@ tracks:
 
   - id: 85
     name: Clarabel convex solver qualification
-    status: Planned
+    status: Done
     owner: vv-uq-agent
     depends_on: ["78"]
     owned_paths:
@@ -1287,11 +1353,13 @@ tracks:
 
   - id: 86
     name: rstar continuous spatial index qualification
-    status: Planned
+    status: Done
     owner: abm-api-agent
     depends_on: ["87"]
     owned_paths:
       - conductor/tracks/86-rstar-robustness/
+      - crates/kairo-ecs-abm/src/spatial_index.rs
+      - crates/kairo-ecs-abm/tests/rstar_spatial_index_oracles.rs
     required_gates:
       - phase-closeout-check
       - dependency-value-proof
@@ -1299,11 +1367,13 @@ tracks:
 
   - id: 87
     name: geo geometry and route-position primitives
-    status: Planned
+    status: Done
     owner: abm-api-agent
     depends_on: ["73"]
     owned_paths:
       - conductor/tracks/87-geo-robustness/
+      - crates/kairo-ecs-abm/src/geometry.rs
+      - crates/kairo-ecs-abm/tests/geo_geometry_oracles.rs
     required_gates:
       - phase-closeout-check
       - dependency-value-proof
@@ -1311,7 +1381,7 @@ tracks:
 
   - id: 88
     name: rsmpi native MPI qualification
-    status: Planned
+    status: Done
     owner: distributed-agent
     depends_on: ["78"]
     owned_paths:
@@ -1323,7 +1393,7 @@ tracks:
 
   - id: 89
     name: Tract inference qualification
-    status: Planned
+    status: Done
     owner: ml-integration-agent
     depends_on: ["78"]
     owned_paths:
@@ -1335,7 +1405,7 @@ tracks:
 
   - id: 90
     name: Argmin calibration optimiser qualification
-    status: Planned
+    status: Deferred
     owner: vv-uq-agent
     depends_on: ["78"]
     owned_paths:
@@ -1347,7 +1417,7 @@ tracks:
 
   - id: 91
     name: rust-fmi adapter qualification
-    status: Planned
+    status: Done
     owner: fmi-agent
     depends_on: ["78"]
     owned_paths:
@@ -1359,7 +1429,7 @@ tracks:
 
   - id: 92
     name: Sobol sequence qualification
-    status: Planned
+    status: Done
     owner: experiment-agent
     depends_on: ["72"]
     owned_paths:
@@ -1371,7 +1441,7 @@ tracks:
 
   - id: 93
     name: sha2 robustness
-    status: Planned
+    status: Done
     owner: arrow-agent
     depends_on: []
     owned_paths:
@@ -1383,7 +1453,7 @@ tracks:
 
   - id: 94
     name: tempfile robustness
-    status: Planned
+    status: Done
     owner: arrow-agent
     depends_on: []
     owned_paths:
@@ -1395,11 +1465,15 @@ tracks:
 
   - id: 95
     name: thiserror robustness
-    status: Planned
+    status: Done
     owner: contracts-agent
     depends_on: ["77"]
     owned_paths:
       - conductor/tracks/95-thiserror-contracts/
+      - crates/kairo-ecs-cli/src/contracts.rs
+      - crates/kairo-ecs-cli/src/scenario.rs
+      - crates/kairo-ecs-debug/src/contracts.rs
+      - crates/kairo-ecs-debug/src/lib.rs
     required_gates:
       - phase-closeout-check
       - dependency-value-proof
@@ -1407,11 +1481,12 @@ tracks:
 
   - id: 96
     name: proptest robustness
-    status: Planned
+    status: Done
     owner: conformance-agent
     depends_on: []
     owned_paths:
       - conductor/tracks/96-proptest-invariants/
+      - crates/kairo-ecs-core/tests/track96_
     required_gates:
       - phase-closeout-check
       - dependency-value-proof
@@ -1419,7 +1494,7 @@ tracks:
 
   - id: 97
     name: tracing qualification
-    status: Planned
+    status: Deferred
     owner: contracts-agent
     depends_on: ["78"]
     owned_paths:
@@ -1431,7 +1506,7 @@ tracks:
 
   - id: 98
     name: loom qualification
-    status: Planned
+    status: Deferred
     owner: conformance-agent
     depends_on: ["78"]
     owned_paths:
@@ -1443,7 +1518,7 @@ tracks:
 
   - id: 99
     name: proptest-state-machine qualification
-    status: Planned
+    status: Done
     owner: conformance-agent
     depends_on: ["96"]
     owned_paths:
@@ -1455,7 +1530,7 @@ tracks:
 
   - id: 100
     name: tracing-subscriber qualification
-    status: Planned
+    status: Deferred
     owner: contracts-agent
     depends_on: ["97"]
     owned_paths:
@@ -1467,7 +1542,7 @@ tracks:
 
   - id: 101
     name: criterion existing-tooling
-    status: Planned
+    status: Done
     owner: benchmark-agent
     depends_on: []
     owned_paths:
@@ -1479,7 +1554,7 @@ tracks:
 
   - id: 102
     name: ode_solvers conditional
-    status: Planned
+    status: Deferred
     owner: vv-uq-agent
     depends_on: ["78"]
     owned_paths:
@@ -1491,7 +1566,7 @@ tracks:
 
   - id: 103
     name: tungstenite conditional
-    status: Planned
+    status: Deferred
     owner: streaming-agent
     depends_on: ["78"]
     owned_paths:
@@ -1503,7 +1578,7 @@ tracks:
 
   - id: 104
     name: tokio-tungstenite conditional
-    status: Planned
+    status: Deferred
     owner: streaming-agent
     depends_on: ["103", "82"]
     owned_paths:
@@ -1512,3 +1587,115 @@ tracks:
       - phase-closeout-check
       - dependency-value-proof
       - dependency-104-behaviour
+
+  - id: 105
+    name: Python 3.15 Runtime Migration and Qualification
+    status: In Progress
+    owner: python-agent + ci-agent + dx-agent
+    depends_on: []
+    owned_paths:
+      - conductor/tracks/105-python315-runtime-qualification/
+    required_gates:
+      - phase-closeout-check
+      - toolchain-matrix-current
+      - version-drop-policy-check
+
+  - id: 108
+    name: Scientific ecosystem alignment
+    status: Done
+    owner: api-governance-agent
+    depends_on: ["107"]
+    owned_paths:
+      - conductor/tracks/108-scientific-ecosystem-alignment/
+    required_gates:
+      - phase-closeout-check
+
+  - id: 109
+    name: Rust-only runtime and native binding enforcement
+    status: In Progress
+    owner: ffi-agent + api-governance-agent
+    depends_on: ["02", "12", "25", "63"]
+    owned_paths:
+      - conductor/tracks/109-rust-only-runtime/
+    required_gates:
+      - phase-closeout-check
+      - frontier-evidence-check
+
+  - id: 110
+    name: Scientific method and advanced capability completion
+    status: In Progress
+    owner: vv-uq-agent + game-theory-agent + ml-integration-agent
+    depends_on: ["01", "12", "21", "65", "66"]
+    owned_paths:
+      - conductor/tracks/110-scientific-method-completion/
+    required_gates:
+      - phase-closeout-check
+      - frontier-evidence-check
+
+  - id: 111
+    name: Measured performance and parallel execution improvement
+    status: Done
+    owner: performance-agent + pdes-agent
+    depends_on: ["18", "31", "47", "48", "78", "101"]
+    owned_paths:
+      - conductor/archive/111-measured-performance/
+    required_gates:
+      - phase-closeout-check
+      - frontier-evidence-check
+
+  - id: 112
+    name: Capability evidence and claim automation
+    status: Done
+    owner: conformance-agent + docs-agent + ci-agent
+    depends_on: ["12", "13", "14", "18", "21"]
+    owned_paths:
+      - conductor/tracks/112-evidence-and-claim-automation/
+    required_gates:
+      - phase-closeout-check
+      - frontier-evidence-check
+
+  - id: 113
+    name: Beta and stable release qualification
+    status: In Progress
+    owner: release-agent + api-governance-agent + security-agent
+    depends_on: ["15", "16", "20", "25", "109", "110", "111", "112", "114"]
+    owned_paths:
+      - conductor/tracks/113-beta-and-stable-release/
+    required_gates:
+      - phase-closeout-check
+      - frontier-evidence-check
+
+  - id: 114
+    name: Maintained dependencies and independent consumer contracts
+    status: Done
+    owner: api-governance-agent + core-scheduler-agent
+    depends_on: ["01", "02", "04", "25", "70", "108"]
+    owned_paths:
+      - conductor/tracks/114-dependency-and-consumer-contracts/
+    required_gates:
+      - phase-closeout-check
+      - frontier-evidence-check
+
+  - id: 115
+    name: Frontier research experiments and reproducible evidence
+    status: In Progress
+    owner: research-agent + vv-uq-agent + performance-agent
+    depends_on: ["110", "111", "112", "114"]
+    owned_paths:
+      - conductor/tracks/115-frontier-experiments/
+    required_gates:
+      - phase-closeout-check
+      - frontier-evidence-check
+
+  - id: 116
+    name: Cohort and spatial tobacco/vaping microsimulation contracts for tobac
+    status: In Progress
+    owner: des-api-agent + abm-api-agent + vv-uq-agent
+    depends_on: ["01", "03", "04", "69", "70", "114"]
+    owned_paths:
+      - conductor/tracks/116-tobac-cohort-microsimulation-contracts/
+      - crates/kairo-ecs-arrow/src/cohort.rs
+      - tests/fixtures/cohort-consumer/
+    required_gates:
+      - phase-closeout-check
+      - frontier-evidence-check

@@ -42,23 +42,8 @@ foreach ($track in $expectedTrackIds) {
     }
 }
 
-$trackDirs = @(Get-ChildItem -LiteralPath "conductor/tracks" -Directory)
-$actualTrackIds = @($trackDirs | ForEach-Object {
-    if ($_.Name -match '^(\d+)-') {
-        "{0:D2}" -f [int]$matches[1]
-    } else {
-        throw "Track directory name does not start with a numeric id: $($_.Name)"
-    }
-} | Sort-Object -Unique)
-
-$missingTrackIds = @($expectedTrackIds | Where-Object { $actualTrackIds -notcontains $_ })
-$extraTrackIds = @($actualTrackIds | Where-Object { $expectedTrackIds -notcontains $_ })
-if ($missingTrackIds.Count -gt 0 -or $extraTrackIds.Count -gt 0) {
-    throw "Track directory ids do not match conductor/tracks.yaml. Missing: $($missingTrackIds -join ', '); Extra: $($extraTrackIds -join ', ')"
-}
-if ($trackDirs.Count -ne $expectedTrackIds.Count) {
-    throw "Expected $($expectedTrackIds.Count) track directories from conductor/tracks.yaml, found $($trackDirs.Count)"
-}
+. (Join-Path $PSScriptRoot "conductor_track_inventory.ps1")
+$trackDirs = @(Get-ConductorTrackDirectories -ExpectedTrackIds $expectedTrackIds)
 
 $requiredFiles = @("spec.md","plan.md","agent-contract.md","risk-register.md","test-matrix.md","handoff.md")
 foreach ($dir in $trackDirs) {
@@ -111,8 +96,6 @@ foreach ($row in @(
 
 foreach ($row in @(
     "### Tracks 36-40 streaming, ML, FMI, cloud/HPC, and debugging gates",
-    "**kafka-smoke**",
-    "**arrow-flight-smoke**",
     "**realtime-wallclock-check**",
     "**onnx-inference-smoke**",
     "**gymnasium-env-smoke**",
@@ -125,7 +108,7 @@ foreach ($row in @(
     "**trace-record-replay**",
     "**fwd-back-parity**",
     "**breakpoint-smoke**",
-    "does not prove a live Kafka broker connection",
+    "does not establish live broker execution or latency",
     "does not prove ONNX Runtime execution",
     "does not prove shared-library FMU execution",
     "live container execution remains a later gate",
@@ -370,9 +353,8 @@ $trackChecks = @(
     @{
         Path = "conductor/tracks/36-streaming-real-time-processing/test-matrix.md"
         Needles = @(
-            'cargo test -p kairo-ecs-streaming --features kafka',
-            'cargo test -p kairo-ecs-streaming --features arrow-flight',
-            'cargo test -p kairo-ecs-streaming --no-default-features',
+            'cargo test --locked -p kairo-ecs-streaming',
+            'live broker or client',
             'pwsh -NoProfile -File scripts\validate_track_coverage.ps1 -SkipCargo'
         )
     },
@@ -380,7 +362,7 @@ $trackChecks = @(
         Path = "conductor/tracks/37-ml-ai-integration-inference/test-matrix.md"
         Needles = @(
             '`kairo-ecs-ml` compiles with `--features onnx`',
-            '`kairo_gym` Python package imports and passes Gymnasium API check (`check_env`)',
+            '`kairo_gym` rejects execution without a qualified Rust environment',
             'Feature flag isolation: each feature compiles independently (`cargo hack`)'
         )
     },

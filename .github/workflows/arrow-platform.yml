@@ -1,0 +1,120 @@
+name: Arrow platform qualification
+
+on:
+  pull_request:
+    paths:
+      - 'crates/kairo-ecs-arrow/**'
+      - 'crates/kairo-ecs-arrow-ffi/**'
+      - 'crates/kairo-ecs-core/**'
+      - 'crates/kairo-ecs-fs-guard/**'
+      - 'crates/kairo-ecs-ffi/**'
+      - 'crates/kairo-ecs-types/**'
+      - 'tests/fixtures/cohort-consumer/**'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - 'rust-toolchain.toml'
+      - '.github/workflows/arrow-platform.yml'
+      - 'scripts/validation/validate-trusted-domain-import-boundary.mjs'
+      - 'tests/conformance/trusted-domain-import-boundary-check.mjs'
+  push:
+    branches: [main]
+    paths:
+      - 'crates/kairo-ecs-arrow/**'
+      - 'crates/kairo-ecs-arrow-ffi/**'
+      - 'crates/kairo-ecs-core/**'
+      - 'crates/kairo-ecs-fs-guard/**'
+      - 'crates/kairo-ecs-ffi/**'
+      - 'tests/fixtures/cohort-consumer/**'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - '.github/workflows/arrow-platform.yml'
+      - 'scripts/validation/validate-trusted-domain-import-boundary.mjs'
+      - 'tests/conformance/trusted-domain-import-boundary-check.mjs'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: arrow-platform-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  arrow-platform:
+    name: Arrow runtime (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: bash
+    env:
+      CARGO_BUILD_JOBS: '2'
+      CARGO_PROFILE_DEV_DEBUG: '0'
+      RUST_BACKTRACE: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install selected Rust toolchain
+        run: rustup toolchain install 1.99.1 --profile minimal --component clippy
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        with:
+          # Refresh macOS build artifacts after a restored metadata read failure.
+          key: ${{ matrix.os == 'macos-latest' && 'arrow-platform-macos-v2' || 'arrow-platform' }}
+      - name: Shared trusted import boundary and normal graphs
+        run: |
+          node --version
+          node scripts/validation/validate-trusted-domain-import-boundary.mjs --graph
+          node tests/conformance/trusted-domain-import-boundary-check.mjs
+      - name: Shared domain C Data imports
+        run: cargo test --locked -p kairo-ecs-arrow-ffi --features native-data
+      - name: Native directory permission checks
+        run: cargo test --locked -p kairo-ecs-fs-guard
+      - name: Arrow publication, recovery and IPC checks
+        run: >-
+          cargo test --locked -p kairo-ecs-arrow --features polars-native,parallel-io
+          --test native_parallel_ipc
+          --test relative_atomic_publication
+          --test track70_phase3_durable_publication
+          --test track70_phase3_durability
+          --test track70_phase1_native_tables
+          --test track70_domain_c_data
+          --test track70_file_metadata
+      - name: Trusted domain C Data and event-log FFI consumers
+        run: cargo test --locked -p kairo-ecs-ffi --features native-data
+      - name: Standalone cohort consumer
+        env:
+          CARGO_TARGET_DIR: ${{ github.workspace }}/target
+        run: |
+          set -euo pipefail
+          fixture=tests/fixtures/cohort-consumer/Cargo.toml
+          cargo fmt --manifest-path "$fixture" -- --check
+          cargo test --locked --manifest-path "$fixture"
+          cargo run --locked --manifest-path "$fixture"
+      - name: Arrow unit checks
+        run: cargo test --locked -p kairo-ecs-arrow --features cohort-native,parallel-io --lib
+      - name: Focused lint checks
+        run: >-
+          cargo clippy --locked -p kairo-ecs-arrow -p kairo-ecs-arrow-ffi -p kairo-ecs-fs-guard -p kairo-ecs-ffi
+          --features kairo-ecs-arrow/polars-native,kairo-ecs-arrow/parallel-io,kairo-ecs-arrow-ffi/native-data,kairo-ecs-ffi/native-data
+          --all-targets -- -D warnings
+      - name: Create source packages
+        # Cargo omits private packages from its temporary registry overlay.
+        run: >-
+          cargo package --locked --no-verify
+          --config 'patch.crates-io.kairo-ecs-adios2.path = "crates/kairo-ecs-adios2"'
+          -p kairo-ecs-types -p kairo-ecs-core -p kairo-ecs-rng -p kairo-ecs-fs-guard -p kairo-ecs-adios2 -p kairo-ecs-arrow
+      - name: Compile clean committed Git source with native consumers
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD 'HEAD^{tree}'
+          source_root="$(mktemp -d)"
+          git archive --format=tar HEAD | tar -xf - -C "$source_root"
+          CARGO_TARGET_DIR="$GITHUB_WORKSPACE/target" cargo check --locked \
+            --manifest-path "$source_root/Cargo.toml" \
+            -p kairo-ecs-arrow -p kairo-ecs-arrow-ffi -p kairo-ecs-ffi \
+            --features kairo-ecs-arrow/engine-checkpoint,kairo-ecs-arrow/polars-native,kairo-ecs-arrow-ffi/native-data,kairo-ecs-ffi/native-data

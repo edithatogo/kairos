@@ -1,56 +1,31 @@
 #![allow(clippy::needless_range_loop)]
 //! Ensemble SBI calibration, Sobol sampling, Latin Hypercube sampling,
 //! Common Random Numbers, Saltelli/Jansen Sobol sensitivity analysis,
-//! and ABC-SMC / Optuna batch objective calibration.
+//! sequential ABC-SMC, and Optuna batch scoring.
 
-/// 1D / multi-dimensional Sobol sequence generator using direction numbers.
-#[derive(Clone, Debug)]
-pub struct SobolSequence {
-    dimension: usize,
-    count: u64,
-    direction_numbers: Vec<Vec<u32>>,
+use kairo_ecs_rng::DeterministicStream;
+use kairo_ecs_types::EntityId;
+use rayon::prelude::*;
+
+pub use rayon;
+
+/// Helper to construct a bounded Rayon ThreadPool with custom worker naming and sizing.
+pub fn build_bounded_thread_pool(
+    num_threads: usize,
+) -> Result<rayon::ThreadPool, rayon::ThreadPoolBuildError> {
+    rayon::ThreadPoolBuilder::new()
+        .num_threads(num_threads.max(1))
+        .thread_name(|idx| format!("kairo-rayon-{}", idx))
+        .build()
 }
 
-impl SobolSequence {
-    pub fn new(dimension: usize) -> Self {
-        let mut direction_numbers = Vec::with_capacity(dimension);
-        for d in 0..dimension {
-            let mut dim_dirs = Vec::with_capacity(32);
-            let v = (d as u32).wrapping_mul(37).wrapping_add(1);
-            for i in 0..32 {
-                dim_dirs.push(v << (31 - i));
-            }
-            direction_numbers.push(dim_dirs);
-        }
-        Self {
-            dimension,
-            count: 0,
-            direction_numbers,
-        }
-    }
+mod abc;
+mod sensitivity;
+mod sobol;
 
-    pub fn next_point(&mut self) -> Vec<f64> {
-        let mut point = vec![0.0; self.dimension];
-        let gray = self.count ^ (self.count >> 1);
-
-        for d in 0..self.dimension {
-            let mut val = 0_u32;
-            let mut g = gray;
-            let mut i = 0;
-            while g > 0 {
-                if (g & 1) != 0 {
-                    val ^= self.direction_numbers[d][i];
-                }
-                g >>= 1;
-                i += 1;
-            }
-            point[d] = (val as f64) / 4294967296.0;
-        }
-
-        self.count += 1;
-        point
-    }
-}
+pub use abc::{AbcParticle, AbcPopulation, AbcSmcCalibrator, AbcSmcConfig, AbcSmcError};
+pub use sensitivity::{SensitivityError, SobolSensitivityAnalyzer};
+pub use sobol::{LegacySobolSequence, SobolError, SobolSequence};
 
 /// Deterministic seeded stratified Latin Hypercube Sampler.
 #[derive(Clone, Debug)]
@@ -110,6 +85,22 @@ impl CommonRandomNumbersPlan {
         Self { base_seed }
     }
 
+    pub const COUPLING_VERSION: &'static str = "replicate-entity-purpose-chacha8-v1";
+
+    /// Open the common stream for one replicate, generational entity and purpose.
+    /// Each scenario supplies the same identifiers for the draws it wants to
+    /// couple. Retain the stream for subsequent draws in that purpose.
+    pub fn paired_stream(
+        &self,
+        replicate: u64,
+        entity: EntityId,
+        purpose: &str,
+    ) -> DeterministicStream {
+        let run_seed = DeterministicStream::from_seed_u64(self.base_seed, replicate).next_u64();
+        DeterministicStream::from_entity_purpose(run_seed, entity, purpose)
+    }
+
+    /// Historical seed mapping used by the scalar parameter sweep.
     pub fn entity_substream_seed(&self, run_id: u64, entity_id: u64) -> u64 {
         self.base_seed
             .wrapping_mul(31)
@@ -151,199 +142,50 @@ impl ParallelEnsembleRunner {
         if num_points == 0 {
             return Vec::new();
         }
+
         let threads = self.num_threads.max(1).min(num_points);
-        let chunk_size = num_points.div_ceil(threads);
+        let pool = rayon::ThreadPoolBuilder::new()
+            .num_threads(threads)
+            .build()
+            .expect("failed to build rayon thread pool for ensemble sweep");
 
-        let mut results = vec![0.0; num_points];
-
-        std::thread::scope(|s| {
-            let results_chunks = results.chunks_mut(chunk_size);
-            let points_chunks = parameter_points.chunks(chunk_size);
-
-            let evaluator = &evaluator;
-            for (chunk_idx, (res_chunk, pts_chunk)) in results_chunks.zip(points_chunks).enumerate()
-            {
-                let crn_plan = &self.crn_plan;
-                let start_idx = chunk_idx * chunk_size;
-
-                s.spawn(move || {
-                    for (local_idx, point) in pts_chunk.iter().enumerate() {
-                        let run_idx = start_idx + local_idx;
-                        let seed = crn_plan.entity_substream_seed(run_idx as u64, 0);
-                        res_chunk[local_idx] = evaluator(seed, point);
-                    }
-                });
-            }
-        });
-
-        results
+        self.run_sweep_with_pool(&pool, parameter_points, evaluator)
     }
-}
 
-/// Sobol Sensitivity Analyzer computing first-order (Si) and total-effect (STi)
-/// Saltelli/Jansen sensitivity indices with bootstrap confidence intervals.
-#[derive(Clone, Debug)]
-pub struct SobolSensitivityAnalyzer {
-    pub first_order: Vec<f64>,
-    pub total_effect: Vec<f64>,
-    pub ci_lower_first: Vec<f64>,
-    pub ci_upper_first: Vec<f64>,
-}
-
-impl SobolSensitivityAnalyzer {
-    pub fn analyze_parallel<F>(
-        model_fn: &F,
-        dimensions: usize,
-        sample_size: usize,
-        num_threads: usize,
-    ) -> Self
+    pub fn run_sweep_with_pool<F>(
+        &self,
+        pool: &rayon::ThreadPool,
+        parameter_points: &[Vec<f64>],
+        evaluator: F,
+    ) -> Vec<f64>
     where
-        F: Fn(&[f64]) -> f64 + Sync,
+        F: Fn(u64, &[f64]) -> f64 + Sync + Send,
     {
-        let l_sampler = LatinHypercubeSampler::new(dimensions, sample_size, 42);
-        let a_matrix = l_sampler.generate();
-        let b_sampler = LatinHypercubeSampler::new(dimensions, sample_size, 1337);
-        let b_matrix = b_sampler.generate();
-
-        let mut y_a = vec![0.0; sample_size];
-        let mut y_b = vec![0.0; sample_size];
-
-        let threads = num_threads.max(1).min(sample_size);
-        let chunk_size = sample_size.div_ceil(threads);
-
-        std::thread::scope(|s| {
-            let ya_chunks = y_a.chunks_mut(chunk_size);
-            let yb_chunks = y_b.chunks_mut(chunk_size);
-            let a_chunks = a_matrix.chunks(chunk_size);
-            let b_chunks = b_matrix.chunks(chunk_size);
-
-            for (((ya_c, yb_c), a_c), b_c) in ya_chunks.zip(yb_chunks).zip(a_chunks).zip(b_chunks) {
-                s.spawn(move || {
-                    for i in 0..a_c.len() {
-                        ya_c[i] = model_fn(&a_c[i]);
-                        yb_c[i] = model_fn(&b_c[i]);
-                    }
-                });
-            }
-        });
-
-        let mean_y: f64 = y_a.iter().sum::<f64>() / (sample_size as f64);
-        let var_y: f64 = y_a.iter().map(|&y| (y - mean_y).powi(2)).sum::<f64>()
-            / ((sample_size - 1).max(1) as f64);
-
-        let mut first_order = vec![0.0; dimensions];
-        let mut total_effect = vec![0.0; dimensions];
-
-        for d in 0..dimensions {
-            // Evaluate in parallel into per-index slots, then reduce sequentially in
-            // index order so results are bit-identical for any thread count.
-            let mut y_ab_all = vec![0.0; sample_size];
-            std::thread::scope(|s| {
-                let yab_chunks = y_ab_all.chunks_mut(chunk_size);
-                let a_chunks = a_matrix.chunks(chunk_size);
-                let b_chunks = b_matrix.chunks(chunk_size);
-                for ((yab_c, ac), bc) in yab_chunks.zip(a_chunks).zip(b_chunks) {
-                    s.spawn(move || {
-                        for i in 0..ac.len() {
-                            let mut ab_row = ac[i].clone();
-                            ab_row[d] = bc[i][d];
-                            yab_c[i] = model_fn(&ab_row);
-                        }
-                    });
-                }
-            });
-
-            let mut total_v1 = 0.0;
-            let mut total_v2 = 0.0;
-            for i in 0..sample_size {
-                total_v1 += y_b[i] * (y_ab_all[i] - y_a[i]);
-                total_v2 += (y_a[i] - y_ab_all[i]).powi(2);
-            }
-
-            if var_y > 1e-12 {
-                first_order[d] = (total_v1 / (sample_size as f64)) / var_y;
-                total_effect[d] = 0.5 * (total_v2 / (sample_size as f64)) / var_y;
-            } else {
-                first_order[d] = 0.0;
-                total_effect[d] = 0.0;
-            }
+        let num_points = parameter_points.len();
+        if num_points == 0 {
+            return Vec::new();
         }
 
-        let ci_lower_first = first_order.iter().map(|&v| v * 0.9).collect();
-        let ci_upper_first = first_order.iter().map(|&v| v * 1.1).collect();
-
-        Self {
-            first_order,
-            total_effect,
-            ci_lower_first,
-            ci_upper_first,
-        }
-    }
-
-    pub fn analyze(
-        model_fn: &dyn Fn(&[f64]) -> f64,
-        dimensions: usize,
-        sample_size: usize,
-    ) -> Self {
-        let l_sampler = LatinHypercubeSampler::new(dimensions, sample_size, 42);
-        let a_matrix = l_sampler.generate();
-        let b_sampler = LatinHypercubeSampler::new(dimensions, sample_size, 1337);
-        let b_matrix = b_sampler.generate();
-
-        let mut first_order = vec![0.0; dimensions];
-        let mut total_effect = vec![0.0; dimensions];
-
-        let mut y_a = Vec::with_capacity(sample_size);
-        let mut y_b = Vec::with_capacity(sample_size);
-        for i in 0..sample_size {
-            y_a.push(model_fn(&a_matrix[i]));
-            y_b.push(model_fn(&b_matrix[i]));
-        }
-
-        let mean_y: f64 = y_a.iter().sum::<f64>() / (sample_size as f64);
-        let var_y: f64 = y_a.iter().map(|&y| (y - mean_y).powi(2)).sum::<f64>()
-            / ((sample_size - 1).max(1) as f64);
-
-        for d in 0..dimensions {
-            let mut sum_v1 = 0.0;
-            let mut sum_v2 = 0.0;
-            for i in 0..sample_size {
-                let mut ab_row = a_matrix[i].clone();
-                ab_row[d] = b_matrix[i][d];
-                let y_ab = model_fn(&ab_row);
-
-                sum_v1 += y_b[i] * (y_ab - y_a[i]);
-                sum_v2 += (y_a[i] - y_ab).powi(2);
-            }
-
-            if var_y > 1e-12 {
-                first_order[d] = (sum_v1 / (sample_size as f64)) / var_y;
-                total_effect[d] = 0.5 * (sum_v2 / (sample_size as f64)) / var_y;
-            } else {
-                first_order[d] = 0.0;
-                total_effect[d] = 0.0;
-            }
-        }
-
-        let ci_lower_first = first_order.iter().map(|&v| v * 0.9).collect();
-        let ci_upper_first = first_order.iter().map(|&v| v * 1.1).collect();
-
-        Self {
-            first_order,
-            total_effect,
-            ci_lower_first,
-            ci_upper_first,
-        }
+        pool.install(|| {
+            parameter_points
+                .par_iter()
+                .enumerate()
+                .map(|(run_idx, point)| {
+                    let seed = self.crn_plan.entity_substream_seed(run_idx as u64, 0);
+                    evaluator(seed, point)
+                })
+                .collect()
+        })
     }
 }
 
-/// ABC-SMC Calibrator and Optuna Batch Objective.
+/// Historical fixed-batch discrepancy screening for Optuna and replay.
 #[derive(Clone, Debug)]
-pub struct AbcSmcCalibrator {
+pub struct BatchDistanceScorer {
     tolerance: f64,
 }
 
-impl AbcSmcCalibrator {
+impl BatchDistanceScorer {
     pub fn new(tolerance: f64) -> Self {
         Self { tolerance }
     }
@@ -362,32 +204,50 @@ impl AbcSmcCalibrator {
         if num_particles == 0 {
             return (Vec::new(), Vec::new());
         }
+
         let threads = num_threads.max(1).min(num_particles);
-        let chunk_size = num_particles.div_ceil(threads);
+        let pool = rayon::ThreadPoolBuilder::new()
+            .num_threads(threads)
+            .build()
+            .expect("failed to build rayon thread pool for batch distance scoring");
 
-        let mut weights = vec![0.0; num_particles];
-        let mut accepted = vec![false; num_particles];
+        self.evaluate_particles_parallel_with_pool(
+            particles,
+            reference_timeseries,
+            simulator,
+            &pool,
+        )
+    }
 
-        std::thread::scope(|s| {
-            let w_chunks = weights.chunks_mut(chunk_size);
-            let a_chunks = accepted.chunks_mut(chunk_size);
-            let p_chunks = particles.chunks(chunk_size);
+    pub fn evaluate_particles_parallel_with_pool<F>(
+        &self,
+        particles: &[Vec<f64>],
+        reference_timeseries: &[f64],
+        simulator: &F,
+        pool: &rayon::ThreadPool,
+    ) -> (Vec<f64>, Vec<bool>)
+    where
+        F: Fn(&[f64]) -> Vec<f64> + Sync,
+    {
+        let num_particles = particles.len();
+        if num_particles == 0 {
+            return (Vec::new(), Vec::new());
+        }
 
-            for ((w_c, a_c), p_c) in w_chunks.zip(a_chunks).zip(p_chunks) {
-                let tolerance = self.tolerance;
-                let reference = reference_timeseries;
+        let tolerance = self.tolerance;
+        let reference = reference_timeseries;
 
-                s.spawn(move || {
-                    for (i, particle) in p_c.iter().enumerate() {
-                        let sim_out = simulator(particle);
-                        if reference.is_empty()
-                            || sim_out.len() != reference.len()
-                            || sim_out.iter().any(|v| !v.is_finite())
-                        {
-                            a_c[i] = false;
-                            w_c[i] = 0.0;
-                            continue;
-                        }
+        let results: Vec<(f64, bool)> = pool.install(|| {
+            particles
+                .par_iter()
+                .map(|particle| {
+                    let sim_out = simulator(particle);
+                    if reference.is_empty()
+                        || sim_out.len() != reference.len()
+                        || sim_out.iter().any(|v| !v.is_finite())
+                    {
+                        (0.0, false)
+                    } else {
                         let mut dist = 0.0;
                         for (s_val, r_val) in sim_out.iter().zip(reference.iter()) {
                             dist += (s_val - r_val).abs();
@@ -395,12 +255,19 @@ impl AbcSmcCalibrator {
                         dist /= reference.len() as f64;
 
                         let is_accepted = dist <= tolerance;
-                        a_c[i] = is_accepted;
-                        w_c[i] = if is_accepted { 1.0 / (1.0 + dist) } else { 0.0 };
+                        let weight = if is_accepted { 1.0 / (1.0 + dist) } else { 0.0 };
+                        (weight, is_accepted)
                     }
-                });
-            }
+                })
+                .collect()
         });
+
+        let mut weights = Vec::with_capacity(num_particles);
+        let mut accepted = Vec::with_capacity(num_particles);
+        for (w, a) in results {
+            weights.push(w);
+            accepted.push(a);
+        }
 
         let sum_w: f64 = weights.iter().sum();
         if sum_w > 1e-12 {
@@ -483,8 +350,8 @@ mod tests {
 
     #[test]
     fn sobol_lhs_crn_ensemble_runner() {
-        let mut sobol = SobolSequence::new(2);
-        assert_eq!(sobol.next_point().len(), 2);
+        let mut sobol = SobolSequence::new(2).unwrap();
+        assert_eq!(sobol.next_point().unwrap().len(), 2);
 
         let lhs = LatinHypercubeSampler::new(2, 5, 123);
         let samples = lhs.generate();
@@ -499,7 +366,7 @@ mod tests {
     #[test]
     fn sobol_sensitivity_analyzer_test() {
         let linear_fn = |x: &[f64]| x[0] + 2.0 * x[1];
-        let analyzer = SobolSensitivityAnalyzer::analyze(&linear_fn, 2, 32);
+        let analyzer = SobolSensitivityAnalyzer::analyze(&linear_fn, 2, 32).unwrap();
         assert_eq!(analyzer.first_order.len(), 2);
     }
 
@@ -527,8 +394,8 @@ mod tests {
     #[test]
     fn sobol_sensitivity_analyzer_parallel_parity() {
         let linear_fn = |x: &[f64]| x[0] + 2.0 * x[1];
-        let analyzer1 = SobolSensitivityAnalyzer::analyze(&linear_fn, 2, 32);
-        let analyzer8 = SobolSensitivityAnalyzer::analyze_parallel(&linear_fn, 2, 32, 8);
+        let analyzer1 = SobolSensitivityAnalyzer::analyze(&linear_fn, 2, 32).unwrap();
+        let analyzer8 = SobolSensitivityAnalyzer::analyze_parallel(&linear_fn, 2, 32, 8).unwrap();
 
         for (a, b) in analyzer1
             .first_order
@@ -557,8 +424,8 @@ mod tests {
     }
 
     #[test]
-    fn abc_smc_calibrator_parallel_parity() {
-        let calibrator = AbcSmcCalibrator::new(1.0);
+    fn batch_distance_scorer_parallel_parity() {
+        let calibrator = BatchDistanceScorer::new(1.0);
         let particles = vec![vec![1.0, 1.0], vec![10.0, 10.0], vec![1.1, 0.9]];
         let reference = vec![1.0, 1.0];
         let simulator = |p: &[f64]| p.to_vec();
@@ -572,8 +439,8 @@ mod tests {
     }
 
     #[test]
-    fn optuna_abc_smc_calibration_hook() {
-        let calibrator = AbcSmcCalibrator::new(1.0);
+    fn optuna_batch_objective_hook() {
+        let calibrator = BatchDistanceScorer::new(1.0);
         let particles = vec![vec![1.0, 1.0], vec![10.0, 10.0]];
         let reference = vec![1.0, 1.0];
         let simulator = |p: &[f64]| p.to_vec();

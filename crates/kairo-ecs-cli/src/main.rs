@@ -1,169 +1,273 @@
 #![forbid(unsafe_code)]
 
-pub mod ensemble;
+pub use kairo_ecs_cli::contracts;
+pub use kairo_ecs_cli::ensemble;
 
+#[cfg(feature = "rl-queue")]
+mod queue_env;
 mod scenario;
 
 use std::env;
 use std::fs;
 use std::path::{Path, PathBuf};
 
+use clap::{Parser, Subcommand};
 use kairo_ecs_core::Scheduler;
 use kairo_ecs_types::{EventKind, ScheduleRequest, SimTime, StepOutcome};
 use scenario::{load_scenario, load_seed_manifest, validate_scenario_and_seed, ScenarioManifest};
 
+#[derive(Parser, Debug)]
+#[command(
+    name = "kairo-ecs-cli",
+    about = "KairoECS CLI for experiment execution and scenario management"
+)]
+pub struct Cli {
+    #[command(subcommand)]
+    pub command: Option<Commands>,
+}
+
+#[derive(Subcommand, Debug, PartialEq, Eq)]
+pub enum Commands {
+    /// Validate scenario and seed manifests
+    #[command(name = "validate-scenario")]
+    ValidateScenario {
+        #[arg(long)]
+        scenario: PathBuf,
+        #[arg(long = "seed-manifest")]
+        seed_manifest: PathBuf,
+    },
+    /// Replay scenario scheduler ordering
+    Replay {
+        #[arg(long)]
+        scenario: PathBuf,
+        #[arg(long = "seed-manifest")]
+        seed_manifest: PathBuf,
+        #[arg(long)]
+        output: PathBuf,
+    },
+    /// Generate scenario resume plan
+    #[command(name = "resume-plan")]
+    ResumePlan {
+        #[arg(long)]
+        scenario: PathBuf,
+        #[arg(long)]
+        output: PathBuf,
+    },
+    /// Run scenario simulation
+    Run {
+        #[arg(long)]
+        scenario: PathBuf,
+        #[arg(long = "seed-manifest")]
+        seed_manifest: Option<PathBuf>,
+        #[arg(long)]
+        output: Option<PathBuf>,
+    },
+    /// Write checkpoint manifest
+    Checkpoint {
+        #[arg(long)]
+        output: PathBuf,
+    },
+    /// Resume from checkpoint manifest
+    Resume {
+        #[arg(long)]
+        checkpoint: PathBuf,
+        #[arg(long)]
+        output: PathBuf,
+    },
+    /// Run the experimental native queue model on local stdio.
+    #[cfg(feature = "rl-queue")]
+    #[command(name = "queue-env-v1")]
+    QueueEnv {
+        #[arg(long, value_parser = clap::value_parser!(u32).range(1..=32))]
+        agents: u32,
+        #[arg(long, value_parser = clap::value_parser!(u32).range(1..))]
+        max_ticks: u32,
+    },
+    /// Reserved for Track 22
+    Collect,
+    /// Reserved for Track 22
+    Analyze,
+}
+
 fn main() {
-    if let Err(error) = run(env::args().skip(1).collect()) {
+    let cli = Cli::parse();
+    if let Err(error) = execute(cli) {
         eprintln!("error: {error}");
         std::process::exit(1);
     }
 }
 
-fn run(args: Vec<String>) -> Result<(), String> {
-    let Some(command) = args.first().map(String::as_str) else {
-        print_help();
+pub fn execute(cli: Cli) -> Result<(), String> {
+    use clap::CommandFactory;
+
+    let Some(cmd) = cli.command else {
+        let _ = Cli::command().print_help();
+        println!();
         return Ok(());
     };
 
-    match command {
-        "validate-scenario" => handle_validate_scenario(&args)?,
-        "replay" => handle_replay(&args)?,
-        "resume-plan" => handle_resume_plan(&args)?,
-        "run" => handle_run(&args)?,
-        "checkpoint" => handle_checkpoint(&args)?,
-        "resume" => handle_resume(&args)?,
-        "collect" | "analyze" => {
-            return Err(format!(
-                "`{command}` is reserved for Track 22; use validate-scenario, replay, or resume-plan in this R2 slice"
-            ));
+    match cmd {
+        Commands::ValidateScenario {
+            scenario,
+            seed_manifest,
+        } => handle_validate_scenario(&scenario, &seed_manifest),
+        Commands::Replay {
+            scenario,
+            seed_manifest,
+            output,
+        } => handle_replay(&scenario, &seed_manifest, &output),
+        Commands::ResumePlan { scenario, output } => handle_resume_plan(&scenario, &output),
+        Commands::Run {
+            scenario,
+            seed_manifest,
+            output,
+        } => handle_run(&scenario, seed_manifest.as_deref(), output.as_deref()),
+        Commands::Checkpoint { output } => handle_checkpoint(&output),
+        Commands::Resume { checkpoint, output } => handle_resume(&checkpoint, &output),
+        #[cfg(feature = "rl-queue")]
+        Commands::QueueEnv { agents, max_ticks } => queue_env::run(agents as usize, max_ticks),
+        Commands::Collect | Commands::Analyze => {
+            let name = match cmd {
+                Commands::Collect => "collect",
+                _ => "analyze",
+            };
+            Err(format!(
+                "`{name}` is reserved for Track 22; use validate-scenario, replay, or resume-plan in this R2 slice"
+            ))
         }
-        "--help" | "-h" | "help" => print_help(),
-        other => return Err(format!("unknown command `{other}`")),
     }
-
-    Ok(())
 }
 
-fn handle_validate_scenario(args: &[String]) -> Result<(), String> {
-    let scenario_path = flag_path(args, "--scenario")?;
-    let seed_path = flag_path(args, "--seed-manifest")?;
-    let scenario = load_scenario(&scenario_path).map_err(|error| error.to_string())?;
-    let seed = load_seed_manifest(&seed_path).map_err(|error| error.to_string())?;
+fn handle_validate_scenario(scenario_path: &Path, seed_path: &Path) -> Result<(), String> {
+    let scenario = load_scenario(scenario_path).map_err(|error| error.to_string())?;
+    let seed = load_seed_manifest(seed_path).map_err(|error| error.to_string())?;
     validate_scenario_and_seed(&scenario, &seed).map_err(|error| error.to_string())?;
+    let status = contracts::ValidateScenarioStatusDto {
+        status: "ok",
+        scenario_id: &scenario.scenario_id,
+        fixture_id: &scenario.fixture_id,
+    };
     println!(
-        "{{\"status\":\"ok\",\"scenario_id\":\"{}\",\"fixture_id\":\"{}\"}}",
-        scenario.scenario_id, scenario.fixture_id
+        "{}",
+        serde_json::to_string(&status).map_err(|e| e.to_string())?
     );
     Ok(())
 }
 
-fn handle_replay(args: &[String]) -> Result<(), String> {
-    let scenario_path = flag_path(args, "--scenario")?;
-    let seed_path = flag_path(args, "--seed-manifest")?;
-    let output = flag_path(args, "--output")?;
-    let scenario = load_scenario(&scenario_path).map_err(|error| error.to_string())?;
-    let seed = load_seed_manifest(&seed_path).map_err(|error| error.to_string())?;
+fn handle_replay(scenario_path: &Path, seed_path: &Path, output: &Path) -> Result<(), String> {
+    let scenario = load_scenario(scenario_path).map_err(|error| error.to_string())?;
+    let seed = load_seed_manifest(seed_path).map_err(|error| error.to_string())?;
     validate_scenario_and_seed(&scenario, &seed).map_err(|error| error.to_string())?;
     let replay = replay_scheduler_ordering(&scenario)?;
-    write_replay_outputs(&scenario, &replay, &output)?;
+    write_replay_outputs(&scenario, &replay, output)?;
+    let status = contracts::ReplayStatusDto {
+        status: "ok",
+        scenario_id: &scenario.scenario_id,
+        output: output.display().to_string(),
+        summary_hash: &replay.summary_hash,
+    };
     println!(
-        "{{\"status\":\"ok\",\"scenario_id\":\"{}\",\"output\":\"{}\",\"summary_hash\":\"{}\"}}",
-        scenario.scenario_id,
-        output.display(),
-        replay.summary_hash
+        "{}",
+        serde_json::to_string(&status).map_err(|e| e.to_string())?
     );
     Ok(())
 }
 
-fn handle_resume_plan(args: &[String]) -> Result<(), String> {
-    let scenario_path = flag_path(args, "--scenario")?;
-    let output = flag_path(args, "--output")?;
-    let scenario = load_scenario(&scenario_path).map_err(|error| error.to_string())?;
-    write_resume_plan(&scenario, &output)?;
+fn handle_resume_plan(scenario_path: &Path, output: &Path) -> Result<(), String> {
+    let scenario = load_scenario(scenario_path).map_err(|error| error.to_string())?;
+    write_resume_plan(&scenario, output)?;
+    let status = contracts::ResumePlanStatusDto {
+        status: "ok",
+        scenario_id: &scenario.scenario_id,
+        checkpoint_every_events: scenario.resume_checkpoint_every_events,
+    };
     println!(
-        "{{\"status\":\"ok\",\"scenario_id\":\"{}\",\"checkpoint_every_events\":{}}}",
-        scenario.scenario_id, scenario.resume_checkpoint_every_events
+        "{}",
+        serde_json::to_string(&status).map_err(|e| e.to_string())?
     );
     Ok(())
 }
 
-fn handle_run(args: &[String]) -> Result<(), String> {
-    let scenario_path = flag_path(args, "--scenario")?;
-    let output = flag_path(args, "--output").unwrap_or_else(|_| {
+fn handle_run(
+    scenario_path: &Path,
+    seed_path: Option<&Path>,
+    output: Option<&Path>,
+) -> Result<(), String> {
+    let output = output.map(Path::to_path_buf).unwrap_or_else(|| {
         env::var_os("KAIRO_OUTPUT_URI")
             .map(PathBuf::from)
             .unwrap_or_else(|| PathBuf::from("kairo-run-output"))
     });
-    if let Some(seed_path) = optional_flag_path(args, "--seed-manifest") {
-        let scenario = load_scenario(&scenario_path).map_err(|error| error.to_string())?;
-        let seed = load_seed_manifest(&seed_path).map_err(|error| error.to_string())?;
+    if let Some(seed_path) = seed_path {
+        let scenario = load_scenario(scenario_path).map_err(|error| error.to_string())?;
+        let seed = load_seed_manifest(seed_path).map_err(|error| error.to_string())?;
         validate_scenario_and_seed(&scenario, &seed).map_err(|error| error.to_string())?;
         let replay = replay_scheduler_ordering(&scenario)?;
         write_replay_outputs(&scenario, &replay, &output)?;
+        let status = contracts::RunStatusDto {
+            status: "ok",
+            command: "run",
+            scenario_id: &scenario.scenario_id,
+            output: output.display().to_string(),
+            summary_hash: &replay.summary_hash,
+        };
         println!(
-            "{{\"status\":\"ok\",\"command\":\"run\",\"scenario_id\":\"{}\",\"output\":\"{}\",\"summary_hash\":\"{}\"}}",
-            scenario.scenario_id,
-            output.display(),
-            replay.summary_hash
+            "{}",
+            serde_json::to_string(&status).map_err(|e| e.to_string())?
         );
     } else {
         fs::create_dir_all(&output).map_err(|error| error.to_string())?;
-        fs::write(
-            output.join("run-request.json"),
-            format!(
-                "{{\n  \"schema_version\": \"kairoecs.run-request.v1\",\n  \"scenario\": \"{}\",\n  \"status\": \"accepted-without-seed-manifest\",\n  \"note\": \"Track 39 runner scaffold captured the request; deterministic replay requires --seed-manifest.\"\n}}\n",
-                scenario_path.display()
-            ),
-        )
-        .map_err(|error| error.to_string())?;
+        let request_dto = contracts::RunRequestDto::new(
+            scenario_path.display().to_string(),
+            "accepted-without-seed-manifest",
+            "Track 39 runner scaffold captured the request; deterministic replay requires --seed-manifest.",
+        );
+        request_dto.validate().map_err(|e| e.to_string())?;
+        let json =
+            serde_json::to_string_pretty(&request_dto).map_err(|error| error.to_string())? + "\n";
+        fs::write(output.join("run-request.json"), json).map_err(|error| error.to_string())?;
+        let status = contracts::RunCapturedStatusDto {
+            status: "ok",
+            command: "run",
+            scenario: scenario_path.display().to_string(),
+            output: output.display().to_string(),
+            mode: "request-captured",
+        };
         println!(
-            "{{\"status\":\"ok\",\"command\":\"run\",\"scenario\":\"{}\",\"output\":\"{}\",\"mode\":\"request-captured\"}}",
-            scenario_path.display(),
-            output.display()
+            "{}",
+            serde_json::to_string(&status).map_err(|e| e.to_string())?
         );
     }
     Ok(())
 }
 
-fn handle_checkpoint(args: &[String]) -> Result<(), String> {
-    let output = flag_path(args, "--output")?;
-    write_checkpoint_manifest(&output)?;
+fn handle_checkpoint(output: &Path) -> Result<(), String> {
+    write_checkpoint_manifest(output)?;
+    let status = contracts::CheckpointStatusDto {
+        status: "ok",
+        command: "checkpoint",
+        output: output.display().to_string(),
+    };
     println!(
-        "{{\"status\":\"ok\",\"command\":\"checkpoint\",\"output\":\"{}\"}}",
-        output.display()
+        "{}",
+        serde_json::to_string(&status).map_err(|e| e.to_string())?
     );
     Ok(())
 }
 
-fn handle_resume(args: &[String]) -> Result<(), String> {
-    let checkpoint = flag_path(args, "--checkpoint")?;
-    let output = flag_path(args, "--output")?;
-    write_resume_request(&checkpoint, &output)?;
+fn handle_resume(checkpoint: &Path, output: &Path) -> Result<(), String> {
+    write_resume_request(checkpoint, output)?;
+    let status = contracts::ResumeStatusDto {
+        status: "ok",
+        command: "resume",
+        checkpoint: checkpoint.display().to_string(),
+        output: output.display().to_string(),
+    };
     println!(
-        "{{\"status\":\"ok\",\"command\":\"resume\",\"checkpoint\":\"{}\",\"output\":\"{}\"}}",
-        checkpoint.display(),
-        output.display()
+        "{}",
+        serde_json::to_string(&status).map_err(|e| e.to_string())?
     );
     Ok(())
-}
-
-fn print_help() {
-    println!(
-        "kairo-ecs-cli\n\nCommands:\n  validate-scenario --scenario <path> --seed-manifest <path>\n  replay --scenario <path> --seed-manifest <path> --output <dir>\n  resume-plan --scenario <path> --output <dir>\n  run --scenario <path> [--seed-manifest <path>] [--output <dir>]\n  checkpoint --output <dir>\n  resume --checkpoint <path> --output <dir>"
-    );
-}
-
-fn flag_path(args: &[String], flag: &str) -> Result<PathBuf, String> {
-    args.windows(2)
-        .find(|pair| pair[0] == flag)
-        .map(|pair| PathBuf::from(&pair[1]))
-        .ok_or_else(|| format!("missing required flag `{flag}`"))
-}
-
-fn optional_flag_path(args: &[String], flag: &str) -> Option<PathBuf> {
-    args.windows(2)
-        .find(|pair| pair[0] == flag)
-        .map(|pair| PathBuf::from(&pair[1]))
 }
 
 #[derive(Debug)]
@@ -245,39 +349,39 @@ fn write_replay_outputs(
 ) -> Result<(), String> {
     fs::create_dir_all(output).map_err(|error| error.to_string())?;
 
-    fs::write(
-        output.join("manifest.json"),
-        format!(
-            "{{\n  \"schema_version\": \"kairoecs.run-manifest.v1\",\n  \"scenario_id\": \"{}\",\n  \"fixture_id\": \"{}\",\n  \"base_seed\": {},\n  \"replications\": {},\n  \"artifact_root\": \"{}\"\n}}\n",
-            scenario.scenario_id,
-            scenario.fixture_id,
-            scenario.base_seed,
-            scenario.replications,
-            scenario.artifact_root.display()
-        ),
-    )
-    .map_err(|error| error.to_string())?;
+    let manifest_dto = contracts::RunManifestDto::new(
+        &scenario.scenario_id,
+        &scenario.fixture_id,
+        scenario.base_seed,
+        scenario.replications,
+        &scenario.artifact_root,
+    );
+    manifest_dto.validate().map_err(|e| e.to_string())?;
 
-    fs::write(
-        output.join("summary.json"),
-        format!(
-            "{{\n  \"scenario_id\": \"{}\",\n  \"event_count\": {},\n  \"observed_kind_order\": [{}],\n  \"summary_hash\": \"{}\"\n}}\n",
-            scenario.scenario_id,
-            replay.event_count,
-            csv_u32(&replay.observed_kind_order),
-            replay.summary_hash
-        ),
-    )
-    .map_err(|error| error.to_string())?;
+    let manifest_json =
+        serde_json::to_string_pretty(&manifest_dto).map_err(|e| e.to_string())? + "\n";
+    fs::write(output.join("manifest.json"), manifest_json).map_err(|error| error.to_string())?;
 
-    fs::write(
-        output.join("replay-comparison.json"),
-        format!(
-            "{{\n  \"fixture_id\": \"{}\",\n  \"status\": \"matched\",\n  \"comparison_basis\": \"expected_kind_order\",\n  \"summary_hash\": \"{}\"\n}}\n",
-            scenario.fixture_id, replay.summary_hash
-        ),
-    )
-    .map_err(|error| error.to_string())?;
+    let summary_dto = contracts::SummaryDto::new(
+        &scenario.scenario_id,
+        replay.event_count as u64,
+        replay.observed_kind_order.clone(),
+        &replay.summary_hash,
+    );
+    summary_dto.validate().map_err(|e| e.to_string())?;
+
+    let summary_json =
+        serde_json::to_string_pretty(&summary_dto).map_err(|e| e.to_string())? + "\n";
+    fs::write(output.join("summary.json"), summary_json).map_err(|error| error.to_string())?;
+
+    let comparison_dto =
+        contracts::ReplayComparisonDto::new_matched(&scenario.fixture_id, &replay.summary_hash);
+    comparison_dto.validate().map_err(|e| e.to_string())?;
+
+    let comparison_json =
+        serde_json::to_string_pretty(&comparison_dto).map_err(|e| e.to_string())? + "\n";
+    fs::write(output.join("replay-comparison.json"), comparison_json)
+        .map_err(|error| error.to_string())?;
 
     write_resume_plan(scenario, output)?;
 
@@ -286,27 +390,28 @@ fn write_replay_outputs(
 
 fn write_resume_plan(scenario: &ScenarioManifest, output: &Path) -> Result<(), String> {
     fs::create_dir_all(output).map_err(|error| error.to_string())?;
-    fs::write(
-        output.join("resumability-plan.json"),
-        format!(
-            "{{\n  \"schema_version\": \"kairoecs.resumability-plan.v1\",\n  \"scenario_id\": \"{}\",\n  \"checkpoint_every_events\": {},\n  \"resume_requires\": [\"scenario manifest\", \"seed manifest\", \"last completed event index\", \"summary hash comparison\"]\n}}\n",
-            scenario.scenario_id, scenario.resume_checkpoint_every_events
-        ),
-    )
-    .map_err(|error| error.to_string())
+
+    let plan_dto = contracts::ResumabilityPlanDto::default_for_scenario(
+        &scenario.scenario_id,
+        scenario.resume_checkpoint_every_events,
+    );
+    plan_dto.validate().map_err(|e| e.to_string())?;
+
+    let plan_json = serde_json::to_string_pretty(&plan_dto).map_err(|e| e.to_string())? + "\n";
+    fs::write(output.join("resumability-plan.json"), plan_json).map_err(|error| error.to_string())
 }
 
 fn write_checkpoint_manifest(output: &Path) -> Result<(), String> {
     fs::create_dir_all(output).map_err(|error| error.to_string())?;
     let tick = env::var("KAIRO_LAST_COMPLETED_TICK").unwrap_or_else(|_| "unknown".to_string());
-    fs::write(
-        output.join("checkpoint-manifest.json"),
-        format!(
-            "{{\n  \"schema_version\": \"kairoecs.checkpoint-manifest.v1\",\n  \"last_completed_tick\": \"{}\",\n  \"state\": \"interrupted\"\n}}\n",
-            tick
-        ),
-    )
-    .map_err(|error| error.to_string())
+
+    let checkpoint_dto = contracts::CheckpointManifestDto::new(tick, "interrupted");
+    checkpoint_dto.validate().map_err(|e| e.to_string())?;
+
+    let checkpoint_json =
+        serde_json::to_string_pretty(&checkpoint_dto).map_err(|e| e.to_string())? + "\n";
+    fs::write(output.join("checkpoint-manifest.json"), checkpoint_json)
+        .map_err(|error| error.to_string())
 }
 
 fn write_resume_request(checkpoint: &Path, output: &Path) -> Result<(), String> {
@@ -317,20 +422,10 @@ fn write_resume_request(checkpoint: &Path, output: &Path) -> Result<(), String> 
         ));
     }
     fs::create_dir_all(output).map_err(|error| error.to_string())?;
-    fs::write(
-        output.join("resume-request.json"),
-        format!(
-            "{{\n  \"schema_version\": \"kairoecs.resume-request.v1\",\n  \"checkpoint\": \"{}\",\n  \"status\": \"accepted\"\n}}\n",
-            checkpoint.display()
-        ),
-    )
-    .map_err(|error| error.to_string())
-}
 
-fn csv_u32(values: &[u32]) -> String {
-    values
-        .iter()
-        .map(u32::to_string)
-        .collect::<Vec<_>>()
-        .join(", ")
+    let resume_dto = contracts::ResumeRequestDto::new(checkpoint.display().to_string(), "accepted");
+    resume_dto.validate().map_err(|e| e.to_string())?;
+
+    let resume_json = serde_json::to_string_pretty(&resume_dto).map_err(|e| e.to_string())? + "\n";
+    fs::write(output.join("resume-request.json"), resume_json).map_err(|error| error.to_string())
 }

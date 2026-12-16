@@ -10,7 +10,7 @@ dev-validate:
     cargo nextest --version
     cargo llvm-cov --version
     cargo vet --version
-    python --version
+    python scripts/python_runtime.py
     node --version
     go version
     julia --version
@@ -60,7 +60,7 @@ ci: # Same core checks as the required Rust CI lane; run before opening a PR.
     cargo clippy --workspace --all-targets --all-features -- -D warnings
     just test
     RUSTDOCFLAGS="-D warnings" cargo doc --workspace --all-features --no-deps
-    cargo deny check advisories sources
+    cargo deny check advisories bans licenses sources
     cargo audit
 
 quality-drift:

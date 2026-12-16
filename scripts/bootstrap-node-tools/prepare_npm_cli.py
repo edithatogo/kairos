@@ -26,21 +26,21 @@ import urllib.request
 from pathlib import Path
 
 
-VERSION = "12.1.0"
+VERSION = "12.2.1"
 SOURCE_URL = f"https://registry.npmjs.org/npm/-/npm-{VERSION}.tgz"
 SOURCE_INTEGRITY = (
-    "sha512-Fyhu62pNx70YCs/5+dEmJQTFVmSKwvo5CA0qvBkGDRpob42MJ6G2RQ2tdxeKM4nYnIZDqkYAxEgqtoejn9QGtQ=="
+    "sha512-bKCmFRVT/BB+YPEYbZwQ1XUI3N5t4xKSpU1MxOjo7z3iWzKBJ0ZXRC1xFdEN+TC7N5TdywaBzf2dMXGJq/e2PQ=="
 )
 PATCHED_DEPENDENCIES = ("make-fetch-happen", "node-gyp")
 POSTCSS_PARSER = "postcss-selector-parser"
-POSTCSS_PARSER_VERSION = "7.1.6"
+POSTCSS_PARSER_VERSION = "7.1.7"
 POSTCSS_PARSER_SRI = (
-    "sha512-7qASPzhKF2l2KLboRZux8CCTRMdGiV08vWmyKzPz22qZ7ZjQBOeY7rNzNoCLSUiftJ7HUq0GERHmxw/t0dCdMw=="
+    "sha512-wWBro/7hJ40ye6TPiXkUQoXKCw23xSsjriUvqd7Uls9Sso3oLiON1flc18cCdnjgCRXw4fBVqUJJeOdDTh3P3g=="
 )
 POSTCSS_PARSER_URL = (
-    "https://registry.npmjs.org/postcss-selector-parser/-/postcss-selector-parser-7.1.6.tgz"
+    "https://registry.npmjs.org/postcss-selector-parser/-/postcss-selector-parser-7.1.7.tgz"
 )
-LOCK_SHA256 = "758ec4b68464cafe2e9835ceaee219375fd956b33d59367027ffaec447f8e913"
+LOCK_SHA256 = "bda387a665fc76114e7ea5388fbe9f14743cbdda5d8d41fd15f0d7d87103bc05"
 REMOVED_BUNDLES = (
     *PATCHED_DEPENDENCIES,
     "ip-address",
@@ -48,16 +48,20 @@ REMOVED_BUNDLES = (
     "brace-expansion",
     "http-cache-semantics",
     POSTCSS_PARSER,
+    "glob",
+    "minimatch",
 )
 FIXED_DEPENDENCIES = {
-    "ip-address": "10.7.1",
+    "glob": "14.0.3",
+    "minimatch": "11.0.3",
+    "ip-address": "10.7.5",
     "brace-expansion": "5.0.12",
 }
 HCS_ALIAS = "@careops/http-cache-semantics-kairos-prototype"
 HCS_ALIAS_VERSION = "0.1.0"
 HCS_INDEX_SHA256 = "ed6c1faabbe21f7bfef09ce258392cf181678149237a67ce492308a46ca6620c"
 HCS_LICENSE_SHA256 = "ab868ad5a2ef5068560d9cd3b2180ec63c140bb4c5cae1ba779d300a0ac74fa3"
-MIN_UNDICI = (8, 4, 1)
+MIN_UNDICI = (8, 12, 2)
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 PACKAGE_PATH = SCRIPT_DIR / "package.json"
@@ -150,7 +154,7 @@ def repack(source_data: bytes) -> bytes:
             raise RuntimeError("npm bundle layout changed: transitive parser manifests are unreadable")
         parser_manifest = json.load(parser_file)
         query_manifest = json.load(query_file)
-        if (parser_manifest.get("name"), parser_manifest.get("version")) != (POSTCSS_PARSER, "7.1.4"):
+        if (parser_manifest.get("name"), parser_manifest.get("version")) != (POSTCSS_PARSER, "7.1.6"):
             raise RuntimeError("npm bundle layout changed: parser source identity or version drifted")
         if (
             query_manifest.get("name"),
@@ -160,7 +164,8 @@ def repack(source_data: bytes) -> bytes:
             raise RuntimeError("npm bundle layout changed: parser is no longer the expected @npmcli/query dependency")
         vulnerable_package_paths: list[str] = []
 
-        with gzip.GzipFile(fileobj=output_buffer, mode="wb", mtime=0) as gzip_output:
+        # Pin compression: Python 3.15 changed the default from 9 to 6.
+        with gzip.GzipFile(fileobj=output_buffer, mode="wb", mtime=0, compresslevel=9) as gzip_output:
             with tarfile.open(
                 fileobj=gzip_output,
                 mode="w",

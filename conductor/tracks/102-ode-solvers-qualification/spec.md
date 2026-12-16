@@ -1,6 +1,6 @@
 # ode_solvers: conditional
 
-Planning only; adoption pending. [Value policy](../../dependency-value-policy.md), [sequencing](../../dependency-sequencing.md).
+Phase 0 closed with adoption deferred. [Decision](handoff.md#phase-0-closeout--25-november-2026) · [Value policy](../../dependency-value-policy.md).
 
 ## Inputs
 
@@ -24,7 +24,16 @@ Unrelated owners, cross-repository source, clinical policy, DES/resource semanti
 
 ## Contract
 
-Only if an accepted continuous-dynamics consumer needs an ODE solver, compare ode_solvers with retaining a correctly named/qualified existing method. step_continuous_rk4 currently performs one Euler-style update plus projection; that correctness mismatch is separately recorded in Track 65 and must not wait for this adoption. Do not claim a solver library replaces game equilibrium/CFR methods, DES scheduling, hazard policy or event detection. Specify fixed/adaptive timestep, tolerance, positivity/conservation and event-boundary restart contracts; version intentional trajectory differences.
+Game-theory 0.3.0 retires the legacy `step_continuous_rk4` export described in
+Track 65. Paignia owns the qualified fixed-step replicator methods.
+[Replicator migration](../../../docs/game-theory/equilibrium-and-cfr-solvers.md#replicator-migration)
+
+Compare `ode_solvers` with the qualified method only when an accepted
+continuous-dynamics consumer needs a general ODE solver. The comparison covers
+fixed or adaptive timesteps, tolerance, positivity, conservation and
+event-boundary restarts. Version intentional trajectory differences. Game
+solving, DES scheduling, hazard policy and event detection retain their own
+contracts.
 
 ## Acceptance criteria
 
@@ -45,3 +54,7 @@ Public protocol/numerical changes require compatibility/version review; no hoste
 ## Reference to requalify
 
 https://docs.rs/ode_solvers/latest/ode_solvers/
+
+## CareOps-Sim impact and opportunity review
+
+Closeout includes the [lightweight downstream review](../../dependency-value-policy.md#careops-sim-impact-and-opportunity-review). Kairos supplies its accepted immutable receipt; the CareOps-Sim coordinator and consumer owner record implications, worthwhile opportunities and one of the four outcomes in `conductor/dependency-handoffs.json`, keyed by `owner_track: 102-ode-solvers-qualification`. Reuse existing consumer tracks; no automatic direct dependency or duplicate implementation track. For already accepted phases this is downstream follow-through, not reopening or changing historical acceptance. Review remains pending until evidenced separately from implementation.

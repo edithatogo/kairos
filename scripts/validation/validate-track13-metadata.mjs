@@ -163,7 +163,7 @@ for (const status of ['Planned', 'Spec Approved', 'In Progress', 'In Review', 'B
 assert(parsed.tracks.length > 0, 'conductor/tracks.yaml must include tracks');
 const ids = new Set();
 for (const track of parsed.tracks) {
-  assert(/^\d{2}$/.test(track.id), `Track id must be two digits: ${track.id}`);
+  assert(/^\d{2,3}$/.test(track.id), `Track id must be two or three digits: ${track.id}`);
   assert(!ids.has(track.id), `Duplicate track id: ${track.id}`);
   ids.add(track.id);
 
@@ -257,28 +257,34 @@ for (const workflow of workflowFiles) {
 }
 
 requireTerms('.github/workflows/ci-core.yml', [
-  'taiki-e/install-action@8cca0918f8471c33515202b73f56ab27f2bed283',
-  'cargo-nextest@0.9.146',
+  'taiki-e/install-action@4a76afe23f9e08d2d9550fb56e556444e8611d21',
+  'cargo-nextest@0.9.150',
   'cargo-deny@0.20.2',
   'cargo-audit@0.22.2',
   'cargo-llvm-cov@0.9.1',
   'fallback: none',
   'cargo metadata --no-deps --format-version 1',
   'cargo fmt --all --check',
+  'cargo deny check advisories bans licenses sources',
   'cargo clippy --workspace --all-targets --all-features -- -D warnings',
   'cargo llvm-cov nextest --workspace --all-features --lcov --output-path lcov.info',
   'node scripts/validation/check-core-coverage.mjs lcov.info',
   'cargo test --doc --workspace --all-features',
-  'Rust 1.99.0 workspace checks',
-  'cargo +1.99.0 check --workspace --exclude kairo-ecs-wasm --exclude kairo-ecs-arrow --lib --bins --all-features --locked',
-  'cargo +1.99.0 check -p kairo-ecs-arrow --lib --locked',
-  'Rust 1.99.0 WebAssembly check',
-  'cargo +1.99.0 check --locked --manifest-path crates/kairo-ecs-wasm/Cargo.toml --features wasm-export --target wasm32-unknown-unknown',
+  'Rust 1.99.1 workspace checks',
+  'cargo +1.99.1 check --workspace --exclude kairo-ecs-wasm --exclude kairo-ecs-arrow --lib --bins --all-features --locked',
+  'cargo +1.99.1 check -p kairo-ecs-arrow --lib --locked',
+  'Rust 1.99.1 WebAssembly check',
+  'cargo +1.99.1 check --locked --manifest-path crates/kairo-ecs-wasm/Cargo.toml --features wasm-export --target wasm32-unknown-unknown',
   'node tests/conformance/classify-rust-ci-changes-check.mjs',
   'name: Classify Rust changes',
   'scripts/validation/classify-rust-ci-changes.mjs',
   "if: needs.changes.outputs.rust == 'true'",
-  'needs: [changes, rust-stable, rust-msrv, rust-wasm-msrv]',
+  'needs: [changes, rust-stable, rust-msrv, rust-wasm-msrv, project-coverage]',
+  'name: Rust project coverage',
+  'node scripts/validation/check-project-coverage.mjs lcov.info',
+  'node tests/conformance/project-coverage-check.mjs',
+  'test "$PROJECT_COVERAGE_RESULT" = success',
+  'test "$PROJECT_COVERAGE_RESULT" = skipped',
   'test "$CHANGES_RESULT" = success',
   'test "$RUST_STABLE_RESULT" = skipped',
   'test "$RUST_MSRV_RESULT" = skipped',
@@ -309,12 +315,14 @@ forbidTerms('.github/workflows/fuzzing.yml', [
   'rustup toolchain install nightly', 'cargo install cargo-fuzz', 'cargo +nightly fuzz',
 ]);
 requireTerms('.github/workflows/nightly.yml', [
-  'Rust 1.99.0 benchmarks (Miri UNVERIFIED)', 'cargo +1.99.0 bench --workspace',
+  'Rust 1.99.1 benchmarks (Miri UNVERIFIED)', 'cargo +1.99.1 bench --workspace',
   'Miri analysis: UNVERIFIED',
 ]);
 requireTerms('.github/workflows/fuzzing.yml', [
-  'Fuzzing UNVERIFIED (cargo-fuzz not run)', 'Scheduler fuzzing: UNVERIFIED',
-  'this workflow reports no fuzz pass',
+  'Run coverage-guided scheduler fuzz', '-Cpasses=sancov-module',
+  '-Cllvm-args=-sanitizer-coverage-inline-8bit-counters',
+  '--manifest-path fuzz/Cargo.toml', '-runs=20000', '-max_total_time=60',
+  '-rss_limit_mb=2048', 'final > initial', 'Scheduler sanitizer analysis: UNVERIFIED',
 ]);
 
 requireTerms('codecov.yml', [
@@ -344,7 +352,7 @@ requireTerms('.github/workflows/ci-bindings.yml', [
   'ruff check .',
   'python -m unittest discover -s tests -p test_syft_installation_receipt.py -v',
 ]);
-requireTerms('bindings/python/pyproject.toml', ['ruff==0.16.10']);
+requireTerms('bindings/python/pyproject.toml', ['ruff==0.17.3']);
 requireTerms('scripts/validation/check-core-coverage.mjs', ['kairo-ecs-core/src/', '90']);
 
 requirePattern('.github/workflows/dependency-review.yml', /fail-on-severity:\s*high/, 'high-severity dependency review gate');

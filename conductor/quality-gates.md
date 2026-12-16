@@ -13,7 +13,7 @@ cargo audit
 cargo semver-checks check-release
 ```
 
-The required `Rust core quality` GitHub check uses Rust 1.99.0 for stable
+The required `Rust core quality` GitHub check uses Rust 1.99.1 for stable
 verification, locked workspace checks, and the WebAssembly target check. On
 pull requests, these three lanes run when changed paths include Rust or
 unclassified content; a non-empty change set entirely within the known
@@ -26,12 +26,49 @@ runs doctests as their own test class. The aggregate accepts either three
 successful lanes or a validated known non-Rust pull-request skip; classification
 errors fail the aggregate.
 
+## Workspace project coverage replacement
+
+The user-authorized replacement for blocked `codecov/project` is the native
+`Rust project coverage` job in `ci-core.yml`. It is required by the existing
+protected `Rust core quality` aggregate. This retains the 90% kairo-ecs-core floor
+and adds an unrounded zero-regression comparison over the **entire workspace**
+LCOV report: `rust-core` was the upload flag for that whole report, not a
+core-crate-only scope. Candidate covered/total lines must be at least the exact
+base ratio; the comparator uses integer cross-products.
+
+PRs compare the tested merge candidate with the event's exact base SHA; main
+pushes compare with the event's `before` SHA. The baseline must come from a
+completed `ci-core.yml` push run on this repository's main branch at that SHA,
+with every native Rust/coverage job successful. A diagnostic Codecov failure
+does not disqualify that native evidence. Only the accepted pre-replacement
+commit `d1ab2e5d0f5d79e29dc54dea89b8fa2a2ad61482` may bootstrap without
+the new project job; all subsequent bases require it.
+The helper binds the artifact's run/repository/head metadata, verifies its
+SHA-256 archive digest and reads only `lcov.info`. Missing/expired/ambiguous
+artifacts, wrong provenance, checksum mismatch, invalid LCOV or a regression
+fail closed. Restore missing baseline evidence by qualifying that exact base,
+never by choosing a more convenient older report or zero baseline.
+
+Coverage generation remains the same pinned, full-feature workspace nextest
+pass. No changed-files-only comparison, crate exclusion, tolerance, automatic
+retry or provider-plan purchase is introduced. Known non-Rust PR skips retain
+the existing classification contract; every main push runs coverage. Codecov
+upload/report delivery remains diagnostic; it cannot satisfy or bypass the
+native job. The quality readback requires a successful GitHub Actions coverage
+check on the exact default-branch SHA.
+
+Focused checks: `node tests/conformance/project-coverage-check.mjs` and
+`node tests/conformance/quality-frontier-drift-check.mjs`. The decision artifact
+records base/candidate SHAs, raw counts, report hashes and trusted baseline
+run/artifact/digest. Hosted acceptance is required before calling replacement
+complete; local synthetic checks do not certify the GitHub wiring.
+
 ## Heavy/nightly gates
 
-Scheduled ordinary benchmarks use exact Rust 1.99.0:
+Scheduled ordinary benchmarks use exact Rust 1.99.1:
 
 ```bash
-cargo +1.99.0 bench --workspace
+cargo +1.99.1 bench --workspace
 ```
 
 Miri and fuzzing remain **UNVERIFIED** because their current workflows would require the disallowed nightly toolchain. No Miri or fuzz pass is claimed.
@@ -64,6 +101,15 @@ Every gate listed in `conductor/tracks.yaml` must appear here as a bold gate ID.
 **cargo-test**: `cargo test --workspace` or the narrower track-approved workspace test command when full workspace testing is blocked with a documented reason.
 
 **deterministic-ordering-fixture**: validates the deterministic ordering conformance fixture and any scheduler code that consumes it.
+
+**dependency-106-preview-behaviour**: runs `cargo test --locked -p kairo-ecs-core --test track106_scheduler_preview` and verifies preview ordering, cancellation, repeated observation, and non-dispatch behavior.
+
+**core-api-agent-review**: records a reviewer-agent/subagent assessment of the public scheduler preview shape, state effects, experimental maturity, and compatibility contract on the exact candidate commit.
+
+**conformance-agent-review**: records a reviewer-agent/subagent assessment of fixture semantics, fixture readiness, and consumer coverage before a Track 106 fixture is exposed as ready to the shared runner.
+
+**api-compatibility-agent-review**: records a reviewer-agent/subagent assessment of source compatibility, experimental API documentation, and downstream consumer compatibility.
+
 
 **ffi-lifecycle-tests**: validates FFI handle lifecycle, allocation/free, and double-free guard behavior for the checked-in FFI slice.
 
@@ -389,15 +435,15 @@ Every gate listed in `conductor/tracks.yaml` must appear here as a bold gate ID.
 
 **soa-column-query-simd-parity**: validates that `kairo-ecs-state` stores component columns in 64-byte cache-aligned Structure-of-Arrays (SoA) buffers and supports deterministic multi-component queries (`Query<(&A, &mut B)>`).
 
-**des-resource-preemption-reneging-simpy-parity**: validates that `kairo-ecs-des` implements `CapacityResource`, `PreemptiveResource`, `Container`, `Store`, wait conditions, balking, and reneging with trace parity against SimPy reference fixtures (`tests/conformance/queue_simpy_v1.py`).
+**des-resource-preemption-reneging-simpy-parity** retains the historical gate name. The installed native beta SDK has an independent fixed trace for `PreemptiveResource` admission and interruption and `PriorityResource` release order. External trace parity for the full resource, container, store, wait, balking and reneging suite remains unverified. [Candidate resource trace](tracks/113-beta-and-stable-release/evidence/preemption-e287538.json).
 
 **abm-spatial-grid-continuous-network-parity**: validates that `kairo-ecs-abm` implements `GridSpace2D/3D`, `ContinuousSpace2D/3D` (spatial hash / k-d tree neighbor queries), and `GraphSpace` (CSR + `graph-relations`) with deterministic neighbor iteration.
 
 **hybrid-des-abm-100k-benchmark**: validates that the upgraded SoA ECS + DES resource + ABM spatial kernel meets or beats the 100k-event hybrid benchmark threshold.
 
-**mixed-nash-lemke-howson-parity**: validates 2-player Mixed-Strategy Nash Equilibrium (support enumeration and Lemke-Howson), Correlated Equilibrium, and Replicator Dynamics solvers against canonical game-theory fixtures.
+**mixed-nash-lemke-howson-parity** is the historical matching-pennies control before the mixed-strategy API withdrawal. Paignia checks the same analytical witness, strict dominance and typed malformed-input handling in its [bounded mixed-Nash target](https://github.com/edithatogo/paignia/blob/f363954fe17e2648942d1ac944280b485f865757/crates/paignia-solve/tests/mixed_nash.rs).
 
-**cfr-plus-extensive-form-convergence**: validates tabular `CFR` and `CFR+` exploitability convergence over extensive-form Graph-ECS games with chance nodes (e.g., Kuhn and Leduc Poker fixtures).
+**cfr-plus-extensive-form-convergence** preserves the historical Kairos Kuhn fixture in test-only source. Paignia owns bounded CFR and CFR+ on admitted information sets, with independent [Kuhn and Leduc controls](https://github.com/edithatogo/paignia/blob/b8f21da9088fd3d6071121e165ff10973bec527e/docs/validation/cfr.md).
 
 **rayon-vecenv-1024-worlds-throughput**: validates that `kairo-ecs-ml` steps 1,024+ parallel simulation worlds via `rayon` into contiguous observation/reward tensors deterministically.
 
@@ -413,15 +459,11 @@ Every gate listed in `conductor/tracks.yaml` must appear here as a bold gate ID.
 
 ### Tracks 36-40 streaming, ML, FMI, cloud/HPC, and debugging gates
 
-**kafka-smoke**: `cargo test -p kairo-ecs-streaming --features kafka` - validates the dependency-free Kafka feature surface and adapter type alias exposed by the Track 36 R2 scaffold. It does not prove a live Kafka broker connection until a broker-backed integration harness is added.
-
-**arrow-flight-smoke**: `cargo test -p kairo-ecs-streaming --features arrow-flight` - validates the Arrow Flight feature surface and event-log stream contract exposed by the Track 36 R2 scaffold. It does not prove an Arrow Flight server/client runtime.
-
-**realtime-wallclock-check**: `cargo test -p kairo-ecs-streaming --no-default-features` - validates event-log message shape, wall-clock pacing contracts, and no-adapter operation for the Track 36 R2 scaffold. It does not claim production latency or broker throughput.
+**realtime-wallclock-check**: `cargo test --locked -p kairo-ecs-streaming` - validates event-log round trips, ordering, snapshot filtering and wall-clock pacing logic in process. It does not establish live broker execution or latency.
 
 **onnx-inference-smoke**: `cargo test -p kairo-ecs-ml --features onnx` and `cargo check --manifest-path examples/ml-surrogate/de-surrogate/Cargo.toml --features onnx` - validates model metadata, tensor shape checks, deterministic passthrough inference, and the ONNX feature alias in the Track 37 R2 scaffold. It does not prove ONNX Runtime execution or model accuracy.
 
-**gymnasium-env-smoke**: `cargo test -p kairo-ecs-ml --features gymnasium` plus the local `python/kairo_gym` tests when Python test dependencies are available - validates Rust-side action/space contracts and the Python environment contract scaffold. It does not prove RL training-loop performance.
+**gymnasium-env-smoke**: `cargo test -p kairo-ecs-ml --features gymnasium` plus the local `python/kairo_gym` tests when Python test dependencies are available - validates Rust-side action/space contracts and explicit rejection of the retired Python host environment. Current `kairo_gym` is unavailable for simulation; these negative tests do not qualify a functional Gymnasium environment. Actual installed-Rust reset/step/close and Gymnasium check_env qualification are required by Tracks 109/110 before support is restored.
 
 **fmi-import-smoke**: `cargo check --manifest-path crates/kairo-ecs-fmi/Cargo.toml --features fmi2 --tests` and `cargo check --manifest-path examples/fmi-co-simulation/basic-import/Cargo.toml` - validates unpacked FMU layout and FMI 2 import contract compilation for Track 38 R2. It does not prove shared-library FMU execution.
 
@@ -625,6 +667,37 @@ closeout. Public API/checkpoint/schema compatibility and existing phase/Conducto
 checks apply in addition. Neither planning registration nor a historical Done
 label waives the consumed-capability checks in the linked track specifications.
 
+## Track 68 registered transfer gates
+
+These IDs match the authoritative registry. Their acceptance requirements derive
+from the [Track 68 specification](tracks/68-inter-unit-boundary-channels-handover-sinks/spec.md)
+and [phase test matrix](tracks/68-inter-unit-boundary-channels-handover-sinks/test-matrix.md).
+Catalogue registration does not assert runtime acceptance or replace the existing
+transit-delay, handover-parity and entity-conservation oracles above. The owner
+must bind evidence to each registered ID at the exact source revision.
+
+**boundary-channel-capacity-backpressure**: Bounded two-depot fixtures verify
+sender holds and destination admission under saturation, rejection, expiry and
+cancellation. Distinguish reserved capacity from physical occupancy; neither
+capacity nor sender resources may be released prematurely. Verify deterministic
+ordering and failure/recovery under the existing single-process scheduler.
+
+**asynchronous-handover-two-phase-commit**: Verify the versioned transfer lifecycle,
+operation identity and ownership through reservation, departure, transit,
+arrival and acknowledgement. An accepted message is not a completed transfer.
+Retries and delayed/duplicate acknowledgements must be idempotent; cancellation
+before departure and compensation after departure must preserve the specified
+resource-release points. A two-phase handover label does not prove distributed
+atomicity; real process/transport faults require separate qualification.
+
+**transfer-provenance-event-continuity**: Verify one logical effect per operation
+ID, conservation of entity identity and versioned payload/provenance across
+boundary events, duplicate/reordered delivery, horizon censoring and
+checkpoint/resume in every transit state. Reject lost/duplicated entities,
+incompatible payloads and premature origin/destination/escort release. Coordinate
+Arrow schema changes through Tracks 04/62; telemetry is not authoritative state
+and does not prove network exactly-once delivery.
+
 ## Track 70 prospective gates
 
 Runtime validators must be implemented and qualified before these gates pass; definitions: [test matrix](tracks/70-polars-native-data-processing/test-matrix.md).
@@ -739,50 +812,66 @@ Runtime evidence remains pending; [test matrix](tracks/73-petgraph-spatial-routi
 
 **dependency-value-proof**: satisfy [robustness-first policy](dependency-value-policy.md) before adoption; no-target/no-benefit/unsupported cases defer or reject. Net code/complexity includes adapters and operations. Performance and feature claims require measured evidence.
 
-### dependency-93-behaviour
+### **dependency-93-behaviour**
 
 Independent standard empty/abc/multiblock/boundary-length vectors; Python hashlib or another independent implementation; single-bit corruption, truncated/invalid digest, full-byte coverage including high tick bits; old-format rejection/version tests. Do not treat the old custom hash as a SHA-256 oracle.
 
-### dependency-94-behaviour
+### **dependency-94-behaviour**
 
 Concurrent directory creation/isolation; cleanup on normal/error paths; intentional retained diagnostics; same-filesystem publication, failure before/after persist, no-clobber and old-output preservation. End-to-end process-kill/disk-full/manifest recovery remains mandatory in Polars and is not certified by this prerequisite.
 
-### dependency-95-behaviour
+### **dependency-95-behaviour**
 
 Error variant/code/message parity and source-chain tests; FFI mappings unchanged; no sensitive fields exposed. Count net deleted boilerplate and compile-time impact; leave trivial cases if conversion adds no value.
 
-### dependency-96-behaviour
+### **dependency-96-behaviour**
 
 Mutation/negative controls show properties detect broken conservation, ordering and invalid-input rollback; seed replay and shrinking work; generated IDs include full ranges; test budgets enforced. New-format resume properties remain Track 70 acceptance responsibility.
 
-### dependency-97-behaviour
+### **dependency-97-behaviour**
 
 Named diagnostic failure becomes explainable; disabled/enabled tracing yields identical simulation outputs; bounded overhead, field redaction, correlated run/worker IDs and backpressure behaviour.
 
-### dependency-98-behaviour
+### **dependency-98-behaviour**
 
 A seeded concurrency bug is found; repaired model passes bounded interleavings; native tests agree; state-space/time budgets documented and unmodelled operations explicit.
 
-### dependency-99-behaviour
+### **dependency-99-behaviour**
 
 Valid transitions/preconditions survive shrinking; injected conservation/replay bug produces reproducible minimal sequence; compare complexity and runtime against plain proptest.
 
-### dependency-100-behaviour
+### **dependency-100-behaviour**
 
 Filtering/redaction, duplicate initialization handling, bounded logging/backpressure, stdout machine-output separation, enabled/disabled outcome equality and measured cost.
 
-### dependency-101-behaviour
+### **dependency-101-behaviour**
 
 Known injected regression is detected on a controlled host; repeated baselines, warmup/sample configuration and input hashes recorded; setup excluded appropriately, results consumed to prevent dead-code elimination, output metric/receipt parity, noise-aware thresholds. Report CPU affinity/power/toolchain where relevant; no claim that statistical significance proves user value.
 
-### dependency-102-behaviour
+### **dependency-102-behaviour**
 
 Analytical reference solutions and expected convergence order; tolerance refinement and independent reference solver; conservation/positivity without hiding error by clamping; discontinuity/event-boundary fixtures, determinism on supported targets and bounded runtime. Qualify maintenance, platform support and needed solver class before selecting a release.
 
-### dependency-103-behaviour
+### **dependency-103-behaviour**
 
 Real loopback browser/native interoperability; malformed/oversize/fragmented messages, close/ping/pong, slow-reader backpressure, reconnect/gaps, cancellation and no duplicate commands/arrivals. Explicit origin/auth/TLS boundary appropriate to deployment; no production service implied. Test renderer-off identical simulation outcomes; finite resource limits.
 
-### dependency-104-behaviour
+### **dependency-104-behaviour**
 
 Cancellation-safe connection lifecycle, bounded queues/backpressure, shutdown/reconnect, slow consumers, no lost/duplicate command effects and same protocol conformance as Track 103. Measure actual benefit over accepted simpler transport and count transitive/build cost.
+
+## Track 107 staged allocation gates
+
+**dependency-107-runtime-contract**: validate capacity-one contention, deterministic FIFO queueing, scheduler-dispatched release and promotion, active-lease snapshot lifecycle, invalid-input and foreign-handle rejection, and full-width capacity. Require focused DES tests and the Track107 fixture validation receipts in [the test matrix](tracks/107-careops-staged-flow-compatibility/test-matrix.md); Node fixture validation is contract-only and does not replace the native Rust test.
+
+**dependency-107-api-review**: keep `StagedResourceRuntime` experimental and purpose-named; do not claim broad `FlowRuntime` compatibility. Require an agent/subagent API and acceptance assessment on the exact candidate, an ADR, compatibility inventory and matrix alignment, and explicit beta/R10.3 holds in [the API review](tracks/107-careops-staged-flow-compatibility/api-review.md).
+
+**dependency-107-consumer-conformance**: migrate the CareOps R10.3 consumer and run its locked reference tests, ED compatibility suite, CLI, and seeded replay/RNG comparison against the retained parent pin. Update the parent pin only after these consumer acceptance checks pass; upstream Track107 tests and hosted CI alone do not satisfy this gate.
+
+## Current capability and release qualification — 7 November 2026
+
+**frontier-evidence-check**: `node --test tests/conformance/frontier-evidence-check.mjs` and `node scripts/validation/validate-frontier-evidence.mjs` validate the capability registry, evidence identity, generated documentation and rejection of synthetic/native and unsupported/qualified promotion. This is a structural claim-integrity gate; it does not execute or independently prove the algorithms.
+
+**native-binding-execution**: ci-bindings builds the Rust C ABI library and real Wasm module and runs the Python, C# and TypeScript native suites. Missing artefacts fail. Host retirement tests are separate negative evidence. New platform/package support requires installed artefact checks under [release gates](release-gates.md), not source builds alone.
+
+The [current release gates](release-gates.md) govern advertised capability scope. Legacy all-feature beta rows remain requirements for those capabilities when offered; they do not force experimental ML/GPU/FMI features into a minimal stable core. [Scientific completion](scientific-completion.md) defines the independent methods and acceptance obligations that remain open.

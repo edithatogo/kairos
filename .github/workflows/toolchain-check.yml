@@ -63,8 +63,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - channel: "1.99.0"
-            expected-version: "1.99.0"
+          - channel: "1.99.1"
+            expected-version: "1.99.1"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -87,19 +87,21 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.10", "3.11", "3.12", "3.13", "3.14"]
+        python-version: ["3.15.2"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ matrix.python-version }}
+      - name: Verify repository-local Python 3.15.2
+        run: python scripts/python_runtime.py --github
       - name: Validate installed Python
         shell: pwsh
         env:
-          EXPECTED_PREFIX: ${{ matrix.python-version }}
-        run: pwsh -NoProfile -File conductor/tracks/30-toolchain-version-support-matrix/validate-toolchain-matrix.ps1 -CheckInstalled -Ecosystem python -ExpectedPrefix $env:EXPECTED_PREFIX
+          EXPECTED_VERSION: ${{ matrix.python-version }}
+        run: pwsh -NoProfile -File conductor/tracks/30-toolchain-version-support-matrix/validate-toolchain-matrix.ps1 -CheckInstalled -Ecosystem python -ExpectedVersion $env:EXPECTED_VERSION
 
   r:
     name: R ${{ matrix.r-version }}
@@ -131,7 +133,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        julia-version: ["1.10", "1.12"]
+        julia-version: ["1.10", "1.13.4"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -151,7 +153,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        node-version: ["22", "24"]
+        node-version: ["22", "24", "26.13.1"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -182,7 +184,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        id: setup-dotnet
         with:
           dotnet-version: ${{ matrix.dotnet-version }}
           dotnet-quality: ${{ matrix.quality }}
@@ -190,7 +193,22 @@ jobs:
         shell: pwsh
         env:
           EXPECTED_PREFIX: ${{ matrix.expected-prefix }}
-        run: pwsh -NoProfile -File conductor/tracks/30-toolchain-version-support-matrix/validate-toolchain-matrix.ps1 -CheckInstalled -Ecosystem dotnet -ExpectedPrefix $env:EXPECTED_PREFIX
+          SDK_VERSION: ${{ steps.setup-dotnet.outputs.dotnet-version }}
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:SDK_VERSION)) {
+              throw 'The setup action did not report an installed SDK version.'
+          }
+          $sdkDirectory = Join-Path $env:RUNNER_TEMP 'kairo-dotnet-toolchain'
+          New-Item -ItemType Directory -Path $sdkDirectory | Out-Null
+          @{ sdk = @{ version = $env:SDK_VERSION; rollForward = 'disable' } } |
+              ConvertTo-Json | Set-Content -LiteralPath (Join-Path $sdkDirectory 'global.json') -Encoding utf8
+          Push-Location -LiteralPath $sdkDirectory
+          try {
+              $validator = Join-Path $env:GITHUB_WORKSPACE 'conductor/tracks/30-toolchain-version-support-matrix/validate-toolchain-matrix.ps1'
+              & $validator -CheckInstalled -Ecosystem dotnet -ExpectedPrefix $env:EXPECTED_PREFIX
+          } finally {
+              Pop-Location
+          }
 
   go:
     name: Go ${{ matrix.go-version }}

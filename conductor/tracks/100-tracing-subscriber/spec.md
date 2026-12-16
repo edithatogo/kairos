@@ -1,6 +1,6 @@
 # tracing-subscriber qualification
 
-Planned; no runtime acceptance. Apply [value policy](../../dependency-value-policy.md) and [sequencing](../../dependency-sequencing.md).
+Phase 0 closed with adoption deferred. [Decision](handoff.md#phase-0-closeout--25-november-2026) · [Value policy](../../dependency-value-policy.md).
 
 ## Inputs
 
@@ -43,3 +43,7 @@ Accepted immutable Kairos receipt before consuming upstream API changes. Direct 
 ## Release implications
 
 Public contract/digest/schema/FFI changes require normal compatibility review and versioned migration. No release or runtime claim follows from planning.
+
+## CareOps-Sim impact and opportunity review
+
+Closeout includes the [lightweight downstream review](../../dependency-value-policy.md#careops-sim-impact-and-opportunity-review). Kairos supplies its accepted immutable receipt; the CareOps-Sim coordinator and consumer owner record implications, worthwhile opportunities and one of the four outcomes in `conductor/dependency-handoffs.json`, keyed by `owner_track: 100-tracing-subscriber`. Reuse existing consumer tracks; no automatic direct dependency or duplicate implementation track. For already accepted phases this is downstream follow-through, not reopening or changing historical acceptance. Review remains pending until evidenced separately from implementation.

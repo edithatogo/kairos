@@ -25,7 +25,7 @@ function Test-WindowsHost {
 
 function Invoke-CargoWorkspaceTests {
     if (Test-WindowsHost) {
-        $toolchain = "1.99.0-x86_64-pc-windows-gnu"
+        $toolchain = "1.99.1-x86_64-pc-windows-gnu"
     } else {
         $hostOutput = & rustup show 2>$null
         if ($LASTEXITCODE -ne 0) {
@@ -38,7 +38,7 @@ function Invoke-CargoWorkspaceTests {
             throw "rustup show must return exactly one valid Default host triple"
         }
         $hostTriple = (([string]$hostLines[0]) -replace '^Default host:\s+', '').Trim()
-        $toolchain = "1.99.0-$hostTriple"
+        $toolchain = "1.99.1-$hostTriple"
     }
 
     if (-not (Test-RustupToolchainInstalled -Toolchain $toolchain)) {
@@ -61,8 +61,8 @@ function Invoke-CargoWorkspaceTests {
             throw "Unable to read the pinned $binary version from '$binaryPath'"
         }
         $versionText = (@($versionOutput) -join "`n").Trim()
-        if ($versionText -notmatch "^$([regex]::Escape($binary)) 1\.99\.0(?:\s|$)") {
-            throw "Pinned $binary must report exact version 1.99.0; got: $versionText"
+        if ($versionText -notmatch "^$([regex]::Escape($binary)) 1\.99\.1(?:\s|$)") {
+            throw "Pinned $binary must report exact version 1.99.1; got: $versionText"
         }
         $toolPaths[$binary] = $binaryPath
     }
@@ -191,23 +191,9 @@ if ($expectedTrackIds.Count -eq 0) {
     throw "No track ids found in conductor/tracks.yaml"
 }
 
-$trackDirs = @(Get-ChildItem -LiteralPath "conductor/tracks" -Directory)
-$actualTrackIds = @($trackDirs | ForEach-Object {
-    if ($_.Name -match '^(\d+)-') {
-        "{0:D2}" -f [int]$matches[1]
-    } else {
-        throw "Track directory name does not start with a numeric id: $($_.Name)"
-    }
-} | Sort-Object -Unique)
+. (Join-Path $PSScriptRoot "conductor_track_inventory.ps1")
 
-$missingTrackIds = @($expectedTrackIds | Where-Object { $actualTrackIds -notcontains $_ })
-$extraTrackIds = @($actualTrackIds | Where-Object { $expectedTrackIds -notcontains $_ })
-if ($missingTrackIds.Count -gt 0 -or $extraTrackIds.Count -gt 0) {
-    throw "Track directory ids do not match conductor/tracks.yaml. Missing: $($missingTrackIds -join ', '); Extra: $($extraTrackIds -join ', ')"
-}
-if ($trackDirs.Count -ne $expectedTrackIds.Count) {
-    throw "Expected $($expectedTrackIds.Count) track directories from conductor/tracks.yaml, found $($trackDirs.Count)"
-}
+$trackDirs = @(Get-ConductorTrackDirectories -ExpectedTrackIds $expectedTrackIds)
 
 foreach ($track in $trackDirs) {
     foreach ($file in $requiredTrackFiles) {
@@ -373,8 +359,6 @@ foreach ($row in @(
 
 foreach ($row in @(
     "### Tracks 36-40 streaming, ML, FMI, cloud/HPC, and debugging gates",
-    "**kafka-smoke**",
-    "**arrow-flight-smoke**",
     "**realtime-wallclock-check**",
     "**onnx-inference-smoke**",
     "**gymnasium-env-smoke**",
@@ -387,7 +371,7 @@ foreach ($row in @(
     "**trace-record-replay**",
     "**fwd-back-parity**",
     "**breakpoint-smoke**",
-    "does not prove a live Kafka broker connection",
+    "does not establish live broker execution or latency",
     "does not prove ONNX Runtime execution",
     "does not prove shared-library FMU execution",
     "live container execution remains a later gate",

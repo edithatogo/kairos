@@ -173,7 +173,7 @@ const archiveStart = workflow.indexOf('  archive-python:\n');
 const aggregateStartIndex = workflow.indexOf('  binding-ci:\n');
 assert.ok(archiveStart >= 0 && aggregateStartIndex > archiveStart, 'archive and aggregate jobs must exist in order');
 const archiveJob = workflow.slice(archiveStart, aggregateStartIndex);
-assert.match(archiveJob, /python-version: '3\.14\.8'/);
+assert.match(archiveJob, /python-version: ['"]3\.15\.2['"]/);
 assert.match(archiveJob, /pip install --require-hashes -r scripts\/archive-python-tools\.lock/);
 assert.deepEqual(
   [...archiveJob.matchAll(/^\s+python -m unittest discover -s tests -p ([^ ]+) -v$/gm)].map((match) => match[1]),
@@ -194,8 +194,9 @@ assert.deepEqual(
     'test_mainline_archive_release_workflow.py',
     'test_prepare_mainline_archive_release.py',
     'test_package_archive_attestation_workflow.py',
+    'test_native_beta_evidence.py',
   ],
-  'archive lane must run all sixteen focused suites in order',
+  'archive lane must run every focused suite in order',
 );
 const aggregateJob = workflow.slice(workflow.indexOf('  binding-ci:\n'));
 const scriptMatch = aggregateJob.match(/        run: \|\n((?:          .*\n)+)/);

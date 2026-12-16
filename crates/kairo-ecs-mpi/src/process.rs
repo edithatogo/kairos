@@ -32,7 +32,7 @@ struct InboundConnection {
     buf: Vec<u8>,
 }
 
-/// Real multi-rank MPI transport communicating across distinct OS processes over sockets.
+/// Multi-rank TCP transport with rank discovery from MPI launcher metadata.
 pub struct MpiProcessTransport {
     session_id: String,
     rendezvous_dir: PathBuf,
@@ -264,8 +264,9 @@ impl MpiProcessTransport {
         self.bound_addr
     }
 
+    /// This backend uses custom TCP frames on the wire.
     pub fn real_mpi_runtime_claimed(&self) -> bool {
-        true
+        false
     }
 
     fn resolve_peer_addr(&self, target_rank: i32) -> Result<SocketAddr, TransportError> {
@@ -476,79 +477,11 @@ impl PdesTransport for MpiProcessTransport {
         }
     }
 
-    fn all_reduce_min(&mut self, timestamp: Tick) -> Tick {
-        if self.size <= 1 {
-            return timestamp;
-        }
-
-        let round = self.gvt_round;
-        self.gvt_round += 1;
-
-        if self.rank == 0 {
-            {
-                let mut proposals = self.gvt_proposals.lock().unwrap();
-                proposals.insert((round, 0), timestamp);
-            }
-
-            let deadline = Instant::now() + Duration::from_secs(10);
-            while Instant::now() < deadline {
-                let all_proposed = {
-                    let proposals = self.gvt_proposals.lock().unwrap();
-                    (0..self.size).all(|r| proposals.contains_key(&(round, r as i32)))
-                };
-
-                if all_proposed {
-                    break;
-                }
-                thread::sleep(Duration::from_millis(1));
-            }
-
-            let min_tick = {
-                let proposals = self.gvt_proposals.lock().unwrap();
-                let mut m = timestamp;
-                for r in 0..self.size {
-                    if let Some(&t) = proposals.get(&(round, r as i32)) {
-                        if t < m {
-                            m = t;
-                        }
-                    }
-                }
-                m
-            };
-
-            // Broadcast reduced min to all ranks
-            let mut payload = Vec::new();
-            payload.extend_from_slice(&round.to_be_bytes());
-            payload.extend_from_slice(&min_tick.ticks().to_be_bytes());
-            for r in 1..self.size {
-                let _ = self.send_frame_to_rank(r as i32, MSG_TYPE_GVT_REDUCED, &payload);
-            }
-
-            let mut results = self.gvt_results.lock().unwrap();
-            results.insert(round, min_tick);
-            min_tick
-        } else {
-            let mut payload = Vec::new();
-            payload.extend_from_slice(&self.rank.to_be_bytes());
-            payload.extend_from_slice(&round.to_be_bytes());
-            payload.extend_from_slice(&timestamp.ticks().to_be_bytes());
-            let _ = self.send_frame_to_rank(0, MSG_TYPE_GVT, &payload);
-
-            let deadline = Instant::now() + Duration::from_secs(10);
-            while Instant::now() < deadline {
-                let result = {
-                    let results = self.gvt_results.lock().unwrap();
-                    results.get(&round).copied()
-                };
-
-                if let Some(min_t) = result {
-                    return min_t;
-                }
-                thread::sleep(Duration::from_millis(1));
-            }
-
-            timestamp
-        }
+    fn all_reduce_min(&mut self, _timestamp: Tick) -> Tick {
+        // Inbox samples and responsive contribution RPCs do not account for
+        // messages in flight, retirement obligations or restart fencing.
+        // A listener with no configured peers is still open to remote ingress.
+        Tick::ZERO
     }
 }
 
@@ -687,5 +620,167 @@ fn handle_inbound_mpi_frame(
             res.insert(round, Tick::from_ticks(min_tick_raw));
         }
         _ => {}
+    }
+}
+
+impl MpiProcessTransport {
+    /// Diagnostic minimum of reported contributions and current local buffers.
+    ///
+    /// This is not a consistent distributed cut or a safe reclamation floor.
+    /// Traffic can arrive after a sample; retirement and restart obligations are
+    /// not included. Never pass this value to fossil collection. The scheduler
+    /// trait deliberately returns ZERO until those obligations are proved.
+    pub fn reduce_reported_minimum(&mut self, timestamp: Tick) -> Tick {
+        let timestamp = self
+            .inboxes
+            .lock()
+            .unwrap()
+            .values()
+            .flatten()
+            .filter_map(|message| match message {
+                PdesMessage::Event(event) => Some(event.tick),
+                PdesMessage::Null(_) => None,
+            })
+            .fold(timestamp, Tick::min);
+        if self.size <= 1 {
+            return timestamp;
+        }
+
+        let round = self.gvt_round;
+        self.gvt_round += 1;
+
+        if self.rank == 0 {
+            {
+                let mut proposals = self.gvt_proposals.lock().unwrap();
+                proposals.insert((round, 0), timestamp);
+            }
+
+            let deadline = Instant::now() + Duration::from_secs(10);
+            while Instant::now() < deadline {
+                let all_proposed = {
+                    let proposals = self.gvt_proposals.lock().unwrap();
+                    (0..self.size).all(|r| proposals.contains_key(&(round, r as i32)))
+                };
+
+                if all_proposed {
+                    break;
+                }
+                thread::sleep(Duration::from_millis(1));
+            }
+
+            let min_tick = {
+                let mut proposals = self.gvt_proposals.lock().unwrap();
+                (0..self.size).fold(timestamp, |minimum, rank| {
+                    minimum.min(
+                        proposals
+                            .remove(&(round, rank as i32))
+                            .unwrap_or(Tick::ZERO),
+                    )
+                })
+            };
+
+            // Broadcast reduced min to all ranks
+            let mut payload = Vec::new();
+            payload.extend_from_slice(&round.to_be_bytes());
+            payload.extend_from_slice(&min_tick.ticks().to_be_bytes());
+            for r in 1..self.size {
+                let _ = self.send_frame_to_rank(r as i32, MSG_TYPE_GVT_REDUCED, &payload);
+            }
+
+            min_tick
+        } else {
+            let mut payload = Vec::new();
+            payload.extend_from_slice(&self.rank.to_be_bytes());
+            payload.extend_from_slice(&round.to_be_bytes());
+            payload.extend_from_slice(&timestamp.ticks().to_be_bytes());
+            let _ = self.send_frame_to_rank(0, MSG_TYPE_GVT, &payload);
+
+            let deadline = Instant::now() + Duration::from_secs(10);
+            while Instant::now() < deadline {
+                let result = {
+                    let mut results = self.gvt_results.lock().unwrap();
+                    results.remove(&round)
+                };
+
+                if let Some(min_t) = result {
+                    return min_t;
+                }
+                thread::sleep(Duration::from_millis(1));
+            }
+
+            // Without the coordinator decision there is no proven positive floor.
+            Tick::ZERO
+        }
+    }
+}
+
+#[cfg(test)]
+mod connection_regressions {
+    use super::*;
+
+    #[test]
+    fn missing_rendezvous_peer_times_out_without_inventing_an_address() {
+        let session = format!(
+            "missing_peer_{}_{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        );
+        let transport = MpiProcessTransport::new(
+            0,
+            1,
+            vec![MpiRankAssignment {
+                rank: 0,
+                lp_id: LpId(0),
+            }],
+            &session,
+        )
+        .unwrap();
+        let missing_rank = i32::MIN;
+        assert!(resolve_peer_addr_from_env(missing_rank).is_none());
+        assert!(!rendezvous_file_path(&transport.rendezvous_dir, &session, missing_rank).exists());
+        let started = Instant::now();
+        assert!(matches!(
+            transport.resolve_peer_addr(missing_rank),
+            Err(TransportError::UnknownLogicalProcess(LpId(0)))
+        ));
+        assert!(started.elapsed() >= Duration::from_secs(4));
+    }
+
+    #[test]
+    fn eof_after_partial_frame_preserves_prior_complete_frame() {
+        let transport = MpiProcessTransport::new(
+            0,
+            1,
+            vec![MpiRankAssignment {
+                rank: 0,
+                lp_id: LpId(0),
+            }],
+            &format!("partial_eof_{}", std::process::id()),
+        )
+        .unwrap();
+        let mut stream = TcpStream::connect(transport.bound_addr).unwrap();
+        // A complete barrier followed by a truncated frame and orderly EOF.
+        let mut wire = 13u32.to_be_bytes().to_vec();
+        wire.push(MSG_TYPE_BARRIER);
+        wire.extend_from_slice(&7i32.to_be_bytes());
+        wire.extend_from_slice(&42u64.to_be_bytes());
+        wire.extend_from_slice(&20u32.to_be_bytes());
+        wire.push(MSG_TYPE_EVENT);
+        stream.write_all(&wire).unwrap();
+        stream.shutdown(std::net::Shutdown::Write).unwrap();
+        let deadline = Instant::now() + Duration::from_secs(5);
+        while !transport.barrier_signals.lock().unwrap().contains(&(42, 7)) {
+            assert!(Instant::now() < deadline, "complete frame lost at EOF");
+            thread::yield_now();
+        }
+        assert!(transport
+            .inboxes
+            .lock()
+            .unwrap()
+            .values()
+            .all(VecDeque::is_empty));
     }
 }

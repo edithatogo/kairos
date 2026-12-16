@@ -6,8 +6,14 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 PINS = {
+    'undici': ('8.12.3', 'sha512-+fdndUTwBP86cVjihTp21hZHo7d6oj1c/47XPA3lL8mM0XHs+C4EkcjmgRsFnFk2f/UONGDy9ItBItmXsLOQHw=='),
+    'zod': ('4.6.7', 'sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg=='),
     "source-map-js": ("1.2.2", "sha512-KGj/8Y43x35aZVDtt+J4mK1hoLGHULMYfSkODJNQjNDC3oW1PqPoxMwo0pLUsWM/UEGzON/NxeHywEfNXNP3Vw=="),
-    "postcss-selector-parser": ("7.1.6", "sha512-7qASPzhKF2l2KLboRZux8CCTRMdGiV08vWmyKzPz22qZ7ZjQBOeY7rNzNoCLSUiftJ7HUq0GERHmxw/t0dCdMw=="),
+    "postcss-selector-parser": ('7.1.7', 'sha512-wWBro/7hJ40ye6TPiXkUQoXKCw23xSsjriUvqd7Uls9Sso3oLiON1flc18cCdnjgCRXw4fBVqUJJeOdDTh3P3g=='),
+    'vite': ('8.3.5', 'sha512-z1YpjieJ9g0ebTmQpLBv/oq9E3F9EIlOe+7LahW8SrE3LTiG3udBRUXQOlYXP9b+IC2q2phHeVxj9xGlw34OEQ=='),
+    'vitest': ('5.0.5', 'sha512-cPODOMF8YnkiiYtDdHo6n4wWmBrOBBbOIYH2d33M4l3CdNn72h+qMmO6uXffUN6A5AZFXNND/d+krS9mgkXRfg=='),
+    'dompurify': ('3.4.17', 'sha512-B/pSlYVHQ58kqISD/yDjuJ1yfzI34m1gF4lAod2bwSRhiN4K5Cl3H8Af7hqB2PmTL911tdEudnnXn5FnhRoz0w=='),
+    'katex': ('0.19.1', 'sha512-jG8uKntjSEcm2EpQOh0XturpPuuC9r3Sq5HLHdsFdWZT27E672SF19QEi+of0/YeOy15lDgRhKvr5614uRrEfA=='),
 }
 
 
@@ -31,16 +37,35 @@ class DependencyAdvisoryPinTests(unittest.TestCase):
         for file in ("website/package-lock.json", "bindings/typescript/package-lock.json"):
             with self.subTest(file=file):
                 verify_records(json.loads((ROOT / file).read_text()), "source-map-js")
+                verify_records(json.loads((ROOT / file).read_text()), 'vite')
+        binding = json.loads((ROOT / 'bindings/typescript/package-lock.json').read_text())
+        verify_records(binding, 'vitest')
+        self.assertEqual(binding['packages']['node_modules/@vitest/mocker']['version'], '5.0.5')
+        template = json.loads((ROOT / 'templates/bindings/typescript/package.json').read_text())
+        self.assertEqual(template['devDependencies']['vite'], '8.3.5')
+        self.assertEqual(template['devDependencies']['vitest'], '5.0.5')
+        docs = json.loads((ROOT / 'tools/docs-quality-node-tools/package-lock.json').read_text())
+        verify_records(docs, 'dompurify')
+        verify_records(docs, 'katex')
+        verify_records(docs, 'zod')
+        website = json.loads((ROOT / 'website/package-lock.json').read_text())
+        verify_records(website, 'zod')
+        verify_records(website, 'undici')
+        bootstrap = json.loads((ROOT / 'scripts/bootstrap-node-tools/package-lock.json').read_text())
+        verify_records(bootstrap, 'undici')
+        # Upgrade through the consumer-supported chain, never a forced Zod 4 override.
+        self.assertEqual(docs['packages']['node_modules/puppeteer']['version'], '25.16.0')
+        self.assertEqual(docs['packages']['node_modules/chromium-bidi']['dependencies']['zod'], '^4.6.5')
 
     def test_fixed_website_parser_and_reviewed_consumer_override(self):
         lock = json.loads((ROOT / "website/package-lock.json").read_text())
         manifest = json.loads((ROOT / "website/package.json").read_text())
         verify_records(lock, "postcss-selector-parser")
-        self.assertEqual(manifest["overrides"]["@expressive-code/core"]["postcss-nested"], "8.0.1")
-        self.assertEqual(manifest["overrides"]["postcss-selector-parser"], "7.1.6")
+        self.assertEqual(manifest["overrides"]["@expressive-code/core"]["postcss-nested"], "9.0.1")
+        self.assertEqual(manifest["overrides"]["postcss-selector-parser"], "7.1.7")
         self.assertEqual(manifest["overrides"]["source-map-js"], "1.2.2")
-        self.assertEqual(lock["packages"]["node_modules/postcss-nested"]["version"], "8.0.1")
-        self.assertEqual(lock["packages"]["node_modules/postcss-nested"]["dependencies"]["postcss-selector-parser"], "^7.1.4")
+        self.assertEqual(lock["packages"]["node_modules/postcss-nested"]["version"], "9.0.1")
+        self.assertEqual(lock["packages"]["node_modules/postcss-nested"]["dependencies"]["postcss-selector-parser"], "^7.1.7")
 
     def test_oracle_rejects_stale_missing_bundled_or_tampered_record(self):
         for package, (version, integrity) in PINS.items():
@@ -69,13 +94,25 @@ class DependencyAdvisoryPinTests(unittest.TestCase):
                 verify_records(doc, package)
 
     def test_docs_ci_requires_pin_test_before_install_and_audit(self):
-        workflow = (ROOT / ".github/workflows/docs-quality.yml").read_text()
-        self.assertIn("      - 'tests/test_dependency_advisory_pins.py'", workflow)
-        command = "python3 -m unittest discover -s tests -p test_dependency_advisory_pins.py -v"
-        self.assertIn(command, workflow)
-        self.assertLess(workflow.index(command), workflow.index("npm ci --prefix website"))
-        self.assertLess(workflow.index(command), workflow.index("npm audit --prefix website --audit-level=moderate"))
-        self.assertNotIn("continue-on-error", workflow)
+        for name in ['docs-quality.yml', 'docs.yml']:
+            with self.subTest(workflow=name):
+                workflow = (ROOT / '.github/workflows' / name).read_text()
+                if name == 'docs-quality.yml':
+                    self.assertIn("--exclude-path '(^|/)node_modules/'", workflow)
+                    self.assertIn("'./*.md' './docs/**/*.md' './website/**/*.md'", workflow)
+                    paths = workflow.split('  pull_request:', 1)[1].split('  push:', 1)[0]
+                    for source in ['scripts/prepare_mermaid_runtime.mjs', 'tests/mermaid-runtime.test.mjs']:
+                        self.assertIn("      - '" + source + "'", paths)
+                if name == 'docs.yml':
+                    self.assertIn('  pull_request:', workflow)
+                    self.assertIn("if: github.ref == 'refs/heads/main'", workflow)
+                command = "python3 -m unittest discover -s tests -p test_dependency_advisory_pins.py -v"
+                self.assertIn(command, workflow)
+                self.assertIn('dependency-pin-tests.log', workflow)
+                self.assertIn('sha256sum tests/test_dependency_advisory_pins.py website/package-lock.json', workflow)
+                self.assertLess(workflow.index(command), workflow.index("npm ci --prefix website"))
+                self.assertLess(workflow.index(command), workflow.index("npm audit --prefix website --audit-level=moderate"))
+                self.assertNotIn("continue-on-error", workflow)
 
 
 if __name__ == "__main__":

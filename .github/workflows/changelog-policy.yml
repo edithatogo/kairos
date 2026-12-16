@@ -29,6 +29,11 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.15.2"
+      - name: Verify repository-local Python 3.15.2
+        run: python scripts/python_runtime.py --github
       - name: Check that public release surface edits update CHANGELOG.md
         shell: bash
         env:
@@ -44,7 +49,7 @@ jobs:
           head="$HEAD_SHA"
           changed="$(git diff --name-only "$base" "$head")"
           public_changed="$(printf '%s\n' "$changed" | awk '/^(crates\/kairo-ecs-(types|core|state|rng|ffi)|include\/|bindings\/(python|r|julia|typescript|csharp|go)|schemas\/arrow\/|conformance\/fixtures\/|docs\/release\/|\.github\/workflows\/)/')"
-          if [ -n "$public_changed" ] && ! printf '%s\n' "$changed" | grep -qx 'CHANGELOG.md'; then
+          if [ -n "$public_changed" ] && ! printf '%s\n' "$changed" | grep -x 'CHANGELOG.md' > /dev/null; then
             echo "Public release surface changed without CHANGELOG.md"
             exit 1
           fi

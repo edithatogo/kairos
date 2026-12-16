@@ -12,13 +12,17 @@ import subprocess
 
 ROOT = Path(__file__).resolve().parents[2]
 
-# These hashes bind the reviewed bootstrap candidate files; its source base is ad3379dade50ece748eec3f47e85aa56605beec7.
+# These hashes bind the reviewed bootstrap files. The preparer adds explicit level-9
+# compression for Python 3.15; its generated artifact still matches the existing lock.
+# The 24 October dependency amendment qualifies Undici 8.12.3 with new exact
+# source digests; SOURCE_COMMIT retains the initial reviewed baseline reference.
 # The receipt records the actual execution commit separately.
+# 29 October frontier: ip-address 10.7.5 and selector parser 7.1.7; no audit exceptions.
 EXPECTED_SOURCE_SHA256 = {
-    "scripts/bootstrap-node-tools/package.json": "f8517b245bd1abb7882faa4368c929d8f2cd8344dadf217b564ac1065bb0480f",
-    "scripts/bootstrap-node-tools/package-lock.json": "758ec4b68464cafe2e9835ceaee219375fd956b33d59367027ffaec447f8e913",
-    "scripts/bootstrap-node-tools/prepare_npm_cli.py": "0cee106407770720eccc23a589eeb71b9f30e27ce698935f0acce30218488f50",
-    "scripts/bootstrap-node-tools/validate_npm_cli.mjs": "1a036da08b4172810610c5cc68f484452acd812c6c43ee4c75eaee0a012d7472",
+    "scripts/bootstrap-node-tools/package.json": "efca2e4b65e6f56a60770190d3b1881852bd1b516fb5190e85b3a718cefb5aa4",
+    "scripts/bootstrap-node-tools/package-lock.json": "bda387a665fc76114e7ea5388fbe9f14743cbdda5d8d41fd15f0d7d87103bc05",
+    "scripts/bootstrap-node-tools/prepare_npm_cli.py": "8933ba3441b7f1a1ac4a5096642ae3fce3f81c685e555893d854f43dbb6287da",
+    "scripts/bootstrap-node-tools/validate_npm_cli.mjs": "4d9128fac152b8fea8b523889542a0cdafca174cfa5ec4fd68606ab7e632b3e4",
 }
 EXPECTED_NPM_CLI_SHA256 = "8e5f6f3429f8cdbe693cdc29904e9d5a7b127a494bd15c804bd54c7403bfcbe7"
 SOURCE_COMMIT = "ad3379dade50ece748eec3f47e85aa56605beec7"
@@ -117,6 +121,7 @@ def run_gate(root, output, *, node_path, node_sha256, _execute=subprocess.run,
         "classification": "failed",
         "cwd": str(root),
         "reviewed_source_reference_commit": SOURCE_COMMIT,
+        "source_binding_amendment": "2026-10-24: Undici 8.12.3; exact source hashes below supersede the baseline digests",
         "started_at": datetime.now(timezone.utc).isoformat(),
         "checks": [],
         "raw_audit": {"status": "not_executed"},
@@ -170,7 +175,7 @@ def run_gate(root, output, *, node_path, node_sha256, _execute=subprocess.run,
             if code != 0 or stderr:
                 raise ValueError("preflight failed: " + label)
             receipt[label] = stdout.strip()
-        if receipt["npm-version"] != "12.1.0":
+        if receipt["npm-version"] != "12.2.1":
             raise ValueError("npm version differs")
         stdout, stderr, code = command([
             node, str(npm), "audit", "--prefix", "scripts/bootstrap-node-tools", "--json",

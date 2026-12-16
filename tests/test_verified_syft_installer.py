@@ -36,19 +36,19 @@ class VerifiedSyftInstallerTests(unittest.TestCase):
         root = Path(__file__).resolve().parents[1] / "scripts/supply_chain"
         linux = root / "syft-linux-verifier.lock"
         darwin = root / "syft-darwin-verifier.lock"
-        self.assertEqual(syft.sha256_file(linux), "e8c2913539b2dc4260ef8611e1f21daa56efbdf8b55199c34882808aecd6acea")
-        self.assertEqual(syft.sha256_file(darwin), "bc22323572381258237ff65529b55f37387a3bdfddf1ccf82305d41443ddacf2")
+        self.assertEqual(syft.sha256_file(linux), "55ce82fcf34e989de6a273b31f5d2b781f42ea5a8fc9fb3561dede86a15c16ea")
+        self.assertEqual(syft.sha256_file(darwin), "97dfe508ed80ca0ce8af3da9af4627d9702a10f28aec4b99385b5cf7a6620693")
         for target in (syft.detect_target("Linux", "x86_64"), syft.detect_target("Darwin", "arm64")):
             path, raw = syft.validate_lock(target, root)
             self.assertTrue(path.is_file())
-            self.assertIn(b"sigstore==4.5.0", raw)
+            self.assertIn(b"sigstore==4.5.1", raw)
             self.assertIn(b"pypi-attestations==0.0.30", raw)
 
     def test_lock_digest_and_rows_fail_closed(self):
         target = syft.detect_target("Darwin", "arm64")
         with tempfile.TemporaryDirectory() as temporary:
             lock_dir = Path(temporary).resolve()
-            (lock_dir / target["verifier_lock"]).write_text("sigstore==4.5.0 --hash=sha256:" + "0" * 64 + "\n", encoding="utf-8")
+            (lock_dir / target["verifier_lock"]).write_text("sigstore==4.5.1 --hash=sha256:" + "0" * 64 + "\n", encoding="utf-8")
             with self.assertRaisesRegex(RuntimeError, "lock digest mismatch"):
                 syft.validate_lock(target, lock_dir)
             target["verifier_lock_sha256"] = syft.sha256_file(lock_dir / target["verifier_lock"])
@@ -348,11 +348,12 @@ class VerifiedSyftInstallerTests(unittest.TestCase):
             captured = []
             def execute(argv, **kwargs):
                 captured.append((argv, kwargs["env"]))
-                if "-m" in argv and "venv" in argv:
-                    venv_python = Path(argv[-1]) / "bin" / "python"
-                    venv_python.parent.mkdir(parents=True)
-                    venv_python.symlink_to(sys.executable)
-                if len(argv) > 1 and Path(argv[1]).name == "pip-config-audit.py":
+                # Exercise the real fresh verifier environment used by the
+                # installer. A bare symlink borrows ambient pip and does not
+                # model venv/ensurepip behavior on the selected interpreter.
+                if ("-m" in argv and "venv" in argv) or (
+                    len(argv) > 1 and Path(argv[1]).name == "pip-config-audit.py"
+                ):
                     return syft.run_bounded_command(argv, cwd=kwargs["cwd"], env=kwargs["env"],
                                                     timeout=kwargs["timeout"], log_path=kwargs["log_path"])
                 syft.safe_write(kwargs["log_path"], b"fixture output\n")
@@ -360,7 +361,15 @@ class VerifiedSyftInstallerTests(unittest.TestCase):
             installer.execute_process = execute
             lock = root / "retained.lock"
             lock.write_bytes(b"locked requirements\n")
-            installer._install_verifier(lock)
+            verifier_python = installer._install_verifier(lock)
+            identity = subprocess.run(
+                [str(verifier_python), "-c", "import json, pip, sys; print(json.dumps({'prefix': sys.prefix, 'pip': pip.__file__}))"],
+                env=installer._minimal_env(), capture_output=True, text=True, check=True, timeout=30,
+            )
+            observed = json.loads(identity.stdout)
+            verifier = output / "verifier"
+            self.assertEqual(Path(observed["prefix"]).resolve(), verifier.resolve())
+            self.assertTrue(Path(observed["pip"]).resolve().is_relative_to(verifier.resolve()))
             audit_index = next(i for i, pair in enumerate(captured) if Path(pair[0][1]).name == "pip-config-audit.py")
             install_index = next(i for i, pair in enumerate(captured) if "install" in pair[0])
             self.assertLess(audit_index, install_index)
@@ -441,7 +450,7 @@ class VerifiedSyftInstallerTests(unittest.TestCase):
             for value in ("--cert-identity", syft.CERT_IDENTITY, "--sha", syft.RELEASE_COMMIT,
                           "--repository", syft.REPOSITORY, "--ref", syft.WORKFLOW_REF, str(checksums)):
                 self.assertIn(value, args)
-            # Sigstore 4.5.0 verify-github hardcodes this issuer; it has no issuer flag.
+            # Sigstore 4.5.1 verify-github hardcodes this issuer; it has no issuer flag.
             self.assertEqual(syft.OIDC_ISSUER, "https://token.actions.githubusercontent.com")
             self.assertNotIn("--cert-oidc-issuer", args)
             self.assertEqual(len(captured), 1)

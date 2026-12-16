@@ -2,9 +2,20 @@ name: docs
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 on:
+  pull_request:
+    paths:
+      - '.github/workflows/docs.yml'
+      - 'scripts/python_runtime.py'
+      - 'tests/test_dependency_advisory_pins.py'
+      - 'tests/test_website*cache*.py'
+      - 'scripts/bootstrap-node-tools/apply_http_cache_fix.py'
+      - 'conductor/**'
+      - 'docs/**'
+      - 'website/**'
+      - '*.md'
   push:
     branches: [main]
   workflow_dispatch:
@@ -20,9 +31,14 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.15.2"
+      - name: Verify repository-local Python 3.15.2
+        run: python scripts/python_runtime.py --github
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: '24.22.0'
+          node-version: '26.13.1'
       - name: Build docs
         env:
           PYTHONDONTWRITEBYTECODE: '1'
@@ -34,13 +50,14 @@ jobs:
           test -f tests/test_website_http_cache_patch.py
           test -f tests/test_website_cache_evidence.py
           python3 -m unittest discover -s tests -p 'test_website*cache*.py' -v > artifacts/website-cache-security/adapter-tests.log 2>&1
+          python3 -m unittest discover -s tests -p test_dependency_advisory_pins.py -v > artifacts/website-cache-security/dependency-pin-tests.log 2>&1
           npm ci --prefix website > artifacts/website-cache-security/install.log 2>&1
           npm audit --prefix website --audit-level=moderate --json > artifacts/website-cache-security/raw-audit.json
           node tests/http-cache-security-regression.mjs website/node_modules/http-cache-semantics/index.js --expect-vulnerable > artifacts/website-cache-security/negative-control.log
           python3 website/scripts/apply_http_cache_fix.py website/node_modules > artifacts/website-cache-security/mitigation.log
           node tests/http-cache-security-regression.mjs website/node_modules/http-cache-semantics/index.js > artifacts/website-cache-security/regression.log
           printf '%s\n' "$GITHUB_SHA" > artifacts/website-cache-security/source-commit.txt
-          sha256sum website/package-lock.json website/scripts/apply_http_cache_fix.py scripts/bootstrap-node-tools/apply_http_cache_fix.py tests/http-cache-security-regression.mjs tests/test_website_http_cache_patch.py tests/fixtures/http-cache-semantics-4.3.0.tgz website/node_modules/http-cache-semantics/index.js website/scripts/verify_cache_security_evidence.py tests/test_website_cache_evidence.py > artifacts/website-cache-security/SHA256SUMS
+          sha256sum tests/test_dependency_advisory_pins.py website/package-lock.json website/scripts/apply_http_cache_fix.py scripts/bootstrap-node-tools/apply_http_cache_fix.py tests/http-cache-security-regression.mjs tests/test_website_http_cache_patch.py tests/fixtures/http-cache-semantics-4.3.0.tgz website/node_modules/http-cache-semantics/index.js website/scripts/verify_cache_security_evidence.py tests/test_website_cache_evidence.py > artifacts/website-cache-security/SHA256SUMS
           mkdir -p artifacts/website-cache-security/http-cache-semantics
           cp website/node_modules/http-cache-semantics/index.js website/node_modules/http-cache-semantics/package.json website/node_modules/http-cache-semantics/LICENSE artifacts/website-cache-security/http-cache-semantics/
           python3 website/scripts/verify_cache_security_evidence.py artifacts/website-cache-security

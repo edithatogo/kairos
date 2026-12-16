@@ -53,9 +53,38 @@ jobs:
           [[ "$GITHUB_REF" == refs/heads/main ]]
           [[ "$DRY_RUN" == true ]]
           [[ "$PROFILE" == legacy-source-inventory || "$PROFILE" == actual-package-archives ]]
+  dependency-scan:
+    name: Check locked Rust dependencies before evidence preparation
+    needs: validate-profile
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Inventory exact locked Rust dependencies
+        uses: edithatogo/repository-standards/.github/actions/cargo-lock-sbom@bc76f1fbe0fa87a1371eadc06b08f54b48c623f7
+        with:
+          lockfile: Cargo.lock
+          output: .grype/kairos.dependencies.cdx.json
+          name: kairos
+          source-sha: ${{ github.sha }}
+      - name: Scan resolved Rust dependencies with Grype
+        uses: edithatogo/repository-standards/.github/actions/grype-scan@bc76f1fbe0fa87a1371eadc06b08f54b48c623f7
+        with:
+          sbom: .grype/kairos.dependencies.cdx.json
+          mode: enforce
+          severity-cutoff: critical
+          artifact-name: grype-kairos-release
+          output-directory: .grype/release-report
+          source-sha: ${{ github.sha }}
+
   actual-archive-preparation:
     name: Verify retained actual package archives
-    needs: validate-profile
+    needs: [validate-profile, dependency-scan]
     if: inputs.profile == 'actual-package-archives' && github.repository == 'edithatogo/kairos' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
@@ -78,17 +107,19 @@ jobs:
           ref: ${{ github.workflow_sha }}
           fetch-depth: 1
           persist-credentials: false
-      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: '3.14.8'
+          python-version: "3.15.2"
           architecture: x64
+      - name: Verify repository-local Python 3.15.2
+        run: python scripts/python_runtime.py --github
       - name: Require native Linux and pinned Python
         shell: bash
         run: |
           set -euo pipefail
           [[ "$(uname -s)" == Linux ]]
           [[ "$(uname -m)" == x86_64 ]]
-          python3 -B -c 'import sys; assert sys.version_info[:3] == (3, 14, 8), sys.version'
+          python3 -B -c 'import sys; assert sys.version_info[:3] == (3, 15, 2), sys.version'
       - name: Retain explicit bounded dispatch inputs
         shell: bash
         env:
@@ -163,7 +194,7 @@ jobs:
 
   release-dry-run:
     name: release-dry-run
-    needs: validate-profile
+    needs: [validate-profile, dependency-scan]
     if: inputs.profile == 'legacy-source-inventory'
     permissions:
       contents: read # Preserve the legacy source inventory and release evidence gate.
@@ -172,32 +203,43 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Install Rust 1.99.0
+      - name: Install Python build tools
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.15.2"
+      - name: Verify repository-local Python 3.15.2
+        run: python scripts/python_runtime.py --github
+      - name: Install Rust 1.99.1
         run: |
-          rustup toolchain install 1.99.0 --profile minimal
-      - name: Bind Rust 1.99.0 tools
+          rustup toolchain install 1.99.1 --profile minimal
+      - name: Bind Rust 1.99.1 tools
         shell: bash
         run: |
-          task_rustc="$(rustup which --toolchain 1.99.0 rustc)"
+          task_rustc="$(rustup which --toolchain 1.99.1 rustc)"
           task_bin="$(dirname "$task_rustc")"
-          task_cargo="$(rustup which --toolchain 1.99.0 cargo)"
-          task_rustdoc="$(rustup which --toolchain 1.99.0 rustdoc)"
-          "$task_cargo" -V | grep -E '^cargo 1\.99\.0 '
-          "$task_rustc" -V | grep -E '^rustc 1\.99\.0 '
-          "$task_rustdoc" -V | grep -E '^rustdoc 1\.99\.0 '
-          printf '%s\n' "PATH=$task_bin:$PATH" 'RUSTUP_TOOLCHAIN=1.99.0' "RUSTC=$task_rustc" "RUSTDOC=$task_rustdoc" >> "$GITHUB_ENV"
-      - name: Install Python build tools
-        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
-        with:
-          python-version: '3.14.8'
+          task_cargo="$(rustup which --toolchain 1.99.1 cargo)"
+          task_rustdoc="$(rustup which --toolchain 1.99.1 rustdoc)"
+          "$task_cargo" -V | grep -E '^cargo 1\.99\.1 '
+          "$task_rustc" -V | grep -E '^rustc 1\.99\.1 '
+          "$task_rustdoc" -V | grep -E '^rustdoc 1\.99\.1 '
+          printf '%s\n' "PATH=$task_bin:$PATH" 'RUSTUP_TOOLCHAIN=1.99.1' "RUSTC=$task_rustc" "RUSTDOC=$task_rustdoc" >> "$GITHUB_ENV"
       - name: Install Node LTS
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: '24.22.0'
+          node-version: '26.13.1'
       - name: Install .NET
-        uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          dotnet-version: '10.0.402'
+          dotnet-version: '10.0.404'
+      - name: Install native MPI build prerequisites
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y libopenmpi-dev openmpi-bin libclang-dev
+          mpiexec --version
+      - name: Prepare pinned HDF5 library
+        run: bash scripts/prepare-hdf5-ci.sh
+      - name: Prepare pinned ADIOS2 library
+        run: bash scripts/prepare-adios2-ci.sh
       - name: Validate release checklist
         env:
           DRY_RUN: ${{ github.event.inputs.dry_run }}
@@ -218,8 +260,13 @@ jobs:
           cargo metadata --no-deps --format-version 1 >/dev/null
           python packaging/scripts/build_release_manifest.py --check
           cargo test --workspace --all-features --no-run
-          cargo package --allow-dirty --workspace
-          cargo publish --dry-run --workspace
+          package_sources=(
+            --config 'patch.crates-io.kairo-ecs-adios2.path = "crates/kairo-ecs-adios2"'
+            --config 'patch.crates-io.kairo-ecs-arrow.path = "crates/kairo-ecs-arrow"'
+            --config 'patch.crates-io.kairo-ecs-arrow-ffi.path = "crates/kairo-ecs-arrow-ffi"'
+          )
+          cargo package --allow-dirty --workspace "${package_sources[@]}"
+          cargo publish --dry-run --workspace "${package_sources[@]}"
       - name: Build release manifest
         env:
           RELEASE_VERSION: ${{ github.event.inputs.version }}

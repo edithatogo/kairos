@@ -11,7 +11,11 @@ Inputs: current source, accepted simulation contracts, representative synthetic 
 ## Ownership and dependencies
 
 Dependencies: 04, 62, 63.
-Owned implementation surfaces (prospective, require per-packet claims): crates/kairo-ecs-arrow/, crates/kairo-ecs-ffi/, bindings/, schemas/arrow/. Coordinator owns dependency manifests and consumer/CI/docs updates only with existing owner handoff. Blocked paths: scheduler/RNG/clinical semantics, unrelated tracks and active leases. Parallel-safe work: disjoint read-only review; shared manifest/FFI/registry writers serialize.
+Owned implementation surfaces (prospective, require per-packet claims): crates/kairo-ecs-arrow/, crates/kairo-ecs-ffi/, bindings/, schemas/arrow/. Coordinator owns dependency manifests and consumer/CI/docs updates only with existing owner handoff.
+
+## Blocked paths
+
+Scheduler/RNG/clinical semantics, unrelated tracks and active leases. Parallel-safe work: disjoint read-only review; shared manifest/FFI/registry writers serialize. No implicit CI/publishing permission.
 
 Maturity: planned experimental alpha replacement; no implementation qualified.
 
@@ -41,7 +45,7 @@ Validate join keys/cardinality before joins; missing references follow an explic
 
 Use unique run output directories, staged parts, final renames and manifest-last publication. Readers require a completed manifest and valid hashes. Do not overwrite completed runs. Persist checkpoint-to-trace partition boundary (replication ID, part ID and sequence watermark) so resume neither loses nor duplicates records. Test process interruption before/after part and manifest publication. Parquet telemetry alone is not a simulation checkpoint. Rollback is code/pin rollback with a fresh output directory; old output is not silently reinterpreted.
 
-## Acceptance and release implications
+## Release implications
 
 Success means deleting generic bespoke machinery, not accumulating adapters. Record before/after non-generated maintained code, duplicate routines, dependency/build/binary costs and retained exceptions; do not game line counts or count generated dependencies as owned code. Preserve meaningful behavioural tests while removing tests of obsolete encodings. Require independently read Parquet/IPC, populated FFI, exact replay, statistical oracles, restart recovery and bounded-memory evidence. No fresh performance/zero-copy claim without raw receipts.
 
@@ -64,4 +68,8 @@ Record command, cwd, commit, toolchain, exact dependency/features, seed/input ha
 
 ## Dependency sequencing refinement — 22 October 2026
 
-Tracks 93 sha2, 94 tempfile and 96 proptest are prerequisites before runtime migration. Read-only shared inventory may start first. These tracks qualify existing retained consumers/primitives; Polars still owns real format migration and full process-interruption/durability/replay acceptance. Do not repair the obsolete pseudo-Parquet format or introduce a permanent legacy backend.
+Track 70 starts with Phase 0 inventory and migration-boundary decisions; Tracks 93/94/96 are not blanket entry or runtime-migration prerequisites. For each digest, staging or property-test target, record its path, owner and disposition: removed by Polars, retained and required for a named migration task, or independent. Before dispatching an affected task, record the exact prerequisite task/receipt and acceptance oracle in the owning plan and dispatch packet (and the CareOps task graph where representable). Unresolved required work blocks that task only; unrelated migration work may proceed under existing ownership and contract gates. Do not retrofit code scheduled for deletion. If no targets remain, record a reviewed scope-elimination decision without claiming adoption. Required integrity, durability, interoperability, replay and independent test evidence remain mandatory in Polars. Separate dependency tracks and current owner handoffs remain in force.
+
+## CareOps-Sim impact and opportunity review
+
+Closeout includes the [lightweight downstream review](../../dependency-value-policy.md#careops-sim-impact-and-opportunity-review). Kairos supplies its accepted immutable receipt; the CareOps-Sim coordinator and consumer owner record implications, worthwhile opportunities and one of the four outcomes in `conductor/dependency-handoffs.json`, keyed by `owner_track: 70-polars-native-data-processing`. Reuse existing consumer tracks; no automatic direct dependency or duplicate implementation track. For already accepted phases this is downstream follow-through, not reopening or changing historical acceptance. Review remains pending until evidenced separately from implementation.

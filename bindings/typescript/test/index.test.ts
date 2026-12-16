@@ -5,6 +5,8 @@ import {
   EVENT_LOG_SCHEMA_NAME,
   EVENT_LOG_SCHEMA_VERSION,
   NativeWasmNotConfiguredError,
+  SchedulerFacade,
+  UnsupportedCoreError,
   PACKAGE_NAME,
   TimeTravelInspectorClient,
   WasmBridgeLoader,
@@ -24,13 +26,17 @@ describe("binding surface", () => {
 
     expect(PACKAGE_NAME).toBe("@kairo-ecs/typescript");
     expect(BINDING_KIND).toBe("typescript-wasm");
-    expect(EVENT_LOG_SCHEMA_VERSION).toBe(1);
+    expect(EVENT_LOG_SCHEMA_NAME).toBe("kairo_ecs.event_log.v2");
+    expect(EVENT_LOG_SCHEMA_VERSION).toBe(2);
     expect(EVENT_LOG_FIELDS.map(([name, dataType, nullable]) => [name, dataType, nullable])).toEqual([
       ["schema_version", "UInt16", false],
       ["run_id", "Utf8", false],
-      ["event_id", "FixedSizeBinary(12)", false],
-      ["entity_id", "FixedSizeBinary(12)", true],
-      ["time_ticks", "FixedSizeBinary(16)", false],
+      ["event_id_index", "UInt64", false],
+      ["event_id_gen", "UInt32", false],
+      ["entity_id_index", "UInt64", true],
+      ["entity_id_gen", "UInt32", true],
+      ["time_ticks_hi", "UInt64", false],
+      ["time_ticks_lo", "UInt64", false],
       ["time_scale", "Utf8", false],
       ["priority", "Int32", false],
       ["sequence", "UInt64", false],
@@ -50,105 +56,50 @@ describe("binding surface", () => {
   });
 });
 
-describe("scheduler facade", () => {
-  it("orders, cancels, and exports Track 04-shaped event log rows", () => {
-    const scheduler = createSchedulerFacade();
-    scheduler.scheduleAt({ timeTicks: 10n, priority: 0, eventKind: "late" });
-    const cancelled = scheduler.scheduleAt({ timeTicks: 7n, priority: 0, eventKind: "cancelled" });
-    scheduler.scheduleAt({ timeTicks: 5n, priority: 99, eventKind: "first" });
-    scheduler.scheduleAt({ timeTicks: 10n, priority: -1, eventKind: "priority" });
-    scheduler.scheduleAfter(10n, { priority: 1, eventKind: "sequence" });
-
-    expect(scheduler.cancel(999n)).toBe(false);
-    expect(scheduler.cancel(cancelled.eventId)).toBe(true);
-    expect(scheduler.cancel(cancelled.eventId)).toBe(false);
-
-    const dispatched = scheduler.runFor(4);
-    expect(dispatched.map((event) => event.eventKind)).toEqual(["first", "priority", "late", "sequence"]);
-    expect(scheduler.currentTimeTicks).toBe(10n);
-
-    const eventLog = scheduler.eventLog("run-1");
-    expect(eventLog.schema).toBe(EVENT_LOG_SCHEMA_NAME);
-    expect(eventLog.schemaVersion).toBe(EVENT_LOG_SCHEMA_VERSION);
-    expect(eventLog.fields).toEqual(EVENT_LOG_FIELDS);
-    expect(eventLog.rows.map((row) => [row.schemaVersion, row.eventKind, row.timeTicks, row.timeTicksLeHex, row.status])).toEqual([
-      [1, "first", "5", "05000000000000000000000000000000", "dispatched"],
-      [1, "cancelled", "7", "07000000000000000000000000000000", "cancelled"],
-      [1, "priority", "10", "0a000000000000000000000000000000", "dispatched"],
-      [1, "late", "10", "0a000000000000000000000000000000", "dispatched"],
-      [1, "sequence", "10", "0a000000000000000000000000000000", "dispatched"],
-    ]);
-    expect(eventLog.rows[0]?.eventIdHex.length).toBe(24);
-    expect(scheduler.cancel(dispatched[0]?.eventId ?? 0n)).toBe(false);
-    expect(roundTripArrowEventLog(eventLog)).toEqual(eventLog);
+describe("Rust-only execution policy", () => {
+  it("retires the host scheduler and synthetic inspector immediately", () => {
+    expect(() => createSchedulerFacade()).toThrow(UnsupportedCoreError);
+    expect(() => new SchedulerFacade()).toThrow(UnsupportedCoreError);
+    expect(() => new TimeTravelInspectorClient()).toThrow(UnsupportedCoreError);
+    // Prototype construction cannot expose the old execution path either.
+    const fabricated = Object.create(SchedulerFacade.prototype) as SchedulerFacade;
+    expect(() => fabricated.step()).toThrow(UnsupportedCoreError);
+    expect(() => fabricated.runFor(1)).toThrow(UnsupportedCoreError);
   });
 
-  it("drains cancellation tombstones without losing later scheduled events", () => {
-    const scheduler = createSchedulerFacade();
-    const scheduled = Array.from({ length: 4_096 }, (_, index) =>
-      scheduler.scheduleAt({ timeTicks: index + 1, eventKind: "bulk" }),
-    );
-
-    for (const event of scheduled.slice(0, 3_072)) {
-      expect(scheduler.cancel(event.eventId)).toBe(true);
-    }
-
-    const inserted = scheduler.scheduleAt({ timeTicks: 0, eventKind: "inserted" });
-    const dispatched = scheduler.runFor(1_025);
-
-    expect(dispatched).toHaveLength(1_025);
-    expect(dispatched.map((event) => event.eventId)).toEqual([
-      inserted.eventId,
-      ...scheduled.slice(3_072).map((event) => event.eventId),
-    ]);
-    expect(scheduler.snapshot().queuedEvents).toEqual([]);
-    expect(scheduler.step()).toBeNull();
-
-    const afterDrain = scheduler.scheduleAt({ timeTicks: 5_000, eventKind: "after-drain" });
-    expect(scheduler.step()?.eventId).toBe(afterDrain.eventId);
-  });
-
-  it("rejects incompatible event-log payloads", () => {
-    expect(() =>
-      roundTripArrowEventLog({
-        schema: "other" as typeof EVENT_LOG_SCHEMA_NAME,
-        schemaVersion: EVENT_LOG_SCHEMA_VERSION,
-        fields: EVENT_LOG_FIELDS,
-        rows: [],
-      }),
-    ).toThrow(/unsupported Arrow event log schema/);
-    expect(() =>
-      roundTripArrowEventLog({
-        schema: EVENT_LOG_SCHEMA_NAME,
-        schemaVersion: 2 as typeof EVENT_LOG_SCHEMA_VERSION,
-        fields: EVENT_LOG_FIELDS,
-        rows: [],
-      }),
-    ).toThrow(/unsupported Arrow event log schema version/);
-  });
-});
-
-describe("native wasm loader contract", () => {
-  it("reports not-configured until a generated loader is supplied", async () => {
+  it("requires a generated module instead of returning synthetic success", async () => {
     expect(nativeWasmStatus().status).toBe("not-configured");
+    expect(nativeWasmStatus({ load: () => ({}) }).status).toBe("configured-unverified");
     await expect(loadNativeWasm()).rejects.toThrow(NativeWasmNotConfiguredError);
-    await expect(loadNativeWasm({ load: () => ({ ok: true }) })).resolves.toEqual({ ok: true });
+    await expect(loadNativeWasm({ load: () => ({ ok: true }) })).rejects.toThrow(NativeWasmNotConfiguredError);
+    await expect(WasmBridgeLoader.loadWasmEngine()).rejects.toThrow(NativeWasmNotConfiguredError);
+    await expect(WasmBridgeLoader.loadWasmEngine({ wasmModulePath: "./does-not-exist.mjs" })).rejects.toThrow(NativeWasmNotConfiguredError);
   });
 });
 
-describe("WasmBridgeLoader and TimeTravelInspector", () => {
-  it("loads wasm engine and scrubs time-travel snapshots", async () => {
-    const client = await WasmBridgeLoader.loadWasmEngine();
-    expect(client).toBeInstanceOf(TimeTravelInspectorClient);
-    expect(client.historyLen()).toBe(1);
+describe("event-log data conversion (not engine execution)", () => {
+  it("preserves explicit exact integer data without generating engine records", () => {
+    const payload = {
+      schema: EVENT_LOG_SCHEMA_NAME,
+      schemaVersion: EVENT_LOG_SCHEMA_VERSION,
+      fields: EVENT_LOG_FIELDS,
+      rows: [{
+        schemaVersion: EVENT_LOG_SCHEMA_VERSION, runId: "data-only",
+        eventIdIndex: "18446744073709551615", eventIdGen: 3,
+        entityIdIndex: null, entityIdGen: null,
+        timeTicksHi: "1", timeTicksLo: "42", timeScale: "ticks" as const,
+        priority: -1, sequence: "9007199254740993", eventKind: "external",
+        status: "dispatched" as const, payloadRef: null,
+      }],
+    };
+    const result = roundTripArrowEventLog(payload);
+    expect(result).toEqual(payload);
+    expect(result).not.toBe(payload);
+  });
 
-    const snap = JSON.parse(client.snapshotJson()) as { cow_delta_bytes: number };
-    expect(snap.cow_delta_bytes).toBe(64);
-
-    expect(client.stepAndRecord()).toBe(true);
-    expect(client.historyLen()).toBe(2);
-
-    const inspect = JSON.parse(client.inspectTickJson(0)) as { causal_provenance: string };
-    expect(inspect.causal_provenance).toBe("event-batch-0");
+  it("rejects incompatible event-log schemas", () => {
+    const payload = { schema: EVENT_LOG_SCHEMA_NAME, schemaVersion: EVENT_LOG_SCHEMA_VERSION, fields: EVENT_LOG_FIELDS, rows: [] };
+    expect(() => roundTripArrowEventLog({ ...payload, schema: "other" as typeof EVENT_LOG_SCHEMA_NAME })).toThrow(/unsupported Arrow event log schema/);
+    expect(() => roundTripArrowEventLog({ ...payload, schemaVersion: 1 as typeof EVENT_LOG_SCHEMA_VERSION })).toThrow(/unsupported Arrow event log schema version/);
   });
 });

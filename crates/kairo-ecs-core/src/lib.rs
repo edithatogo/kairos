@@ -1,5 +1,18 @@
 #![forbid(unsafe_code)]
 
+#[cfg(feature = "checkpoint-json")]
+mod checkpoint_json;
+#[cfg(feature = "checkpoint-json")]
+pub use checkpoint_json::SchedulerCheckpointError;
+
+#[cfg(feature = "numa")]
+mod hwloc;
+#[cfg(feature = "numa")]
+pub use hwloc::{HwlocCache, HwlocCacheKind, HwlocTopology};
+
+#[cfg(all(feature = "numa", target_os = "linux"))]
+mod linux_numa;
+
 pub mod linked_entity;
 pub use linked_entity::*;
 
@@ -8,7 +21,7 @@ use std::collections::{BinaryHeap, HashSet};
 
 use kairo_ecs_types::{
     DispatchedEvent, EntityId, EventId, EventKind, ScheduleRequest, SimTime, StepOutcome,
-    TypesError,
+    TypesError, Versioned,
 };
 
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -35,6 +48,17 @@ impl PartialOrd for QueueEntry {
     }
 }
 
+/// Experimental API: copied projection of the next live event, without dispatching it.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct ScheduledEventPreview {
+    pub id: EventId,
+    pub at: SimTime,
+    pub priority: i32,
+    pub sequence: u64,
+    pub entity: Option<EntityId>,
+    pub kind: EventKind,
+}
+
 /// Deterministic single-threaded scheduler.
 #[derive(Debug, Default)]
 pub struct Scheduler {
@@ -49,13 +73,70 @@ pub struct Scheduler {
     cancelled_events: u64,
 }
 
+pub const SCHEDULER_CHECKPOINT_VERSION_V1: u16 = 1;
+
+/// Owned in-process state of a single-threaded Rust scheduler.
+#[derive(Debug)]
+pub struct SchedulerCheckpoint(Scheduler);
+
 impl Scheduler {
     pub fn new() -> Self {
         Self::default()
     }
 
+    /// Create a scheduler with space for the expected peak number of queued events.
+    ///
+    /// Cancelled entries may remain queued until pruning or compaction. The
+    /// reservation is an initial size and the scheduler can grow beyond it.
+    #[must_use]
+    pub fn with_capacity(event_capacity: usize) -> Self {
+        Self {
+            heap: BinaryHeap::with_capacity(event_capacity),
+            // Leave room for the set to reuse buckets as events are removed.
+            pending: HashSet::with_capacity(event_capacity.saturating_mul(2)),
+            ..Self::default()
+        }
+    }
+
     pub fn now(&self) -> SimTime {
         self.now
+    }
+
+    /// Capture time, pending and cancelled events, counters and next identities.
+    #[must_use]
+    pub fn checkpoint(&self) -> Versioned<SchedulerCheckpoint> {
+        Versioned::new(
+            SCHEDULER_CHECKPOINT_VERSION_V1,
+            SchedulerCheckpoint(self.copy_state()),
+        )
+    }
+
+    /// Create an independent scheduler from an immutable checkpoint.
+    ///
+    /// # Errors
+    /// Returns [`TypesError::UnsupportedDtoVersion`] for an unknown checkpoint
+    /// version.
+    pub fn from_checkpoint(
+        checkpoint: &Versioned<SchedulerCheckpoint>,
+    ) -> Result<Self, TypesError> {
+        if checkpoint.version != SCHEDULER_CHECKPOINT_VERSION_V1 {
+            return Err(TypesError::UnsupportedDtoVersion(checkpoint.version));
+        }
+        Ok(checkpoint.value.0.copy_state())
+    }
+
+    fn copy_state(&self) -> Self {
+        Self {
+            heap: self.heap.clone(),
+            pending: self.pending.clone(),
+            next_event_index: self.next_event_index,
+            next_event_generation: self.next_event_generation,
+            next_sequence: self.next_sequence,
+            now: self.now,
+            scheduled_events: self.scheduled_events,
+            dispatched_events: self.dispatched_events,
+            cancelled_events: self.cancelled_events,
+        }
     }
 
     pub fn schedule(&mut self, request: ScheduleRequest) -> EventId {
@@ -82,6 +163,18 @@ impl Scheduler {
         let removed = self.pending.remove(&id);
         if removed {
             self.cancelled_events += 1;
+            // Keep extra room so a small queue can absorb bursts without rebuilding.
+            let retained_limit = self.pending.len().saturating_mul(2).saturating_add(1024);
+            if self.heap.len() > retained_limit {
+                self.heap.retain(|entry| self.pending.contains(&entry.id));
+                let shrink_threshold = retained_limit.saturating_mul(2);
+                if self.heap.capacity() > shrink_threshold {
+                    self.heap.shrink_to(retained_limit);
+                }
+                if self.pending.capacity() > shrink_threshold {
+                    self.pending.shrink_to(retained_limit);
+                }
+            }
         }
         removed
     }
@@ -98,6 +191,23 @@ impl Scheduler {
             cancelled_events: self.cancelled_events,
             pending_events: self.pending.len() as u64,
         }
+    }
+
+    /// Experimental API: preview the next live event in time, priority, and insertion order.
+    ///
+    /// Cancelled heap entries may be pruned, but virtual time, counters, and
+    /// live pending membership are unchanged. Scheduling or cancellation after
+    /// this call may change which event is next. This is not a dispatch.
+    pub fn peek_next(&mut self) -> Option<ScheduledEventPreview> {
+        self.prune_dead_entries();
+        self.heap.peek().map(|entry| ScheduledEventPreview {
+            id: entry.id,
+            at: entry.request.at,
+            priority: entry.request.priority,
+            sequence: entry.sequence,
+            entity: entry.request.entity,
+            kind: entry.request.kind,
+        })
     }
 
     fn prune_dead_entries(&mut self) {
@@ -467,7 +577,7 @@ impl NumaTopology {
     pub fn discover() -> Self {
         if let Ok(val) = std::env::var("KAIRO_NUMA_NODES") {
             if let Ok(count) = val.parse::<u32>() {
-                if count > 0 {
+                if (1..=65536).contains(&count) {
                     let nodes = (0..count)
                         .map(|id| NumaNode {
                             id,
@@ -478,12 +588,18 @@ impl NumaTopology {
                     return Self {
                         support: NumaSupport::Supported,
                         nodes,
-                        source: "environment (KAIRO_NUMA_NODES)".to_string(),
+                        source: "synthetic (KAIRO_NUMA_NODES)".to_string(),
                     };
                 }
             }
         }
 
+        #[cfg(target_os = "linux")]
+        if let Some(topology) =
+            linux_numa::discover(std::path::Path::new("/sys/devices/system/node"))
+        {
+            return topology;
+        }
         Self::unsupported("NUMA discovery unavailable or unsupported on host")
     }
 }
@@ -531,8 +647,9 @@ impl AffinityBindingPlan {
         if !self.opt_in {
             return Err(NumaError::InvalidAffinity);
         }
-        // Direct OS affinity binding requires OS-specific FFI or external tooling;
-        // returns typed unsupported error when unavailable without unsafe code.
+        #[cfg(target_os = "linux")]
+        return linux_numa::affinity(self, self.action);
+        #[cfg(not(target_os = "linux"))]
         Err(NumaError::UnsupportedHost)
     }
 
@@ -540,6 +657,9 @@ impl AffinityBindingPlan {
         if !self.opt_in {
             return Err(NumaError::InvalidAffinity);
         }
+        #[cfg(target_os = "linux")]
+        return linux_numa::affinity(self, AffinityAction::RestorePrevious);
+        #[cfg(not(target_os = "linux"))]
         Err(NumaError::UnsupportedHost)
     }
 }
@@ -582,13 +702,12 @@ impl<T> EventArena<T> {
     }
 
     pub fn alloc(&mut self, item: T) {
-        let last_idx = self.chunks.len() - 1;
-        if self.chunks[last_idx].len() >= self.chunk_capacity {
+        let chunk = self.metrics.allocated_items / self.chunk_capacity;
+        if chunk == self.chunks.len() {
             self.chunks.push(Vec::with_capacity(self.chunk_capacity));
             self.metrics.chunk_count += 1;
         }
-        let cur_idx = self.chunks.len() - 1;
-        self.chunks[cur_idx].push(item);
+        self.chunks[chunk].push(item);
         self.metrics.allocated_items += 1;
     }
 
@@ -736,6 +855,95 @@ mod tests {
             priority,
             entity: None,
             kind: EventKind::Custom(kind),
+        }
+    }
+
+    #[test]
+    fn reserved_scheduler_preserves_dispatch_and_checkpoint_order() {
+        #[derive(serde::Deserialize)]
+        struct ReservationEvent {
+            at_ticks: u128,
+            priority: i32,
+            kind: u32,
+            cancel: Option<bool>,
+        }
+        #[derive(serde::Deserialize)]
+        struct ReservationFixture {
+            initial_capacity: usize,
+            events: Vec<ReservationEvent>,
+            expected_kind_order: Vec<u32>,
+        }
+
+        let fixture: ReservationFixture = serde_json::from_str(include_str!(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../conformance/fixtures/track50_scheduler_reservation.json"
+        )))
+        .unwrap();
+        let mut reserved = Scheduler::with_capacity(fixture.initial_capacity);
+        let mut default = Scheduler::new();
+        assert!(reserved.heap.capacity() >= fixture.initial_capacity);
+        assert!(reserved.pending.capacity() >= fixture.initial_capacity * 2);
+        for event in fixture.events {
+            let req = request(event.at_ticks, event.priority, event.kind);
+            let expected = default.schedule(req);
+            assert_eq!(reserved.schedule(req), expected);
+            if event.cancel.unwrap_or(false) {
+                assert!(default.cancel(expected));
+                assert!(reserved.cancel(expected));
+            }
+        }
+        assert!(reserved.pending_events() > fixture.initial_capacity);
+        let mut restored = Scheduler::from_checkpoint(&reserved.checkpoint()).unwrap();
+        for expected_kind in fixture.expected_kind_order {
+            let step = default.step();
+            assert_eq!(reserved.step(), step);
+            assert_eq!(restored.step(), step);
+            assert_eq!(step.into_dispatched().unwrap().kind.code(), expected_kind);
+        }
+        assert_eq!(default.step(), StepOutcome::Empty);
+        assert_eq!(reserved.step(), StepOutcome::Empty);
+        assert_eq!(restored.step(), StepOutcome::Empty);
+        assert_eq!(reserved.stats(), default.stats());
+        assert_eq!(restored.stats(), default.stats());
+        assert_eq!(
+            Scheduler::with_capacity(0).stats(),
+            Scheduler::new().stats()
+        );
+    }
+
+    #[test]
+    fn cancelled_queue_storage_shrinks_and_checkpoint_keeps_order() {
+        let mut scheduler = Scheduler::new();
+        let cutoff = u128::from(u64::MAX) + 50;
+        let first = scheduler.schedule(request(cutoff, 0, 1));
+        let second = scheduler.schedule(request(cutoff, 0, 1));
+        let priority = scheduler.schedule(request(cutoff, -1, 2));
+        let cancelled: Vec<_> = (1..=8192)
+            .map(|offset| scheduler.schedule(request(cutoff + offset, 0, 3)))
+            .collect();
+        let peak_heap = scheduler.heap.capacity();
+        let peak_pending = scheduler.pending.capacity();
+        for &id in &cancelled {
+            assert!(scheduler.cancel(id));
+        }
+        assert_eq!(scheduler.pending_events(), 3);
+        assert!(scheduler.heap.capacity() < peak_heap / 2);
+        assert!(scheduler.pending.capacity() < peak_pending / 2);
+        assert_eq!(scheduler.peek_next().unwrap().id, priority);
+
+        let restored = Scheduler::from_checkpoint(&scheduler.checkpoint()).unwrap();
+        for mut scheduler in [scheduler, restored] {
+            assert!(!scheduler.cancel(cancelled[0]));
+            for expected in [priority, first, second] {
+                assert_eq!(scheduler.step().into_dispatched().unwrap().id, expected);
+            }
+            assert!(matches!(scheduler.step(), StepOutcome::Empty));
+            assert_eq!(scheduler.stats().cancelled_events, 8192);
+            assert_eq!(scheduler.stats().dispatched_events, 3);
+            assert_eq!(
+                scheduler.schedule(request(cutoff + 8193, 0, 4)),
+                EventId::new(8195, 8195)
+            );
         }
     }
 
@@ -1020,6 +1228,15 @@ mod tests {
 
     #[cfg(feature = "numa")]
     #[test]
+    fn numa_topology_requires_nodes_when_supported() {
+        let mut topology = NumaTopology::synthetic_single_node(2, None);
+        assert_eq!(topology.validate(), Ok(()));
+        topology.nodes.clear();
+        assert_eq!(topology.validate(), Err(NumaError::EmptyTopology));
+    }
+
+    #[cfg(feature = "numa")]
+    #[test]
     fn affinity_plan_is_opt_in_and_reversible_without_binding() {
         let plan = AffinityBindingPlan::new(0, 3, true).unwrap();
         let reversal = plan.reversal();
@@ -1044,6 +1261,8 @@ mod tests {
         assert_eq!(pool.metrics().created, 1);
         assert_eq!(pool.metrics().reused, 1);
         assert!(!pool.metrics().uses_global_lock);
+        pool.recycle(second);
+        assert_eq!(pool.metrics().recycled, 2);
     }
 
     #[cfg(feature = "numa")]
@@ -1055,6 +1274,39 @@ mod tests {
 
     #[cfg(feature = "numa")]
     #[test]
+    fn numa_topology_discover_honors_node_override() {
+        if std::env::var("KAIRO_NUMA_NODES").as_deref() == Ok("3") {
+            let topology = NumaTopology::discover();
+            assert_eq!(topology.source, "synthetic (KAIRO_NUMA_NODES)");
+            assert_eq!(topology.nodes.len(), 3);
+            assert_eq!(topology.nodes[0].cores, [0, 1]);
+            assert_eq!(topology.nodes[1].cores, [2, 3]);
+            assert_eq!(topology.nodes[2].cores, [4, 5]);
+            assert!(topology
+                .nodes
+                .iter()
+                .all(|node| node.memory_bytes == Some(1_073_741_824)));
+            return;
+        }
+
+        let output = std::process::Command::new(std::env::current_exe().unwrap())
+            .args([
+                "--exact",
+                "tests::numa_topology_discover_honors_node_override",
+            ])
+            .env("KAIRO_NUMA_NODES", "3")
+            .output()
+            .unwrap();
+        assert!(
+            output.status.success() && String::from_utf8_lossy(&output.stdout).contains("1 passed"),
+            "{}",
+            String::from_utf8_lossy(&output.stdout),
+        );
+    }
+
+    #[cfg(feature = "numa")]
+    #[test]
+    #[cfg(not(target_os = "linux"))]
     fn affinity_plan_apply_and_revert_report_typed_unsupported_host() {
         let plan = AffinityBindingPlan::new(1, 2, true).unwrap();
         assert_eq!(plan.apply(), Err(NumaError::UnsupportedHost));
@@ -1070,6 +1322,7 @@ mod tests {
 
         arena.alloc(10);
         arena.alloc(20);
+        assert!(!arena.is_empty());
         assert_eq!(arena.len(), 2);
         assert_eq!(arena.metrics().chunk_count, 1);
 
@@ -1081,6 +1334,11 @@ mod tests {
         arena.reset();
         assert!(arena.is_empty());
         assert_eq!(arena.metrics().reset_count, 1);
+        for item in 0..4 {
+            arena.alloc(item);
+        }
+        assert_eq!(arena.len(), 4);
+        assert_eq!(arena.metrics().chunk_count, 2);
     }
 
     #[cfg(feature = "numa")]

@@ -16,7 +16,7 @@ pub use generation_bitset::{
 mod optimistic;
 #[cfg(feature = "time-warp")]
 pub use optimistic::{
-    LogicalEventId, NativeAccountingAuthority, NativeAdmissionCapability,
+    CommittedProcessSnapshot, LogicalEventId, NativeAccountingAuthority, NativeAdmissionCapability,
     NativeAdmissionMembership, NativeIntentKind, NativeIntentView, NativeOutboundSend,
     NativeRetirementCapability, NativeRetirementEffect, NativeRetirementRequest,
     NativeTransitionId, OptimisticAccountingSnapshot, OptimisticAuthority, OptimisticError,
@@ -165,6 +165,10 @@ pub trait PdesTransport {
 
     fn barrier(&mut self);
 
+    /// Conservative scheduler floor, including all work and delivery obligations.
+    /// Implementations must return ZERO when no safe positive floor is proved.
+    /// A raw minimum of reported timestamps alone is not sufficient for an open
+    /// network transport; callers must not substitute diagnostic reductions.
     fn all_reduce_min(&mut self, timestamp: Tick) -> Tick;
 }
 
@@ -920,6 +924,7 @@ impl TimeWarpRuntime {
         let oldest_retained_tick = retained.iter().map(|entry| entry.event.id.tick).min();
         let retained_events = retained.len();
         self.executed = retained;
+        self.canceled.retain(|id| id.tick >= gvt);
         let collected_state_checkpoints = self.prune_checkpoints_before_gvt(gvt);
         self.metrics.fossil_collected_events_total = self
             .metrics
@@ -951,6 +956,7 @@ impl TimeWarpRuntime {
             .map(|cell| cell.value)
     }
 
+    /// Returns whether a cancellation is retained at or above the current GVT.
     pub fn is_canceled(&self, event_id: TimeWarpEventId) -> bool {
         self.canceled.contains(&event_id)
     }
@@ -1577,6 +1583,9 @@ fn apply_deltas(
 fn is_monotonic(times: &[Tick]) -> bool {
     times.windows(2).all(|pair| pair[0] <= pair[1])
 }
+
+#[cfg(all(unix, feature = "external-time-warp"))]
+pub use optimistic::external;
 
 #[cfg(test)]
 mod tests {

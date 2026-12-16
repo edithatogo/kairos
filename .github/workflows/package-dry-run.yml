@@ -60,20 +60,26 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Install Rust 1.99.0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.15.2"
+      - name: Verify repository-local Python 3.15.2
+        run: python scripts/python_runtime.py --github
+      - name: Install Rust 1.99.1
         run: |
-          rustup toolchain install 1.99.0 --profile minimal
-      - name: Bind Rust 1.99.0 tools
+          rustup toolchain install 1.99.1 --profile minimal
+          rustup component add --toolchain 1.99.1 rustc cargo rust-std
+      - name: Bind Rust 1.99.1 tools
         shell: bash
         run: |
-          task_rustc="$(rustup which --toolchain 1.99.0 rustc)"
+          task_rustc="$(rustup which --toolchain 1.99.1 rustc)"
           task_bin="$(dirname "$task_rustc")"
-          task_cargo="$(rustup which --toolchain 1.99.0 cargo)"
-          task_rustdoc="$(rustup which --toolchain 1.99.0 rustdoc)"
-          "$task_cargo" -V | grep -E '^cargo 1\.99\.0 '
-          "$task_rustc" -V | grep -E '^rustc 1\.99\.0 '
-          "$task_rustdoc" -V | grep -E '^rustdoc 1\.99\.0 '
-          printf '%s\n' "PATH=$task_bin:$PATH" 'RUSTUP_TOOLCHAIN=1.99.0' "RUSTC=$task_rustc" "RUSTDOC=$task_rustdoc" >> "$GITHUB_ENV"
+          task_cargo="$(rustup which --toolchain 1.99.1 cargo)"
+          task_rustdoc="$(rustup which --toolchain 1.99.1 rustdoc)"
+          "$task_cargo" -V | grep -E '^cargo 1\.99\.1 '
+          "$task_rustc" -V | grep -E '^rustc 1\.99\.1 '
+          "$task_rustdoc" -V | grep -E '^rustdoc 1\.99\.1 '
+          printf '%s\n' "PATH=$task_bin:$PATH" 'RUSTUP_TOOLCHAIN=1.99.1' "RUSTC=$task_rustc" "RUSTDOC=$task_rustdoc" >> "$GITHUB_ENV"
       - name: Cargo package dry run
         run: |
           test -f Cargo.toml
@@ -97,14 +103,16 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        python-version: ['3.14']
+        python-version: ["3.15.2"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ matrix.python-version }}
+      - name: Verify repository-local Python 3.15.2
+        run: python scripts/python_runtime.py --github
       - name: Python package dry run
         run: |
           test -f bindings/python/pyproject.toml
@@ -128,6 +136,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.15.2"
+      - name: Verify repository-local Python 3.15.2
+        run: python scripts/python_runtime.py --github
       - name: Ensure R is available
         run: |
           if ! command -v Rscript >/dev/null 2>&1; then
@@ -160,10 +173,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with: { python-version: "3.15.2" }
+      - name: Verify repository-local Python 3.15.2
+        run: python scripts/python_runtime.py --github
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with: { node-version: '22.23.3' }
-      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
-        with: { python-version: '3.14.8' }
+        with: { node-version: '26.13.1' }
       - name: Create fail-closed npm audit marker
         run: |
           mkdir -p artifacts/npm-audit-gate
@@ -242,8 +257,13 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
-        with: { dotnet-version: '10.0.402' }
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.15.2"
+      - name: Verify repository-local Python 3.15.2
+        run: python scripts/python_runtime.py --github
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with: { dotnet-version: '10.0.404' }
       - name: dotnet pack dry run
         run: |
           test -f bindings/csharp/Kairo.ECS.sln
@@ -266,6 +286,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.15.2"
+      - name: Verify repository-local Python 3.15.2
+        run: python scripts/python_runtime.py --github
       - name: Archive Julia package source
         run: |
           version=$(sed -n 's/^version = "\(.*\)"$/\1/p' bindings/julia/Project.toml)
@@ -286,6 +311,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.15.2"
+      - name: Verify repository-local Python 3.15.2
+        run: python scripts/python_runtime.py --github
       - name: Archive Go module source
         run: |
           mkdir -p dist/packages/go
@@ -309,6 +339,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.15.2"
+      - name: Verify repository-local Python 3.15.2
+        run: python scripts/python_runtime.py --github
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: kairos-package-*
@@ -353,6 +388,11 @@ jobs:
         with:
           ref: ${{ github.workflow_sha }}
           persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.15.2"
+      - name: Verify repository-local Python 3.15.2
+        run: python scripts/python_runtime.py --github
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: kairos-actual-package-archives-${{ github.sha }}

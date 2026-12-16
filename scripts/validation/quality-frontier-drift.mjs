@@ -45,10 +45,11 @@ const EVIDENCE_SOURCES = {
   actions_settings: 'GitHub REST: repos/{owner}/{repo}/actions/permissions*',
   private_vulnerability_reporting_enabled: 'GitHub REST: repos/{owner}/{repo}/private-vulnerability-reporting',
   main_renovate_preset_and_dashboard: 'GitHub REST: repos/{owner}/{repo}/contents/renovate.json?ref={resolved_default_branch_sha}',
-  renovate_refresh_after_integration: 'GitHub REST: latest merged pull request, issues/136, and open pull requests by renovate[bot]',
+  renovate_refresh_after_integration: 'GitHub REST: latest merged pull request, issues/136, comments and open bot PRs; GraphQL: dashboard lastEditedAt and typed editor/author',
   current_required_check_runs: 'GitHub REST: commits/{default_branch_sha}/check-runs',
   main_ci_skip_guard_workflow_current: 'GitHub REST: repos/{owner}/{repo}/contents/.github/workflows/ci-skip-guard.yml?ref={resolved_default_branch_sha}',
   trusted_main_codecov_upload_and_status: 'GitHub REST: commits/{default_branch_sha}/check-runs and /statuses',
+  trusted_main_project_coverage: 'GitHub Actions: exact-default-branch Rust project coverage check; required Rust core quality includes this job',
 };
 
 function stable(value) {
@@ -67,6 +68,15 @@ function isAfterIntegration(activityAt, integrationAt) {
   return Boolean(integrationAt && activityAt && activityAt > integrationAt);
 }
 
+function dashboardEditEvidence(dashboard, edit, integrationAt) {
+  const isRenovateBot = (actor) => actor?.__typename === 'Bot' && actor.login === 'renovate';
+  if (dashboard?.state !== 'open' || dashboard.user?.login !== 'renovate[bot]'
+      || edit?.url !== dashboard.html_url || !isRenovateBot(edit?.author) || !isRenovateBot(edit?.editor)
+      || !Number.isFinite(Date.parse(edit?.lastEditedAt)) || !Number.isFinite(Date.parse(integrationAt))
+      || !isAfterIntegration(edit.lastEditedAt, integrationAt)) return [];
+  return [{ kind: 'dashboard_edit', editedAt: edit.lastEditedAt, editor: edit.editor, url: edit.url }];
+}
+
 function addCheck(checks, name, expected, observed, status = undefined, note = undefined) {
   checks.push({
     name,
@@ -80,6 +90,11 @@ function addCheck(checks, name, expected, observed, status = undefined, note = u
 
 function checkStatus(hosted, key) {
   return hosted.availability?.[key] === false ? 'unavailable' : undefined;
+}
+
+function dashboardEnabled(config) {
+  const dashboard = config.dependencyDashboard;
+  return dashboard === true || dashboard?.enabled === true;
 }
 
 function ciSkipGuardContract(text) {
@@ -189,13 +204,13 @@ function evaluateDrift({ source, hosted }) {
     dashboard: true,
   }, hosted.mainRenovate ? {
     preset: hosted.mainRenovate.extends?.find((preset) => preset.startsWith('github>')) ?? null,
-    dashboard: Boolean(hosted.mainRenovate.dependencyDashboard),
+    dashboard: dashboardEnabled(hosted.mainRenovate),
   } : null, checkStatus(hosted, 'mainRenovate') ?? (hosted.mainRenovateStatus === 'pending' ? 'pending' : undefined),
   hosted.mainRenovateStatus === 'pending' ? 'The shared preset is present on the candidate branch and awaits integration.' : undefined);
 
   const dashboardPresent = hosted.renovateDashboard?.state === 'open' && hosted.renovateDashboard?.author === 'renovate[bot]';
   addCheck(checks, 'renovate_dashboard_present', true, dashboardPresent,
-    checkStatus(hosted, 'renovateActivity'));
+    checkStatus(hosted, 'renovateDashboard'));
   const renovateRefreshStatus = checkStatus(hosted, 'renovateActivity') ?? (hosted.integrationPending
     ? 'pending'
     : (hosted.renovateRefreshedAfterIntegration ? 'pass' : 'pending'));
@@ -235,16 +250,30 @@ function evaluateDrift({ source, hosted }) {
     const check = currentCheckContexts.get(name);
     return { name, status: check?.status ?? 'missing', conclusion: check?.conclusion ?? null, headSha: check?.head_sha ?? null, url: check?.details_url ?? null };
   });
+  const inFlightMainChecks = [...currentCheckContexts.values()]
+    .filter((check) => check.app?.slug === 'github-actions' && ['queued', 'in_progress'].includes(check.status))
+    .map((check) => ({ name: check.name, status: check.status, headSha: check.head_sha }));
+  // A workflow may be pending before any of its jobs have check runs.
+  const inFlightRustWorkflows = (hosted.mainRustWorkflowRuns ?? []).filter((run) =>
+    run.head_sha === hosted.defaultBranchCommit && run.head_branch === hosted.defaultBranch
+    && run.event === 'push' && ['pending', 'queued', 'waiting', 'requested', 'in_progress'].includes(run.status));
+  const mainWorkInFlight = inFlightMainChecks.length > 0 || inFlightRustWorkflows.length > 0;
+  const requiredCheckFailed = requiredChecks.some((check) => check.status === 'completed' && check.conclusion !== 'success');
   const allRequiredChecksPassed = requiredChecks.every((check) => check.status === 'completed' && check.conclusion === 'success');
-  const requiredCheckStatus = checkStatus(hosted, 'mainChecks') ?? (allRequiredChecksPassed
-    ? 'pass'
-    : (hosted.integrationPending || requiredChecks.some((check) => check.status === 'queued' || check.status === 'in_progress')
-      ? 'pending' : 'drift'));
+  const requiredCheckStatus = checkStatus(hosted, 'mainChecks') ?? (requiredCheckFailed
+    ? 'drift' : (allRequiredChecksPassed ? 'pass'
+      : (hosted.integrationPending || mainWorkInFlight ? 'pending' : 'drift')));
   addCheck(checks, 'current_required_check_runs', EXPECTED_PUSH_CHECKS.map((name) => ({ name, status: 'completed', conclusion: 'success', headSha: hosted.defaultBranchCommit })),
     requiredChecks, requiredCheckStatus, hosted.integrationPending ? 'Current default-branch checks are recorded after the candidate is integrated.' : undefined);
   const codecovStillRunning = ['queued', 'in_progress'].includes(latestUpload?.status) || latestProjectStatus?.state === 'pending';
-  const codecovStatus = checkStatus(hosted, 'mainChecks') ?? checkStatus(hosted, 'mainStatuses') ?? (hosted.integrationPending
-    ? 'pending' : (hasSuccessfulUpload && hasCommitStatus ? 'pass' : (codecovStillRunning ? 'pending' : 'drift')));
+  const codecovFailed = (latestUpload?.status === 'completed' && latestUpload.conclusion !== 'success')
+    || ['failure', 'error'].includes(latestProjectStatus?.state);
+  let codecovOutcome = 'drift';
+  if (codecovFailed) codecovOutcome = 'drift';
+  else if (hosted.integrationPending) codecovOutcome = 'pending';
+  else if (hasSuccessfulUpload && hasCommitStatus) codecovOutcome = 'pass';
+  else if (codecovStillRunning || mainWorkInFlight) codecovOutcome = 'pending';
+  const codecovStatus = checkStatus(hosted, 'mainChecks') ?? checkStatus(hosted, 'mainStatuses') ?? codecovOutcome;
   addCheck(checks, 'trusted_main_codecov_upload_and_status', {
     successfulUploadCheck: 'Codecov OIDC upload completed successfully on default branch SHA',
     successfulProjectStatus: 'codecov/project success on default branch SHA',
@@ -253,17 +282,38 @@ function evaluateDrift({ source, hosted }) {
     successfulProjectStatus: hasCommitStatus,
     latestUpload,
     latestProjectStatus,
+    inFlightMainChecks,
+    inFlightRustWorkflows,
     checks: codecovChecks,
     statuses: codecovStatuses,
   }, codecovStatus, hosted.integrationPending
     ? 'The trusted-main upload and commit status can only be verified after the candidate is integrated.'
     : undefined);
 
-  const status = checks.some((check) => check.status === 'drift')
+  // Provider delivery remains visible but is no longer the enforcement oracle.
+  // The replacement is a real exact-main Actions decision, not a synthetic
+  // codecov/project status or a waiver for absent coverage evidence.
+  checks.at(-1).enforcement = 'diagnostic';
+  const projectChecks = currentMainChecks.filter((check) => check.name === 'Rust project coverage'
+    && check.app?.slug === 'github-actions');
+  const projectCheck = projectChecks.reduce((latest, check) => !latest
+    || (check.started_at ?? '') > (latest.started_at ?? '') ? check : latest, null);
+  const projectFailed = projectCheck?.status === 'completed' && projectCheck.conclusion !== 'success';
+  const projectStatus = checkStatus(hosted, 'mainChecks') ?? (projectFailed ? 'drift'
+    : hosted.integrationPending ? 'pending'
+      : projectCheck?.status === 'completed' && projectCheck.conclusion === 'success' ? 'pass'
+        : mainWorkInFlight ? 'pending' : 'drift');
+  addCheck(checks, 'trusted_main_project_coverage', {
+    name: 'Rust project coverage', app: 'github-actions', status: 'completed', conclusion: 'success',
+    scope: 'full workspace LCOV; zero regression against exact trusted base; core floor remains 90%',
+  }, projectCheck ?? null, projectStatus);
+
+  const enforcedChecks = checks.filter((check) => check.enforcement !== 'diagnostic');
+  const status = enforcedChecks.some((check) => check.status === 'drift')
     ? 'drift'
-    : checks.some((check) => check.status === 'unavailable')
+    : enforcedChecks.some((check) => check.status === 'unavailable')
       ? 'unavailable'
-      : checks.some((check) => check.status === 'pending')
+      : enforcedChecks.some((check) => check.status === 'pending')
         ? 'pending'
         : 'pass';
   for (const check of checks) {
@@ -303,10 +353,6 @@ function ghJsonOptional(path) {
   }
 }
 
-function ghJsonFiltered(path, expression) {
-  return JSON.parse(run('gh', ['api', path, '--jq', expression]));
-}
-
 function ghJsonLinesPaginated(path, expression) {
   const output = run('gh', ['api', '--paginate', path, '--jq', expression]);
   return output ? output.split(/\r?\n/).map((line) => JSON.parse(line)) : [];
@@ -335,7 +381,7 @@ function sourceSnapshot(root) {
     ciSkipGuardContract: ciSkipGuardContract(ciSkipGuardText),
     hasJustCiRecipe: /^ci:\s/m.test(justfile),
     renovatePreset: renovate.extends?.find((preset) => preset.startsWith('github>')) ?? null,
-    renovateDashboard: Boolean(renovate.dependencyDashboard),
+    renovateDashboard: dashboardEnabled(renovate),
   };
 }
 
@@ -363,6 +409,19 @@ function getMainCiSkipGuard(repository, defaultBranchCommit) {
   return { sha: entry.sha, ...ciSkipGuardContract(text) };
 }
 
+// GitHub's commit-status list omits sha; bind each result to the exact
+// immutable request using its API URL before evaluating provider evidence.
+function bindCommitStatuses(repository, commit, statuses) {
+  const expectedUrl = `https://api.github.com/repos/${repository}/statuses/${commit}`;
+  if (!Array.isArray(statuses)) throw new Error('Commit statuses must be an array');
+  return statuses.map((status) => {
+    if (status?.url !== expectedUrl || (status.sha != null && status.sha !== commit)) {
+      throw new Error('Commit status does not match the requested repository and commit');
+    }
+    return { ...status, sha: commit };
+  });
+}
+
 function collectHosted(repository, source) {
   const repo = ghJson(`repos/${repository}`);
   const defaultBranch = repo.default_branch;
@@ -379,15 +438,32 @@ function collectHosted(repository, source) {
   const privateReporting = ghJson(`repos/${repository}/private-vulnerability-reporting`);
   const mainRenovateResult = getMainRenovate(repository, defaultBranchCommit);
   const mainRenovate = mainRenovateResult.value ?? null;
-  const checkNames = EXPECTED_CHECKS.map((name) => `.name == ${JSON.stringify(name)}`).join(' or ');
-  const checkRunFilter = `.check_runs[] | select(.head_sha == ${JSON.stringify(defaultBranchCommit)} and (${checkNames} or (.name | ascii_downcase | contains("codecov")) or (.app.slug | ascii_downcase | contains("codecov")))) | {name, status, conclusion, head_sha, started_at, details_url, app: {slug: .app.slug}}`;
+  const checkNames = [...EXPECTED_CHECKS, 'Rust project coverage'].map((name) => `.name == ${JSON.stringify(name)}`).join(' or ');
+  const checkRunFilter = `.check_runs[] | select(.head_sha == ${JSON.stringify(defaultBranchCommit)} and (${checkNames} or (.name | ascii_downcase | contains("codecov")) or (.app.slug | ascii_downcase | contains("codecov")) or (.status != "completed" and .app.slug == "github-actions"))) | {name, status, conclusion, head_sha, started_at, details_url, app: {slug: .app.slug}}`;
   const mainChecks = ghJsonLinesPaginated(`repos/${repository}/commits/${defaultBranchCommit}/check-runs?per_page=100`, checkRunFilter);
-  const mainStatuses = ghJsonFiltered(`repos/${repository}/commits/${defaultBranchCommit}/statuses`,
-    '[.[] | {context, state, sha, created_at, target_url}]');
+  const mainRustWorkflowRuns = ghJsonLinesPaginated(
+    `repos/${repository}/actions/workflows/ci-core.yml/runs?head_sha=${encodeURIComponent(defaultBranchCommit)}&per_page=100`,
+    '.workflow_runs[] | {id, head_sha, head_branch, event, status, html_url}');
+  const mainStatuses = bindCommitStatuses(repository, defaultBranchCommit,
+    ghJsonLinesPaginated(`repos/${repository}/commits/${defaultBranchCommit}/statuses?per_page=100`,
+      '.[] | {context, state, sha, url, created_at, target_url}'));
   const openPulls = ghJsonLinesPaginated(`repos/${repository}/pulls?state=open&per_page=100`,
     '.[] | {number, headRef: .head.ref, headSha: .head.sha, author: .user.login, createdAt: .created_at, updatedAt: .updated_at, url: .html_url}');
   const renovateDashboardResult = ghJsonOptional(`repos/${repository}/issues/136`);
   const renovateDashboard = renovateDashboardResult.value;
+  // REST updated_at also changes for human checkbox/label activity. Require the actual body editor.
+  let dashboardEdit = null;
+  let dashboardEditAvailable = false;
+  try {
+    const [owner, name] = repository.split('/');
+    const query = 'query($owner:String!,$name:String!){repository(owner:$owner,name:$name){issue(number:136){url lastEditedAt author{__typename login} editor{__typename login}}}}';
+    const result = JSON.parse(run('gh', ['api', 'graphql', '-f', `query=${query}`, '-F', `owner=${owner}`, '-F', `name=${name}`]));
+    if (result.errors?.length) throw new Error('Dashboard edit readback unavailable');
+    dashboardEdit = result.data?.repository?.issue ?? null;
+    dashboardEditAvailable = true;
+  } catch {
+    // A denied/unavailable read is not evidence that the bot did or did not refresh.
+  }
   const mainContextFiles = Object.fromEntries([...REQUIRED_CONTEXT_FILES, 'justfile'].map((path) => [
     path,
     getMainFileHash(repository, defaultBranchCommit, path),
@@ -404,6 +480,7 @@ function collectHosted(repository, source) {
   const latestMergedPull = mergedPulls.reduce((latest, pull) => !latest || pull.mergedAt > latest.mergedAt ? pull : latest, null);
   const integrationAt = latestMergedPull?.mergedAt ?? null;
   const renovateRefreshEvidence = integrationAt ? [
+    ...dashboardEditEvidence(renovateDashboard, dashboardEdit, integrationAt),
     ...openPulls.filter((pull) => pull.author === 'renovate[bot]' && isAfterIntegration(pull.createdAt, integrationAt))
       .map((pull) => ({ kind: 'pull_request', number: pull.number, createdAt: pull.createdAt, url: pull.url })),
     ...renovateComments.filter((comment) => comment.author === 'renovate[bot]' && isAfterIntegration(comment.createdAt, integrationAt))
@@ -437,11 +514,13 @@ function collectHosted(repository, source) {
       mainRenovate: mainRenovateResult.ok,
       mainContextFiles: true,
       mainCiSkipGuard: true,
-      renovateActivity: true,
+      renovateDashboard: renovateDashboardResult.ok,
+      renovateActivity: dashboardEditAvailable || renovateRefreshEvidence.length > 0,
       mainChecks: Array.isArray(mainChecks),
       mainStatuses: Array.isArray(mainStatuses),
     },
     mainChecks,
+    mainRustWorkflowRuns,
     mainStatuses,
     renovateOpenPullRequestCount: openPulls.filter((pull) => pull.author === 'renovate[bot]').length,
     integrationPending: candidatePullOpen,
@@ -485,4 +564,4 @@ function main() {
 const isMain = process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href;
 if (isMain) main();
 
-export { ciSkipGuardContract, evaluateDrift, isAfterIntegration };
+export { ciSkipGuardContract, evaluateDrift, isAfterIntegration, dashboardEditEvidence, bindCommitStatuses };

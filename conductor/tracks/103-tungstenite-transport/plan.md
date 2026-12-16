@@ -1,13 +1,13 @@
 # Plan: tungstenite conditional
 
-All implementation pending. Conditional/evaluation tracks may complete only a no-go report without dependency installation; do not mark adoption tasks done for that outcome.
+Phase 0 closed with adoption deferred. See the [decision](handoff.md#phase-0-closeout--25-november-2026). The adoption phases reopen with the specified consumer and evidence.
 
 ## Phase 0 — Evidence and value gate
 
-- [ ] Task 0.1: Verify local/external prerequisites, current ownership, actual consumer and source target; reconcile already replaced paths before starting.
-- [ ] Task 0.2: Qualify exact release/features, maintenance/security/licence/MSRV/targets; capture baseline code, failures, costs and independent behavioural fixtures.
-- [ ] Task 0.3: Record adopt/defer/reject against value policy, freeze numerical/performance budgets and exact test commands; add failing independent tests before any replacement. Stop on the specified no-go condition.
-- [ ] Task 0.4: Conductor — review and verify phase (workflow.md); record accepted fixes, no-go/remaining blockers and explicit next-phase decision.
+- [x] Task 0.1: Verify local/external prerequisites, current ownership, actual consumer and source target; reconcile already replaced paths before starting.
+- [ ] Task 0.2 (conditional on a demonstrated live consumer): Qualify exact release/features, maintenance/security/licence/MSRV/targets; capture baseline code, failures, costs and independent behavioural fixtures.
+- [x] Task 0.3 (no-go path): Record the deferral against the current consumer and source evidence. Apply the remaining qualification gates before any adoption.
+- [x] Task 0.4: Review the exact current decision with the [shared reproduction and closeout evidence](../../dependency-sequencing.md#conditional-evaluation-closeout--25-november-2026). Close Phase 0.
 
 ## Phase 1 — Bounded replacement if justified
 
@@ -48,6 +48,6 @@ does not close an implementation phase or authorise publication.
 
 ## Specific boundary
 
-Implement actual WebSocket transport only for a demonstrated live consumer. Current WebSocketBridge aliases InMemoryStream; do not describe this as deletion of a mature custom WebSocket stack. Use protocol machinery rather than hand-built framing; benchmark wrapper/build cost. Browser native WebSocket remains available without another browser transport library. Schema/protocol and payload limits must be qualified before accepting messages. Generic transport stays Kairos-owned; CareOps owns healthcare commands, frontend session policy and deployment.
+Implement actual WebSocket transport only for a demonstrated live consumer. The former in-memory alias is [retired](../../../docs/adr/0027-retire-streaming-aliases.md); it was never a WebSocket stack. Use protocol machinery rather than hand-built framing; benchmark wrapper/build cost. Browser native WebSocket remains available without another browser transport library. Schema/protocol and payload limits must be qualified before accepting messages. Generic transport stays Kairos-owned; CareOps owns healthcare commands, frontend session policy and deployment.
 
 Independent oracle: Real loopback browser/native interoperability; malformed/oversize/fragmented messages, close/ping/pong, slow-reader backpressure, reconnect/gaps, cancellation and no duplicate commands/arrivals. Explicit origin/auth/TLS boundary appropriate to deployment; no production service implied. Test renderer-off identical simulation outcomes; finite resource limits.

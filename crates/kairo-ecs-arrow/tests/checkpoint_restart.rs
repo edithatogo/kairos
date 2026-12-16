@@ -19,14 +19,13 @@ fn event(index: u64, ticks: u128, sequence: u64) -> DispatchedEvent {
 }
 
 fn temp_path(label: &str) -> PathBuf {
-    let nanos = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .expect("system clock")
-        .as_nanos();
-    std::env::temp_dir().join(format!(
-        "kairo-ecs-arrow-{label}-{}-{nanos}.contract",
-        std::process::id()
-    ))
+    tempfile::Builder::new()
+        .prefix(&format!("kairo-ecs-arrow-{label}-"))
+        .suffix(".contract")
+        .tempfile()
+        .expect("tempfile creation")
+        .into_temp_path()
+        .to_path_buf()
 }
 
 #[test]
@@ -154,7 +153,7 @@ fn hdf5_adapter_returns_disabled_without_feature() {
 
 #[cfg(feature = "hdf5")]
 #[test]
-fn hdf5_checkpoint_contract_records_format_and_checksum() {
+fn hdf5_checkpoint_native_roundtrip_preserves_manifest() {
     let batch = ParallelIoRecordBatch::from_dispatched("hdf5-run", [event(7, 20, 0)])
         .expect("record batch");
     let checkpoint = CheckpointManifest::from_batch("hdf5-0001", CheckpointFormat::Hdf5, &batch)
@@ -164,21 +163,21 @@ fn hdf5_checkpoint_contract_records_format_and_checksum() {
 
     let receipt = adapter
         .write_manifest(&path, &checkpoint)
-        .expect("hdf5 contract write");
+        .expect("HDF5 checkpoint write");
     let restored = adapter
         .restore_manifest(&path)
-        .expect("hdf5 contract restore");
+        .expect("HDF5 checkpoint restore");
     let _ = fs::remove_file(&path);
 
     assert_eq!(receipt.format, CheckpointFormat::Hdf5);
-    assert!(receipt.contract_only);
+    assert!(!receipt.contract_only);
     assert_eq!(checkpoint.format, CheckpointFormat::Hdf5);
     assert_eq!(checkpoint.records[0].sequence, 0);
     assert_eq!(restored.final_tick, 20);
     assert_ne!(checkpoint.checksum, 0);
 }
 
-#[cfg(not(feature = "adios2"))]
+#[cfg(not(all(feature = "adios2", any(target_os = "linux", target_os = "macos"))))]
 #[test]
 fn adios2_adapter_returns_disabled_without_feature() {
     let batch = ParallelIoRecordBatch::from_dispatched("adios2-disabled", [event(8, 30, 0)])
@@ -199,29 +198,132 @@ fn adios2_adapter_returns_disabled_without_feature() {
     );
 }
 
-#[cfg(feature = "adios2")]
+#[cfg(all(feature = "adios2", any(target_os = "linux", target_os = "macos")))]
 #[test]
-fn adios2_checkpoint_contract_records_format_and_checksum() {
+fn adios2_checkpoint_writes_a_native_directory() {
     let batch = ParallelIoRecordBatch::from_dispatched("adios2-run", [event(8, 30, 0)])
         .expect("record batch");
     let checkpoint =
         CheckpointManifest::from_batch("adios2-0001", CheckpointFormat::Adios2, &batch)
             .expect("adios2 checkpoint");
     let adapter = Adios2CheckpointAdapter;
-    let path = temp_path("adios2");
+    let directory = tempfile::tempdir().unwrap();
+    let path = directory.path().join("restart.bp");
 
     let receipt = adapter
         .write_manifest(&path, &checkpoint)
-        .expect("adios2 contract write");
+        .expect("ADIOS2 checkpoint write");
+    assert!(!receipt.contract_only, "expected native ADIOS2 BP5");
+    let header = fs::read(path.join("md.idx")).expect("ADIOS2 BP5 index");
+    assert!(header.starts_with(b"ADIOS-BP "));
     let restored = adapter
         .restore_manifest(&path)
-        .expect("adios2 contract restore");
-    let _ = fs::remove_file(&path);
+        .expect("ADIOS2 checkpoint restore");
 
     assert_eq!(receipt.format, CheckpointFormat::Adios2);
-    assert!(receipt.contract_only);
     assert_eq!(checkpoint.format, CheckpointFormat::Adios2);
     assert_eq!(checkpoint.records[0].time_ticks, 30);
     assert_eq!(restored.final_tick, 30);
     assert_ne!(checkpoint.checksum, 0);
+}
+
+#[test]
+fn invalid_replacement_preserves_the_last_restorable_checkpoint() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("restart");
+    let batch = ParallelIoRecordBatch::from_dispatched("recovery", [event(1, 17, 0)]).unwrap();
+    let checkpoint =
+        CheckpointManifest::from_batch("known-good", CheckpointFormat::LocalContract, &batch)
+            .unwrap();
+    checkpoint.write_contract_file(&path).unwrap();
+    let mut invalid = checkpoint.clone();
+    invalid.checksum ^= 1;
+    assert!(invalid.write_contract_file(&path).is_err());
+    assert_eq!(
+        CheckpointManifest::read_contract_file(&path).unwrap(),
+        checkpoint
+    );
+}
+
+#[cfg(unix)]
+#[test]
+fn replacement_keeps_group_read_mode_and_the_previous_inode_intact() {
+    use std::os::unix::fs::PermissionsExt;
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("restart");
+    let previous = dir.path().join("previous");
+    let batch = ParallelIoRecordBatch::from_dispatched("mode", [event(1, 1, 0)]).unwrap();
+    let first =
+        CheckpointManifest::from_batch("first", CheckpointFormat::LocalContract, &batch).unwrap();
+    first.write_contract_file(&path).unwrap();
+    fs::set_permissions(&path, fs::Permissions::from_mode(0o640)).unwrap();
+    fs::hard_link(&path, &previous).unwrap();
+    let second =
+        CheckpointManifest::from_batch("second", CheckpointFormat::LocalContract, &batch).unwrap();
+    second.write_contract_file(&path).unwrap();
+    assert_eq!(
+        CheckpointManifest::read_contract_file(previous).unwrap(),
+        first
+    );
+    assert_eq!(
+        fs::metadata(&path).unwrap().permissions().mode() & 0o777,
+        0o640
+    );
+    assert_eq!(
+        CheckpointManifest::read_contract_file(path).unwrap(),
+        second
+    );
+}
+
+#[test]
+fn lossy_v1_candidates_cannot_displace_a_valid_generation() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("restart");
+    let batch =
+        ParallelIoRecordBatch::from_dispatched("recovery", [event(1, 17, 0), event(2, 18, 1)])
+            .unwrap();
+    let good =
+        CheckpointManifest::from_batch("good", CheckpointFormat::LocalContract, &batch).unwrap();
+    good.write_contract_file(&path).unwrap();
+
+    let mut multi = good.clone();
+    let bytes = multi.blocks[0].byte_len;
+    multi.blocks[0].row_count = 1;
+    multi.blocks[0].byte_len = 1;
+    multi.blocks.push(kairo_ecs_arrow::ContiguousBlock {
+        offset_bytes: 1,
+        byte_len: bytes - 1,
+        row_count: 1,
+    });
+    assert!(multi.validate_for_restore().is_ok());
+    assert!(multi.write_contract_file(&path).is_err());
+
+    let mut record = kairo_ecs_arrow::EventLogRecord::dispatched("recovery", event(3, 19, 2));
+    record.payload_ref = Some("payload\r".into());
+    let batch = ParallelIoRecordBatch::from_records(vec![record]).unwrap();
+    let lossy =
+        CheckpointManifest::from_batch("lossy", CheckpointFormat::LocalContract, &batch).unwrap();
+    assert!(lossy.validate_for_restore().is_ok());
+    assert!(lossy.write_contract_file(&path).is_err());
+    assert_eq!(CheckpointManifest::read_contract_file(path).unwrap(), good);
+}
+
+#[test]
+fn trusted_digest_detects_upper_tick_corruption_in_legacy_v1() {
+    let batch = ParallelIoRecordBatch::from_dispatched("digest", [event(1, 17, 0)]).unwrap();
+    let checkpoint =
+        CheckpointManifest::from_batch("previous", CheckpointFormat::LocalContract, &batch)
+            .unwrap();
+    let bytes = checkpoint.to_contract_bytes();
+    let trusted = kairo_ecs_arrow::compute_sha256(&bytes);
+    let changed_tick = 17_u128 + (1_u128 << 64);
+    let tampered = String::from_utf8(bytes)
+        .unwrap()
+        .replace("\t17\t", &format!("\t{changed_tick}\t"))
+        .into_bytes();
+    // Existing v1 readers accept legacy checksums. Authenticate the same bytes
+    // that will be parsed when the storage contract requires full integrity.
+    let legacy = CheckpointManifest::from_contract_bytes(&tampered).unwrap();
+    assert_eq!(legacy.records[0].time_ticks, changed_tick);
+    assert_ne!(kairo_ecs_arrow::compute_sha256(&tampered), trusted);
 }

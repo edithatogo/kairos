@@ -1,5 +1,67 @@
 # Handoff — 13 CI/CD, Code Quality & Supply Chain
 
+## Security PR reconciliation — 25 November 2026
+
+PR #395 adds a blocking check for high-severity zizmor findings and unsafe
+checkout credential handling. Git checks the common floating refs. The audit
+runs with the checksum-verified binary and an empty process environment apart
+from its path and home. SARIF publication remains a separate GitHub step.
+The tested tree merged as 161c0bfd. [PR #395](https://github.com/edithatogo/kairos/pull/395) ·
+[Hosted security check](https://github.com/edithatogo/kairos/actions/runs/45416572707).
+
+PR #386 applies network isolation to the existing pedantic workflow scan on
+GitHub-hosted Linux. The workflow checks that the scanner runs unprivileged in
+a fresh network namespace, then publishes the report from the runner. The
+central four-layer rollout still requires its own Kairos qualification. The
+published Apple Container workflow is scoped to Paignia. [PR #386](https://github.com/edithatogo/kairos/pull/386) ·
+[Central rollout](https://github.com/edithatogo/repository-standards/pull/126) ·
+[Published Paignia workflow](https://github.com/edithatogo/repository-standards/pull/182).
+
+Runner egress monitoring through StepSecurity remains a separate integration.
+Renovate and the existing CI checks cover dependency updates and static
+validation.
+
+## Pull request and worktree reconciliation — 24 November 2026
+
+| Merged replacement | Superseded PRs read back closed | Successful PR workflows | Successful main workflows |
+| --- | --- | ---: | --- |
+| [#457](https://github.com/edithatogo/kairos/pull/457) | [#383](https://github.com/edithatogo/kairos/pull/383), [#387](https://github.com/edithatogo/kairos/pull/387), [#390](https://github.com/edithatogo/kairos/pull/390), [#396](https://github.com/edithatogo/kairos/pull/396), [#397](https://github.com/edithatogo/kairos/pull/397) | 15 | 18 at `4eff4799` ([core run](https://github.com/edithatogo/kairos/actions/runs/45389635756)) |
+| [#458](https://github.com/edithatogo/kairos/pull/458) | [#363](https://github.com/edithatogo/kairos/pull/363), [#365](https://github.com/edithatogo/kairos/pull/365), [#392](https://github.com/edithatogo/kairos/pull/392), [#449](https://github.com/edithatogo/kairos/pull/449) | 27 | 22 at `b7e138a4` ([core run](https://github.com/edithatogo/kairos/actions/runs/45395659128)) |
+
+PR #457 restores the Conductor issue template, migrates the Renovate
+dashboard configuration with a strict enabled-state check, and records the
+accepted dependency reuse and receiving handoff decisions. PR #458 applies
+the existing Cargo advisory, ban, license and source policy, refreshes the
+reviewed action and Rust dependency pins, and removes the duplicate Linux
+Conductor workspace run. Linux still runs its exact setup suite and Windows
+runs both existing suites. The first Arrow run exposed an outdated standalone
+cohort lock. The corrected head verified the cohort fixture on Linux, macOS and
+Windows. The refreshed standalone FMI example produced identical FMI 2 and FMI 3
+traces locally. [Corrected Arrow run](https://github.com/edithatogo/kairos/actions/runs/45392065640).
+
+The exact previous-main workspace comparison passed with 38,109 of 43,112
+lines covered on both commits. Core line coverage was 96.96% against the 90% floor.
+[Main coverage run](https://github.com/edithatogo/kairos/actions/runs/45395659128).
+
+- PR #386 needs a matching self-hosted Linux runner and its configured
+  offline image. The repository runner list was empty at readback and the
+  central workflow draft remains open. [PR #386](https://github.com/edithatogo/kairos/pull/386) ·
+  [Central workflow](https://github.com/edithatogo/repository-standards/pull/126).
+- PR #395 proposes a StepSecurity action outside the current repository
+  Actions allowlist. Its Dependabot and local hook additions duplicate
+  dependency update and static checks already maintained here. [#395](https://github.com/edithatogo/kairos/pull/395).
+
+The branch comparison covered 123 remote and 48 local refs beginning at
+`04ba57c4`. The cleanup removed 16 remote and five local tips after verifying
+recovery bundles. Live processes still hold the missing checkout for PR #456,
+so its Git registration and branch are retained. The active primary checkout,
+divergent local `main` and conflicting topic refs are preserved. [PR #456](https://github.com/edithatogo/kairos/pull/456).
+
+Chat `01a1fd18-51c7-7963-a3cc-d262d54582ba` coordinated GitHub PR and branch
+changes from the isolated standard worktree
+`/private/tmp/kairos-pr-reconcile.4W9foC/workspace`. The linked PRs identify
+the affected source paths and their hosted checks.
+
 ## Current Rust 1.99 policy reconciliation — 2026-10-05
 
 Current `ci-core.yml` policy uses Rust 1.99.0 for stable verification, workspace
@@ -290,3 +352,125 @@ Replacement is atomic per package index after validation of the complete discove
 The accepted source bundle `f4734bed2da61533503a4b83ba19a35886b3a6ce` and selective CI bundle `ba784e87126a7d48b6654ae15ff31ac5790b169b` are integrated together. Seven focused suites passed 173 tests locally on Python 3.14.8 with the retained hash lock. The classifier runs archive tests for the exact helper, fixture, lock and test paths; unknown shared changes run all eight binding/archive lanes. Aggregate conformance runs the actual portable shell gate and rejects required lanes that are skipped or fail.
 
 Hosted qualification of this integrated head remains pending. Actual retained-archive readback and Darwin installer qualification are bounded local evidence. Linux native installer qualification and a trusted archive consumer workflow remain open; this integration does not certify release publication, SLSA provenance, or original package compilation.
+
+## Privacy workflow integration follow-through — 10 November 2026
+
+The authorized repository-wide privacy rollout adds the bounded CI/security
+maintenance leaf in PR #385. The implementation is pinned to
+`edithatogo/repository-standards@985503bc8eae58e7d6ef36a6e5427d0077e0193c`.
+This follow-through adds `privacy-secrets.yml` to the existing `ci-policy.yml`
+and both `workflow-security.yml` inventories. It changes no detector pin,
+validator, permission, product dependency, track status or release gate.
+
+Track 13 hands the accompanying changelog note to Track 16's release/security
+maintenance role; its handoff records the same bounded slice. No completed
+track is reopened or newly marked complete. The scanner's isolated Python
+3.12 environment is a tooling compatibility profile for Presidio 2.2.366; the
+qualified application/default Python 3.15.2 profile remains in place. Source
+PR #122 records the shared implementation's 84 tests and hosted qualification.
+
+Validation from PR head `44dbb729d8a243a8c52e37e9319a509a45936851` plus this
+focused working diff, with Node 24.22.1 and verified local Python 3.15.2:
+
+- `node scripts/validation/validate-track13-metadata.mjs`: passed, 117 tracks
+  checked. Before the repair it rejected the missing privacy-workflow inventory.
+- The unchanged `changelog-policy.yml` diff predicate: passed on the proposed
+  file list; the negative case omitting `CHANGELOG.md` still failed as required.
+- `git diff --check`: passed.
+
+Hosted acceptance for the updated commit remains pending. Existing native
+Conductor validation on the preceding head failed on Track 116 closeout
+evidence; this leaf neither changes that evidence nor treats the gate as passed.
+Required checks and the repository merge protocol remain binding.
+
+Independent review by the privacy-design-review agent found no blocking issue
+in this exact working diff: inventory assertions are additive, existing checks
+and pins are preserved, and the evidence does not claim hosted acceptance.
+
+## Exact-main coverage recovery — 15 November 2026 (Australia/Brisbane)
+
+This bounded Track 13 CI-maintenance follow-through restores qualification of
+exact base `03f038a48cac450a5ec9ee0723bc9360786d539a` using the existing pinned
+recovery mechanism. Normal baselines still require all six native, coverage and
+aggregate jobs to pass. The coordinator hands one Unreleased fix note to the
+Track 16 release-maintenance role; no package version or track status changes.
+
+The chain first broke at `018ef4975f7f146c9fa730381ac3c2bab8b15b60`, run
+`42384630128`: the gRPC transient-recovery oracle received two heartbeat
+attempts where it expected one, and nextest stopped before completing the
+workspace. That failure remains failed. Its mutating retry/readiness behavior
+needs a separate source-owned repair; rerunning it is not the coverage remedy.
+
+All actual report producers passed on base `03f038a`, run `43597595767`.
+The last fully qualified anchor is `ab9834d14e254c9a3138a6ddb75c57a33aa892c3`,
+run `42369359619`. The reviewed comparison from anchor to base changes only
+documentation/Conductor, website, docs CI and maturity tooling; Rust sources,
+native tests, Cargo closure, Rust toolchain and core coverage workflow are
+unchanged. This source comparison does not replace numeric qualification.
+
+The new case pins both reports' exact SHA, run, artifact and ZIP digest.
+Recovery requires all four real producer jobs to succeed on attempt 1, records
+the two failed downstream jobs as failed, verifies both artifact identities and
+bytes, and compares base coverage against the fully qualified anchor with zero
+tolerance. Candidate coverage must then independently meet the exact-base
+zero-regression comparison. Any absent/tampered evidence or numerical regression
+still fails; no generic latest-green fallback or producer-only relaxation exists.
+
+The focused regression suite retains the normal six-job, numeric, tiny-drop,
+provenance and historical-recovery negatives and adds wrong-head, wrong-run,
+wrong-attempt, missing/duplicate/nonterminal/failed-producer cases for this
+specific recovery. Source preparation uses GitHub APIs after the executor
+became unavailable; no fresh local execution or local lease result is claimed.
+Independent review and actual hosted regression/native/coverage checks on the
+candidate remain required before merge. No phase or release acceptance follows.
+
+## Community Standards workflow inventory — 22 November 2026
+
+The coordinator's bounded follow-through for PR #417 starts from
+`97be8d5897fac0e8e7e1662a7d6f5afe51d46a4d`. Add the existing
+`community-standards.yml` caller to `ci-policy.yml` and both
+`workflow-security.yml` inventories. Track 13 hands the accompanying Unreleased
+changelog note to Track 16's release-maintenance role. The note describes the
+shared file gate and distinguishes delivery from required merge-check settings.
+The shared action pin, validators, policy requirements, runtime code and track
+statuses are unchanged.
+
+Local validation used Node 24.22.3 and verified repo-local Python 3.15.2 in the
+isolated checkout at that head plus this working diff:
+
+- `node scripts/validation/validate-track13-metadata.mjs` passed with 117 tracks.
+  The preceding run rejected the missing community-workflow inventory.
+- The unchanged `changelog-policy.yml` diff predicate accepted the proposed PR
+  file list and rejected both the preceding PR list and a negative case omitting
+  `CHANGELOG.md`.
+- `git diff --check` passed.
+
+Hosted checks on the integrated follow-up remain required. This maintenance
+slice does not rerun or qualify Rust execution, scientific behavior or release
+readiness, and does not advance a Conductor phase.
+
+## Community Standards concurrency review — 22 November 2026
+
+This bounded Track 13 follow-through starts from PR #417 head
+`45fa2612b40cf8de4010750b8c7c03d0360a020d` and implements the unresolved workflow
+concurrency review. The community gate now uses the existing `ci-policy.yml`
+workflow/ref group and cancels in-progress runs only for pull-request events.
+Its four trigger types, main push branch, stable check name, read-only
+permissions, ten-minute timeout and reviewed shared-action SHA remain unchanged.
+Track 13 hands the required Unreleased note to Track 16; no phase is advanced.
+
+Focused local validation:
+
+- The existing Python 3.15.2 / PyYAML 6.0.3 tooling parsed the workflow and proved
+  its entire previous structure unchanged after removing the new concurrency
+  block; the block exactly matches `ci-policy.yml`.
+- `node scripts/validation/validate-track13-metadata.mjs`: passed, 117 tracks,
+  on Node 24.22.3. Repo-local Python 3.15.2 identity was also verified.
+- `git diff --check`: passed; only the caller, Unreleased note and this handoff
+  change. No runtime, dependency lock or policy gate changes.
+
+Local actionlint/zizmor executables were unavailable; no new tools or native
+builds were added for this workflow-only follow-through. Fresh hosted workflow
+checks remain required, and the review thread is resolved only after the fix is
+published. The preceding head's 49 successful and two skipped checks do not
+qualify this new candidate.
