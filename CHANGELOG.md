@@ -64,6 +64,7 @@ Format:
 
 ### Fixed
 
+- Conductor closeout validation recovers the original commits from two pinned retained PR heads after their source branches were deleted, preserving the ledger's commit identities and ancestry checks.
 - `.github/workflows/scorecard.yml` separates publication from the shared alert gate, retains the emitted report and checks that the public API returns that exact scan. Publication failures now remain visible.
 - The TypeScript binding template contract checks its reviewed Vite 8.3.7 pin, and both docs workflows run when any manifest or lockfile consumed by the contract changes.
 
