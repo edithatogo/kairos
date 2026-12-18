@@ -81,8 +81,14 @@ fn exported_array_outlives_engine_until_release_callback_invalidates_it() {
         array.private_data.is_null(),
         "release must clear owned storage"
     );
-    assert!(array.buffers.is_null(), "release must clear buffer pointers");
-    assert!(array.children.is_null(), "release must clear child pointers");
+    assert!(
+        array.buffers.is_null(),
+        "release must clear buffer pointers"
+    );
+    assert!(
+        array.children.is_null(),
+        "release must clear child pointers"
+    );
 }
 
 /// The C-ABI stream symbol exists in both feature builds for ABI stability;
@@ -238,7 +244,9 @@ fn exported_nullable_generational_ids_share_null_validity() {
         validity.push(unsafe { *bitmap } & 0b111);
     }
     assert_eq!(validity, [0, 0]);
-    let release = array.release.expect("populated export must own its buffers");
+    let release = array
+        .release
+        .expect("populated export must own its buffers");
     unsafe { release(&mut array) };
     assert!(array.release.is_none());
     assert_eq!(
