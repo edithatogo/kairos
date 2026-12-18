@@ -1,5 +1,6 @@
 """Lock and workflow contracts for the reviewed website and binding fixes."""
 from copy import deepcopy
+from fnmatch import fnmatchcase
 import json
 from pathlib import Path
 import unittest
@@ -42,7 +43,7 @@ class DependencyAdvisoryPinTests(unittest.TestCase):
         verify_records(binding, 'vitest')
         self.assertEqual(binding['packages']['node_modules/@vitest/mocker']['version'], '5.0.5')
         template = json.loads((ROOT / 'templates/bindings/typescript/package.json').read_text())
-        self.assertEqual(template['devDependencies']['vite'], '8.3.5')
+        self.assertEqual(template['devDependencies']['vite'], '8.3.7')
         self.assertEqual(template['devDependencies']['vitest'], '5.0.5')
         docs = json.loads((ROOT / 'tools/docs-quality-node-tools/package-lock.json').read_text())
         verify_records(docs, 'dompurify')
@@ -97,6 +98,18 @@ class DependencyAdvisoryPinTests(unittest.TestCase):
         for name in ['docs-quality.yml', 'docs.yml']:
             with self.subTest(workflow=name):
                 workflow = (ROOT / '.github/workflows' / name).read_text()
+                paths = workflow.split('  pull_request:', 1)[1].split('  push:', 1)[0]
+                patterns = [line.strip()[3:-1] for line in paths.splitlines()
+                            if line.strip().startswith("- '") and line.strip().endswith("'")]
+                for source in (
+                    'templates/bindings/typescript/package.json',
+                    'bindings/typescript/package-lock.json',
+                    'tools/docs-quality-node-tools/package-lock.json',
+                    'scripts/bootstrap-node-tools/package-lock.json',
+                    'website/package.json', 'website/package-lock.json',
+                ):
+                    self.assertTrue(any(fnmatchcase(source, pattern) for pattern in patterns),
+                                    f'{name} must run when pin-test input {source} changes')
                 if name == 'docs-quality.yml':
                     self.assertIn("--exclude-path '(^|/)node_modules/'", workflow)
                     self.assertIn("'./*.md' './docs/**/*.md' './website/**/*.md'", workflow)

@@ -186,3 +186,54 @@ scope.
 ## Corrected EXC199 local activation acceptance — 4 October 2026
 
 Independent review accepted d544a49 and integrated173621f. See `exceptions/evidence/EXC-199-corrected-integration/gate-173621f/README.md`:18classifier/17runner tests, phase/DAG and actual wrapper pass; raw executed exit1/19high/e5f332 remain retained. Source amendment was explicitly approved by the human and effective-time/expiry boundaries are tested on the unchanged policy. Historical EXC193 authority is unchanged and fails against these corrected source bytes. Exact-head hosted checks and normal PR199 merge remain pending; no advisory closure or Track49 production dispatch is claimed.
+
+
+## Scorecard publication and Vite receiving repair — 18 December 2026
+
+Work package: [repository-standards #57](https://github.com/edithatogo/repository-standards/issues/57).
+Track 13 owns the workflow and validation implementation; Track 20 owns this
+measurement/decision record. One integrator owns the candidate. StepSecurity
+PR #476 remains separate, including its overlapping unmerged workflow proposal.
+
+The [measurement receipt](scorecard-20261218.json) contains the complete emitted
+reports. The 18 December run on `a81f5a3a9e74ae178c296235103c81e314623693`
+reported 6.8, with 54 advisory IDs. Every check score matched the 14 December
+6.8 report; all 52 older IDs remained and two were added. Its public upload was
+rejected three times with HTTP 400 for the custom action in the publishing job,
+even though the workflow was green. The older published API observation was
+8.1 from 1 October; it is not a current-main or remediation score.
+
+The candidate moves the pinned shared alert gate into a dependent read-only job
+and retains the actual emitted `results.json` with SARIF for 30 days. A bounded
+public-API verifier compares repository, scanned commit, date, tool identity and
+check scores to that same-run JSON. Stale, missing, invalid and superseded
+observations cannot pass. It records both scan and SARIF identities: the pinned
+Scorecard action scans default-branch HEAD, while upload-sarif attributes its
+analysis to the triggering checkout. The shared gate therefore keeps the
+explicit `github.sha` target and runs even after a publication-verification
+failure. The analysis job still waits for SARIF processing first.
+
+PR #527 was received after all five required checks passed, but its template
+8.3.7 pin exposed a docs test still expecting 8.3.5. The docs PR paths had omitted
+that input. The candidate corrects only that template expectation and adds
+coverage for all template/lock inputs consumed by the test. Website/binding
+lock versions, integrity pins and cache-evidence enforcement are unchanged.
+The receiving failures are retained as failures until new hosted evidence exists.
+
+Focused commands are `node --test tests/conformance/scorecard-publication.test.mjs`
+and `.venv/bin/python -m unittest discover -s tests -p test_dependency_advisory_pins.py -v`.
+The Node suite is wired into the existing required code-health job; both docs
+workflows already run the Python contract before installation/audit. At authoring,
+the local workspace ran out of disk space and disconnected. Local Node/Python,
+Rust, PowerShell phase checks and advisory-lease checks were unavailable. Eleven
+preliminary behavior/contract checks ran in the orchestration V8 isolate; they
+are not Node or hosted acceptance. Source delivery uses an isolated GitHub
+candidate with exact parent/tree identities. Required receiving CI and review
+remain mandatory. Current head checks and disposition belong in #57 and the PR.
+
+Top follow-through remains publication reception, the native dependency work
+in #526, and the bootstrap/tooling work in #492/#493. Their real failure causes
+are in the receipt. Major tar/css-what/heapless migrations and five maintenance
+notices require consumer qualification. No reviewer requirement, protection
+setting, token expansion, new credential, release publication or alert dismissal
+is part of this package. Fuzzing, License and Packaging already score 10.
