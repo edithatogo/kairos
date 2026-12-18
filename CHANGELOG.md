@@ -64,6 +64,9 @@ Format:
 
 ### Fixed
 
+- `.github/workflows/scorecard.yml` separates publication from the shared alert gate, retains the emitted report and checks that the public API returns that exact scan. Publication failures now remain visible.
+- The TypeScript binding template contract checks its reviewed Vite 8.3.7 pin, and both docs workflows run when any manifest or lockfile consumed by the contract changes.
+
 - The registry and HPC release helpers verify checkout-local Python 3.15.2. The Python package dry run builds and checks artifacts with the existing hashed packaging tool lock.
 
 - The Rust release dry run resolves the private Arrow crates from the same workspace revision for packaging and upload verification.

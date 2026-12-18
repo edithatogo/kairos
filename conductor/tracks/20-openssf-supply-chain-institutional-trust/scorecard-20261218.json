@@ -978,5 +978,67 @@
     "Five of the original 52 OSV records are maintenance notices; advisory matches are not an exploitability assessment.",
     "Fuzzing, License and Packaging already scored 10. Signed releases and badge work retain their separate acceptance boundaries.",
     "Issue #57 stays open until candidate reception and publication evidence, or a clearly evidenced operational deferral, are reconciled."
-  ]
+  ],
+  "receiving_qualification": {
+    "candidate_pr": "https://github.com/edithatogo/kairos/pull/528",
+    "head_sha": "06757ea63b3496341433888c63e8dda898bc08a6",
+    "local_runtime": {
+      "python": "3.15.2",
+      "python_prefix": "repository-local .venv",
+      "node": "24.24.0",
+      "node_scope": "compatibility check; prescribed Node 26.13.1 qualified by hosted Code Health"
+    },
+    "focused_results": {
+      "publication_tests": 11,
+      "publication_failures": 0,
+      "dependency_pin_tests": 5,
+      "dependency_pin_failures": 0
+    },
+    "hosted_code_health": {
+      "url": "https://github.com/edithatogo/kairos/actions/runs/50310229471/job/155186336145",
+      "node": "26.13.1",
+      "publication_tests": 11,
+      "publication_failures": 0,
+      "conclusion": "success"
+    },
+    "hosted_docs": {
+      "urls": [
+        "https://github.com/edithatogo/kairos/actions/runs/50310229399/job/155186335388",
+        "https://github.com/edithatogo/kairos/actions/runs/50310229352/job/155186336247"
+      ],
+      "adapter_evidence_tests": 29,
+      "dependency_pin_tests": 5,
+      "test_failures": 0,
+      "npm_ci": "success",
+      "failure": "unchanged moderate-or-higher npm audit",
+      "audit_package_records": {
+        "total": 13,
+        "moderate": 11,
+        "high": 1,
+        "critical": 1
+      },
+      "raw_audit_sha256": "c986cb5dec834f77f8ca0b953bfae160efef4b979461d541ff090a5f148dda44"
+    },
+    "conductor": {
+      "url": "https://github.com/edithatogo/kairos/actions/runs/50310229557",
+      "failure": "14 original historical ledger entries cannot resolve after two branches were deleted",
+      "attribution": "unchanged base/head validator, workflow and ledger blobs",
+      "existing_repair": "https://github.com/edithatogo/kairos/pull/505",
+      "ledger_changed": false
+    },
+    "upstream_docs_blocker": {
+      "released_svgo": "4.1.0",
+      "requires_css_what": "^7.0.0",
+      "patched_css_what": "8.1.0",
+      "compatible_consumer_update": "https://github.com/svg/svgo/pull/2357",
+      "state": "open, unmerged",
+      "head_sha": "6fb9776992e1a480b88db8a13713317662fe470c",
+      "decision": "defer consumer-major migration; preserve audit and frozen-evidence gates"
+    },
+    "independent_reviews": {
+      "publication": "no blocking finding",
+      "vite_contract_and_path_coverage": "no blocking finding"
+    },
+    "acceptance": "source-qualified candidate; normal receiving checks and default-branch publication observation still required"
+  }
 }

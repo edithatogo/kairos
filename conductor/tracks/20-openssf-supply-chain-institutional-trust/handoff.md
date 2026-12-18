@@ -237,3 +237,12 @@ are in the receipt. Major tar/css-what/heapless migrations and five maintenance
 notices require consumer qualification. No reviewer requirement, protection
 setting, token expansion, new credential, release publication or alert dismissal
 is part of this package. Fuzzing, License and Packaging already score 10.
+
+
+## Receiving qualification — 18 December 2026
+
+At PR #528 head `06757ea63b3496341433888c63e8dda898bc08a6`, independent review found no blocking defect in publication verification or the Vite contract/path repair. The actual Node suite passed all 11 cases locally on Node 24.24.0 and in required Code Health on the prescribed Node 26.13.1. After workspace recovery, the repository-local Python 3.15.2 runtime check and all five dependency-pin tests passed. A bounded advisory claim and hashed source context now cover follow-through edits. The earlier unavailable-at-authoring record is preserved rather than relabelled as a local pass.
+
+Both receiving docs jobs passed all 29 adapter/evidence cases and five pin cases, then installed successfully. Their unchanged audit rejected 13 affected package records (11 moderate, one high, one critical). The website manifest and lock are byte-identical to receiving main. Released SVGO 4.1.0 requires css-what 7; the compatible css-select/css-what update is still open in [SVGO PR #2357](https://github.com/svg/svgo/pull/2357). A custom fork or forced major override is deferred under the solo-maintainer scope. Preserve the audit and frozen-source checks; a lock update needs reviewed pin/integrity values, a new lock hash, and fresh source-bound successful audit/build evidence.
+
+Conductor phase gates pass, but both closeout jobs reject 14 historical ledger entries whose original branches were deleted. Existing [PR #505](https://github.com/edithatogo/kairos/pull/505) already preserves the original identities through verified retained PR heads; reuse that candidate after its gates qualify. Do not rewrite the ledger or add another recovery mechanism here. The changelog omission in the initial candidate is corrected in this follow-through. Rust dependency repair remains with #526; existing bootstrap repairs remain with #492/#493. Current candidate status and final receiving observations remain in repository-standards #57.
