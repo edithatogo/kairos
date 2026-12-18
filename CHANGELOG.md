@@ -64,6 +64,7 @@ Format:
 
 ### Fixed
 
+- FAIR metadata CI and `just dev-validate` now use the selected checkout's Python 3.15.2 environment.
 - The registry and HPC release helpers verify checkout-local Python 3.15.2. The Python package dry run builds and checks artifacts with the existing hashed packaging tool lock.
 
 - The Rust release dry run resolves the private Arrow crates from the same workspace revision for packaging and upload verification.
