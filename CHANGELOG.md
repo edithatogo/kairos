@@ -64,6 +64,7 @@ Format:
 
 ### Fixed
 
+- Documentation diagram rendering uses DOMPurify 3.5.1 and ws 8.23.4, with verified bundle identities and browser-rendered SVG coverage.
 - Conductor closeout validation recovers the original commits from two pinned retained PR heads after their source branches were deleted, preserving the ledger's commit identities and ancestry checks.
 - `.github/workflows/scorecard.yml` separates publication from the shared alert gate, retains the emitted report and checks that the public API returns that exact scan. Publication failures now remain visible.
 - The active TypeScript binding and scaffold use Vite 8.4.4. Their dependency contract keeps the reviewed binding pins distinct from the website pins, and both docs workflows cover all six input manifests and lockfiles.
