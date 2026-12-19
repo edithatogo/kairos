@@ -1,0 +1,172 @@
+name: Issue 57 isolated node-gyp qualification
+
+on:
+  push:
+    branches: ['qualification/issue57-node-gyp-20261219']
+    paths: ['.github/workflows/qualify-issue57-node-gyp.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      npm_config_registry: https://registry.npmjs.org/
+      npm_config_update_notifier: 'false'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: d2edc60fe16327e56d2f5ddcf969ba18cb68235e
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.15.2'
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '26.13.1'
+      - name: Generate and measure isolated candidate (no source delivery)
+        shell: bash
+        run: |
+          set -euo pipefail
+          evidence="$RUNNER_TEMP/issue57-evidence"
+          mkdir -p "$evidence"
+          scratch="$(mktemp -d)"
+          mkdir -p "$scratch/scripts" "$scratch/vendor"
+          cp -a scripts/bootstrap-node-tools scripts/python_runtime.py "$scratch/scripts/"
+          cp -a vendor/http-cache-semantics-kairos-prototype vendor/http-cache-semantics-kairos-prototype-0.1.0.tgz "$scratch/vendor/"
+          git rev-parse HEAD > "$evidence/input-commit.txt"
+          test "$(cat "$evidence/input-commit.txt")" = d2edc60fe16327e56d2f5ddcf969ba18cb68235e
+          cd "$scratch"
+          python scripts/python_runtime.py --root "$scratch"
+          py="$scratch/.venv/bin/python"
+          node --version > "$evidence/node-version.txt"
+          npm --version > "$evidence/npm-version.txt"
+          tools=scripts/bootstrap-node-tools
+          cli="$tools/node_modules/npm/bin/npm-cli.js"
+          "$py" "$tools/prepare_npm_cli.py" --check
+          cp "$tools/package-lock.json" "$evidence/baseline-lock.json"
+          npm ci --ignore-scripts --prefix "$tools"
+          node "$tools/validate_npm_cli.mjs"
+          set +e
+          node "$cli" audit --prefix "$tools" --json > "$evidence/baseline-audit.json" 2> "$evidence/baseline-audit.stderr"
+          baseline_rc=$?
+          set -e
+          printf '%s\n' "$baseline_rc" > "$evidence/baseline-audit.exit"
+          npm view node-gyp@13.2.0 version dependencies engines dist --json > "$evidence/node-gyp-registry.json"
+          "$py" - "$evidence" <<'PY'
+          import json, pathlib, sys
+          root = pathlib.Path(sys.argv[1])
+          metadata = json.loads((root / "node-gyp-registry.json").read_text())
+          assert metadata["version"] == "13.2.0"
+          assert metadata["dependencies"]["tar"].startswith("^8.")
+          assert metadata["dist"]["tarball"].startswith("https://registry.npmjs.org/node-gyp/-/")
+          assert metadata["dist"]["integrity"].startswith("sha512-")
+          baseline = json.loads((root / "baseline-lock.json").read_text())
+          assert baseline["packages"]["node_modules/node-gyp"]["version"] == "13.0.2"
+          PY
+          npm update node-gyp --package-lock-only --ignore-scripts --no-fund --no-audit --prefix "$tools"
+          cp "$tools/package-lock.json" "$evidence/candidate-lock.json"
+          "$py" - "$evidence" "$tools" <<'PY'
+          import hashlib, json, pathlib, sys
+          evidence, tools = map(pathlib.Path, sys.argv[1:])
+          before = json.loads((evidence / "baseline-lock.json").read_text())["packages"]
+          candidate_bytes = (tools / "package-lock.json").read_bytes()
+          after = json.loads(candidate_bytes)["packages"]
+          metadata = json.loads((evidence / "node-gyp-registry.json").read_text())
+          observed = after["node_modules/node-gyp"]
+          assert observed["version"] == "13.2.0"
+          assert observed["dependencies"]["tar"].startswith("^8.")
+          assert observed["integrity"] == metadata["dist"]["integrity"]
+          assert observed["resolved"] == metadata["dist"]["tarball"]
+          assert before[""] == after[""]
+          assert before["node_modules/npm"] == after["node_modules/npm"]
+          assert before["node_modules/http-cache-semantics"] == after["node_modules/http-cache-semantics"]
+          changed = {k: {"before": before.get(k), "after": after.get(k)}
+                     for k in sorted(before.keys() | after.keys()) if before.get(k) != after.get(k)}
+          (evidence / "lock-record-delta.json").write_text(json.dumps(changed, indent=2) + "\n")
+          digest = hashlib.sha256(candidate_bytes).hexdigest()
+          old = hashlib.sha256((evidence / "baseline-lock.json").read_bytes()).hexdigest()
+          for name in ("prepare_npm_cli.py", "validate_npm_cli.mjs"):
+              path = tools / name
+              text = path.read_text()
+              assert text.count(old) == 1
+              path.write_text(text.replace(old, digest))
+              (evidence / name).write_bytes(path.read_bytes())
+          (evidence / "candidate-lock.sha256").write_text(digest + "\n")
+          print("Candidate lock SHA-256:", digest, "changed lock records:", len(changed))
+          PY
+          "$py" "$tools/prepare_npm_cli.py" --check
+          npm ci --ignore-scripts --prefix "$tools"
+          node "$tools/validate_npm_cli.mjs" | tee "$evidence/candidate-resolution.txt"
+          node "$tools/validate_npm_cli.mjs" --self-test | tee "$evidence/candidate-validator-tests.txt"
+          node --input-type=module - "$tools" <<'JS' | tee "$evidence/installed-tar-consumers.json"
+          import assert from 'node:assert/strict';
+          import {createRequire} from 'node:module';
+          import {readFileSync, realpathSync, existsSync} from 'node:fs';
+          import {resolve, dirname, sep} from 'node:path';
+          const root = realpathSync(resolve(process.argv[2], 'node_modules'));
+          const npmPath = resolve(root, 'npm/package.json');
+          const fromNpm = createRequire(npmPath);
+          function manifest(entry, name) {
+            let dir = dirname(realpathSync(entry));
+            while (dir.startsWith(root + sep)) {
+              const path = resolve(dir, 'package.json');
+              if (existsSync(path)) {
+                const value = JSON.parse(readFileSync(path, 'utf8'));
+                if (value.name === name) return {path, value};
+              }
+              dir = dirname(dir);
+            }
+            throw new Error('Cannot resolve approved installed package: ' + name);
+          }
+          const result = {};
+          for (const consumer of ['npm', 'node-gyp', 'pacote', 'libnpmdiff']) {
+            const pkg = consumer === 'npm' ? npmPath : manifest(fromNpm.resolve(consumer), consumer).path;
+            const consumerValue = JSON.parse(readFileSync(pkg, 'utf8'));
+            const tar = manifest(createRequire(pkg).resolve('tar'), 'tar');
+            result[consumer] = {version: consumerValue.version, range: consumerValue.dependencies.tar,
+              tarVersion: tar.value.version, tarPath: tar.path.slice(root.length + 1)};
+          }
+          assert.equal(result['node-gyp'].version, '13.2.0');
+          assert.ok(result['node-gyp'].tarVersion.startsWith('8.'));
+          console.log(JSON.stringify(result, null, 2));
+          JS
+          set +e
+          node "$cli" audit --prefix "$tools" --json > "$evidence/candidate-audit.json" 2> "$evidence/candidate-audit.stderr"
+          candidate_rc=$?
+          node "$cli" audit signatures --prefix "$tools" > "$evidence/candidate-signatures.stdout" 2> "$evidence/candidate-signatures.stderr"
+          signatures_rc=$?
+          set -e
+          printf '%s\n' "$candidate_rc" > "$evidence/candidate-audit.exit"
+          printf '%s\n' "$signatures_rc" > "$evidence/candidate-signatures.exit"
+          "$py" - "$evidence" <<'PY'
+          import json, pathlib, sys
+          root = pathlib.Path(sys.argv[1])
+          summary = {}
+          for kind in ("baseline", "candidate"):
+              report = json.loads((root / (kind + "-audit.json")).read_text())
+              assert report.get("auditReportVersion") == 2
+              counters = report["metadata"]["vulnerabilities"]
+              summary[kind] = {"exit": int((root / (kind + "-audit.exit")).read_text()), "counters": counters}
+          (root / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
+          print(json.dumps(summary))
+          PY
+          test "$signatures_rc" -eq 0
+          test "$candidate_rc" -eq 0
+          test ! -s "$evidence/candidate-audit.stderr"
+          "$py" - "$evidence/candidate-audit.json" <<'PY'
+          import json, pathlib, sys
+          report = json.loads(pathlib.Path(sys.argv[1]).read_text())
+          assert report["vulnerabilities"] == {}
+          assert all(value == 0 for value in report["metadata"]["vulnerabilities"].values())
+          PY
+      - name: Retain experiment evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: issue57-node-gyp-qualification
+          path: ${{ runner.temp }}/issue57-evidence/
+          if-no-files-found: error
+          retention-days: 7
