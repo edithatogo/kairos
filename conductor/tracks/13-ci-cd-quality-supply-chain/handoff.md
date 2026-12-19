@@ -519,3 +519,50 @@ pwsh -NoProfile -File scripts/validate_conductor_git_closeout.ps1
 The website and bootstrap npm advisory gates remain separate open failures.
 This history repair does not change dependency pins, security exceptions or
 release acceptance requirements.
+
+## Documentation renderer dependency maintenance — 19 December 2026
+
+This bounded Track 13/41 maintenance leaf starts from reviewed PR #529 head
+`b90d4c1f82444f8ee4c9ea0714ecfee5509b7406`. Receive it on the actual main commit
+only after verifying that the received #529 tree matches this starting tree.
+It does not advance a Conductor phase.
+
+The docs-quality lock updates exactly two package records: DOMPurify 3.4.17 to
+3.5.1 and ws 8.22.0 to 8.23.4. These current supported registry releases satisfy
+Mermaid 12.2.0's `dompurify ^3.4.12`, ZenUML 3.50.1's `dompurify ^3.3.1`, and
+Puppeteer Core 25.16.0's `ws ^8.22.0` ranges. Mermaid CLI 12.0.0, the existing
+KaTeX 0.19.1 override, all parent/peer records, and the root manifest are unchanged.
+The updated identities address [DOMPurify's high-severity advisory](https://github.com/advisories/GHSA-hrxw-jjj6-2g2j),
+[its moderate-severity advisory](https://github.com/advisories/GHSA-qm7q-q8h9-jg8q),
+and [the ws advisory](https://github.com/advisories/GHSA-37g9-w4hg-h9qr).
+
+The existing runtime test now expects the installed DOMPurify 3.5.1 bundle. The
+shared dependency contract checks the exact version, registry URL and integrity
+of every DOMPurify and ws copy, including its existing stale/nested/tampered
+negative fixtures. Separate website and binding pins and all six docs-workflow
+input assertions remain intact. No workflow, policy, override or runtime-helper
+change is required.
+
+Local validation on Python 3.15.2, Node 24.24.0 and npm 11.21.3:
+
+- Actual baseline docs-tool audit: two high-severity affected package records
+  covering three advisory IDs; exit 1. Clean candidate installation and its
+  moderate-level audit: zero vulnerabilities; exit 0.
+- Both clean installs passed, and `npm ls` verified the installed Mermaid,
+  ZenUML and Puppeteer dependency chains without a new override.
+- Shared dependency/trigger contracts: 5/5 passed. Existing Mermaid runtime
+  tests: 5/5 passed, including repeatable source-bundle provenance, an aliased
+  output guard, bounded Zod behavior, and real browser SVG/MathML rendering.
+- The installed Chrome Headless Shell 156.0.8078.47 rendered all 15 tracked
+  Mermaid diagrams successfully. The runtime uses DOMPurify 3.5.1 and KaTeX
+  0.19.1 with no external imports; the lock/runtime/browser hashes and raw
+  command outputs are retained under `artifacts/issue57-docs-tools` and
+  `artifacts/mermaid-runtime`.
+
+Fresh final-head required GitHub checks and receiving evidence remain required.
+Website and bootstrap sources stay byte-for-byte at this receiving baseline;
+their existing advisory failures and the held PR #492 remain separate work.
+Those failures can stop the current Docs/Docs Quality jobs before their Mermaid
+step. This local qualification does not claim successful hosted docs pipelines,
+a clean repository-wide audit, release readiness, or closure of
+[repository-standards#57](https://github.com/edithatogo/repository-standards/issues/57).
