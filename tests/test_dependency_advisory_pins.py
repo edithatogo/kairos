@@ -1,5 +1,6 @@
 """Lock and workflow contracts for the reviewed website and binding fixes."""
 from copy import deepcopy
+from fnmatch import fnmatchcase
 import json
 from pathlib import Path
 import unittest
@@ -10,20 +11,24 @@ PINS = {
     'zod': ('4.6.7', 'sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg=='),
     "source-map-js": ("1.2.2", "sha512-KGj/8Y43x35aZVDtt+J4mK1hoLGHULMYfSkODJNQjNDC3oW1PqPoxMwo0pLUsWM/UEGzON/NxeHywEfNXNP3Vw=="),
     "postcss-selector-parser": ('7.1.7', 'sha512-wWBro/7hJ40ye6TPiXkUQoXKCw23xSsjriUvqd7Uls9Sso3oLiON1flc18cCdnjgCRXw4fBVqUJJeOdDTh3P3g=='),
-    'vite': ('8.3.5', 'sha512-z1YpjieJ9g0ebTmQpLBv/oq9E3F9EIlOe+7LahW8SrE3LTiG3udBRUXQOlYXP9b+IC2q2phHeVxj9xGlw34OEQ=='),
+    'vite': ('8.4.4', 'sha512-UTXAyqEBRcwJNo562rfFirbxBDHRJg7RbYGBdSDsBp+UyZQqc3aOX39Mi0ga4gPT8T0/9w8lMTaDC/RTaJO+RQ=='),
     'vitest': ('5.0.5', 'sha512-cPODOMF8YnkiiYtDdHo6n4wWmBrOBBbOIYH2d33M4l3CdNn72h+qMmO6uXffUN6A5AZFXNND/d+krS9mgkXRfg=='),
     'dompurify': ('3.4.17', 'sha512-B/pSlYVHQ58kqISD/yDjuJ1yfzI34m1gF4lAod2bwSRhiN4K5Cl3H8Af7hqB2PmTL911tdEudnnXn5FnhRoz0w=='),
     'katex': ('0.19.1', 'sha512-jG8uKntjSEcm2EpQOh0XturpPuuC9r3Sq5HLHdsFdWZT27E672SF19QEi+of0/YeOy15lDgRhKvr5614uRrEfA=='),
 }
 
 
-# The website and the binding/template are separately qualified consumers.
-# Keep the binding's historical pin while checking the new website graph exactly.
+# These existing website/bootstrap override lines are qualified separately.
 WEBSITE_PINS = {
-    'vite': ('8.4.4', 'sha512-UTXAyqEBRcwJNo562rfFirbxBDHRJg7RbYGBdSDsBp+UyZQqc3aOX39Mi0ga4gPT8T0/9w8lMTaDC/RTaJO+RQ=='),
     'glob': ('14.0.9', 'sha512-b/6Wnp44YaDWEjgsUduPeOq2X/1/ZvhRpSOwKI5+QpCtLKGpCydMXuQDcmiqFOVosTOoI+g7vXwZrmpz9bU9Lw=='),
     'minimatch': ('11.0.18', 'sha512-sL8R+gWZvASkF/qbV/71se5RXpyx5SkNvOZbJUVQX5fHHVnuMKJ5nm3l+pAyr+nlaYuKdRJLikWQDD4w324DvA=='),
     'semver': ('7.8.6', 'sha512-9lpSSU4Mly3mrtruwLs1eLK6+gzbzqeBFwRNjIjE+9LuDpWdYctrQlQ3ej1Ilgi7gknpsTRnPoLP8DpCHqHIJw=='),
+}
+
+
+# The binding follows PostCSS 8.5.35's supported source-map-js ^1.3.0 range.
+BINDING_PINS = {
+    'source-map-js': ('1.3.0', 'sha512-pdUVfIWcK0kCgK831ibqkZDcL7I9zljjOu0TQFnA+fiQ6y1CYqYB7RkTOHHO45FGMg5P/Mvk/+4ToQ7gAYAL5Q=='),
 }
 
 
@@ -46,19 +51,20 @@ class DependencyAdvisoryPinTests(unittest.TestCase):
     def test_fixed_maps_in_website_and_typescript(self):
         for file in ("website/package-lock.json", "bindings/typescript/package-lock.json"):
             with self.subTest(file=file):
-                verify_records(json.loads((ROOT / file).read_text()), "source-map-js")
+                verify_records(json.loads((ROOT / file).read_text()), "vite")
         binding = json.loads((ROOT / 'bindings/typescript/package-lock.json').read_text())
-        verify_records(binding, 'vite')
+        verify_records(binding, 'source-map-js', BINDING_PINS)
         verify_records(binding, 'vitest')
         self.assertEqual(binding['packages']['node_modules/@vitest/mocker']['version'], '5.0.5')
         template = json.loads((ROOT / 'templates/bindings/typescript/package.json').read_text())
-        self.assertEqual(template['devDependencies']['vite'], '8.3.7')
+        self.assertEqual(template['devDependencies']['vite'], '8.4.4')
         self.assertEqual(template['devDependencies']['vitest'], '5.0.5')
         docs = json.loads((ROOT / 'tools/docs-quality-node-tools/package-lock.json').read_text())
         verify_records(docs, 'dompurify')
         verify_records(docs, 'katex')
         verify_records(docs, 'zod')
         website = json.loads((ROOT / 'website/package-lock.json').read_text())
+        verify_records(website, 'source-map-js')
         verify_records(website, 'zod')
         verify_records(website, 'undici')
         for package in WEBSITE_PINS:
@@ -82,7 +88,7 @@ class DependencyAdvisoryPinTests(unittest.TestCase):
         self.assertEqual(lock["packages"]["node_modules/postcss-nested"]["dependencies"]["postcss-selector-parser"], "^7.1.7")
 
     def test_oracle_rejects_stale_missing_bundled_or_tampered_record(self):
-        for pins in (PINS, WEBSITE_PINS):
+        for pins in (PINS, WEBSITE_PINS, BINDING_PINS):
             for package, (version, integrity) in pins.items():
                 record = {"version": version, "integrity": integrity,
                           "resolved": f"https://registry.npmjs.org/{package}/-/{package}-{version}.tgz"}
@@ -100,7 +106,7 @@ class DependencyAdvisoryPinTests(unittest.TestCase):
                     verify_records({"packages": {}}, package, pins)
 
     def test_oracle_checks_every_nested_copy(self):
-        for pins in (PINS, WEBSITE_PINS):
+        for pins in (PINS, WEBSITE_PINS, BINDING_PINS):
             for package, (version, integrity) in pins.items():
                 good = {"version": version, "integrity": integrity,
                         "resolved": f"https://registry.npmjs.org/{package}/-/{package}-{version}.tgz"}
@@ -113,6 +119,18 @@ class DependencyAdvisoryPinTests(unittest.TestCase):
         for name in ['docs-quality.yml', 'docs.yml']:
             with self.subTest(workflow=name):
                 workflow = (ROOT / '.github/workflows' / name).read_text()
+                paths = workflow.split('  pull_request:', 1)[1].split('  push:', 1)[0]
+                patterns = [line.strip()[3:-1] for line in paths.splitlines()
+                            if line.strip().startswith("- '") and line.strip().endswith("'")]
+                for source in (
+                    'templates/bindings/typescript/package.json',
+                    'bindings/typescript/package-lock.json',
+                    'tools/docs-quality-node-tools/package-lock.json',
+                    'scripts/bootstrap-node-tools/package-lock.json',
+                    'website/package.json', 'website/package-lock.json',
+                ):
+                    self.assertTrue(any(fnmatchcase(source, pattern) for pattern in patterns),
+                                    f'{name} must run when pin-test input {source} changes')
                 if name == 'docs-quality.yml':
                     self.assertIn("--exclude-path '(^|/)node_modules/'", workflow)
                     self.assertIn("'./*.md' './docs/**/*.md' './website/**/*.md'", workflow)
