@@ -45,3 +45,8 @@ harness = false
 [[bench]]
 name = "hybrid"
 harness = false
+
+[[example]]
+name = "checkpoint_branching_runner"
+path = "examples/checkpoint_branching_runner/main.rs"
+required-features = ["engine-checkpoint"]
