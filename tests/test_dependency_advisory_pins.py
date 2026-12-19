@@ -26,8 +26,9 @@ WEBSITE_PINS = {
 }
 
 
-# The binding follows PostCSS 8.5.35's supported source-map-js ^1.3.0 range.
+# The binding follows Vite's supported PostCSS/source-map dependency chain.
 BINDING_PINS = {
+    'vite': ('8.4.4', 'sha512-UTXAyqEBRcwJNo562rfFirbxBDHRJg7RbYGBdSDsBp+UyZQqc3aOX39Mi0ga4gPT8T0/9w8lMTaDC/RTaJO+RQ=='),
     'source-map-js': ('1.3.0', 'sha512-pdUVfIWcK0kCgK831ibqkZDcL7I9zljjOu0TQFnA+fiQ6y1CYqYB7RkTOHHO45FGMg5P/Mvk/+4ToQ7gAYAL5Q=='),
 }
 
@@ -49,11 +50,12 @@ def verify_records(document, package, pins=PINS):
 
 class DependencyAdvisoryPinTests(unittest.TestCase):
     def test_fixed_maps_in_website_and_typescript(self):
-        for file in ("website/package-lock.json", "bindings/typescript/package-lock.json"):
+        for file, pins in (("website/package-lock.json", PINS),
+                           ("bindings/typescript/package-lock.json", BINDING_PINS)):
             with self.subTest(file=file):
-                verify_records(json.loads((ROOT / file).read_text()), "vite")
+                verify_records(json.loads((ROOT / file).read_text()), "source-map-js", pins)
+                verify_records(json.loads((ROOT / file).read_text()), 'vite', pins)
         binding = json.loads((ROOT / 'bindings/typescript/package-lock.json').read_text())
-        verify_records(binding, 'source-map-js', BINDING_PINS)
         verify_records(binding, 'vitest')
         self.assertEqual(binding['packages']['node_modules/@vitest/mocker']['version'], '5.0.5')
         template = json.loads((ROOT / 'templates/bindings/typescript/package.json').read_text())
@@ -64,7 +66,6 @@ class DependencyAdvisoryPinTests(unittest.TestCase):
         verify_records(docs, 'katex')
         verify_records(docs, 'zod')
         website = json.loads((ROOT / 'website/package-lock.json').read_text())
-        verify_records(website, 'source-map-js')
         verify_records(website, 'zod')
         verify_records(website, 'undici')
         for package in WEBSITE_PINS:
