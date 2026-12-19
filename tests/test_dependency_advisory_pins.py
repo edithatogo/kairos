@@ -18,8 +18,16 @@ PINS = {
 }
 
 
-def verify_records(document, package):
-    version, integrity = PINS[package]
+# The active binding follows Vite's supported PostCSS/source-map dependency chain.
+# Website identities remain those on received main until its repair is accepted.
+BINDING_PINS = {
+    'vite': ('8.4.4', 'sha512-UTXAyqEBRcwJNo562rfFirbxBDHRJg7RbYGBdSDsBp+UyZQqc3aOX39Mi0ga4gPT8T0/9w8lMTaDC/RTaJO+RQ=='),
+    'source-map-js': ('1.3.0', 'sha512-pdUVfIWcK0kCgK831ibqkZDcL7I9zljjOu0TQFnA+fiQ6y1CYqYB7RkTOHHO45FGMg5P/Mvk/+4ToQ7gAYAL5Q=='),
+}
+
+
+def verify_records(document, package, pins=PINS):
+    version, integrity = pins[package]
     records = [value for key, value in document.get("packages", {}).items()
                if key.rsplit("node_modules/", 1)[-1] == package]
     if not records:
@@ -35,15 +43,16 @@ def verify_records(document, package):
 
 class DependencyAdvisoryPinTests(unittest.TestCase):
     def test_fixed_maps_in_website_and_typescript(self):
-        for file in ("website/package-lock.json", "bindings/typescript/package-lock.json"):
+        for file, pins in (("website/package-lock.json", PINS),
+                           ("bindings/typescript/package-lock.json", BINDING_PINS)):
             with self.subTest(file=file):
-                verify_records(json.loads((ROOT / file).read_text()), "source-map-js")
-                verify_records(json.loads((ROOT / file).read_text()), 'vite')
+                verify_records(json.loads((ROOT / file).read_text()), "source-map-js", pins)
+                verify_records(json.loads((ROOT / file).read_text()), 'vite', pins)
         binding = json.loads((ROOT / 'bindings/typescript/package-lock.json').read_text())
         verify_records(binding, 'vitest')
         self.assertEqual(binding['packages']['node_modules/@vitest/mocker']['version'], '5.0.5')
         template = json.loads((ROOT / 'templates/bindings/typescript/package.json').read_text())
-        self.assertEqual(template['devDependencies']['vite'], '8.3.7')
+        self.assertEqual(template['devDependencies']['vite'], '8.4.4')
         self.assertEqual(template['devDependencies']['vitest'], '5.0.5')
         docs = json.loads((ROOT / 'tools/docs-quality-node-tools/package-lock.json').read_text())
         verify_records(docs, 'dompurify')
@@ -69,30 +78,32 @@ class DependencyAdvisoryPinTests(unittest.TestCase):
         self.assertEqual(lock["packages"]["node_modules/postcss-nested"]["dependencies"]["postcss-selector-parser"], "^7.1.7")
 
     def test_oracle_rejects_stale_missing_bundled_or_tampered_record(self):
-        for package, (version, integrity) in PINS.items():
-            record = {"version": version, "integrity": integrity,
-                      "resolved": f"https://registry.npmjs.org/{package}/-/{package}-{version}.tgz"}
-            key = f"node_modules/{package}"
-            base = {"packages": {key: record}}
-            self.assertEqual(len(verify_records(base, package)), 1)
-            for update in ({"version": "0.0.0"}, {"integrity": "sha512-wrong"},
-                           {"resolved": "https://example.invalid/package.tgz"}, {"inBundle": True},
-                           {"inBundle": 0}, {"inBundle": "false"}):
-                bad = deepcopy(base)
-                bad["packages"][key].update(update)
-                with self.subTest(package=package, update=update), self.assertRaises(ValueError):
-                    verify_records(bad, package)
-            with self.assertRaises(ValueError):
-                verify_records({"packages": {}}, package)
+        for pins in (PINS, BINDING_PINS):
+            for package, (version, integrity) in pins.items():
+                record = {"version": version, "integrity": integrity,
+                          "resolved": f"https://registry.npmjs.org/{package}/-/{package}-{version}.tgz"}
+                key = f"node_modules/{package}"
+                base = {"packages": {key: record}}
+                self.assertEqual(len(verify_records(base, package, pins)), 1)
+                for update in ({"version": "0.0.0"}, {"integrity": "sha512-wrong"},
+                               {"resolved": "https://example.invalid/package.tgz"}, {"inBundle": True},
+                               {"inBundle": 0}, {"inBundle": "false"}):
+                    bad = deepcopy(base)
+                    bad["packages"][key].update(update)
+                    with self.subTest(package=package, update=update), self.assertRaises(ValueError):
+                        verify_records(bad, package, pins)
+                with self.assertRaises(ValueError):
+                    verify_records({"packages": {}}, package, pins)
 
     def test_oracle_checks_every_nested_copy(self):
-        for package, (version, integrity) in PINS.items():
-            good = {"version": version, "integrity": integrity,
-                    "resolved": f"https://registry.npmjs.org/{package}/-/{package}-{version}.tgz"}
-            doc = {"packages": {f"node_modules/{package}": good,
-                    f"node_modules/consumer/node_modules/{package}": {**good, "version": "0.0.0"}}}
-            with self.subTest(package=package), self.assertRaises(ValueError):
-                verify_records(doc, package)
+        for pins in (PINS, BINDING_PINS):
+            for package, (version, integrity) in pins.items():
+                good = {"version": version, "integrity": integrity,
+                        "resolved": f"https://registry.npmjs.org/{package}/-/{package}-{version}.tgz"}
+                doc = {"packages": {f"node_modules/{package}": good,
+                        f"node_modules/consumer/node_modules/{package}": {**good, "version": "0.0.0"}}}
+                with self.subTest(package=package), self.assertRaises(ValueError):
+                    verify_records(doc, package, pins)
 
     def test_docs_ci_requires_pin_test_before_install_and_audit(self):
         for name in ['docs-quality.yml', 'docs.yml']:
