@@ -17,12 +17,13 @@ ROOT = Path(__file__).resolve().parents[2]
 # The 24 October dependency amendment qualifies Undici 8.12.3 with new exact
 # source digests; SOURCE_COMMIT retains the initial reviewed baseline reference.
 # The receipt records the actual execution commit separately.
-# 29 October frontier: ip-address 10.7.5 and selector parser 7.1.7; no audit exceptions.
+# 19 December candidate: npm 12.2.3, glob 14.0.9 and minimatch 11.0.18.
+# Source hashes identify the candidate; unresolved tar findings still fail the gate.
 EXPECTED_SOURCE_SHA256 = {
-    "scripts/bootstrap-node-tools/package.json": "efca2e4b65e6f56a60770190d3b1881852bd1b516fb5190e85b3a718cefb5aa4",
-    "scripts/bootstrap-node-tools/package-lock.json": "bda387a665fc76114e7ea5388fbe9f14743cbdda5d8d41fd15f0d7d87103bc05",
-    "scripts/bootstrap-node-tools/prepare_npm_cli.py": "8933ba3441b7f1a1ac4a5096642ae3fce3f81c685e555893d854f43dbb6287da",
-    "scripts/bootstrap-node-tools/validate_npm_cli.mjs": "4d9128fac152b8fea8b523889542a0cdafca174cfa5ec4fd68606ab7e632b3e4",
+    "scripts/bootstrap-node-tools/package.json": "587ee9f0e001b7430882ca67fac05c8a87b1f9fd2fdd3b3cc02070587ae538a2",
+    "scripts/bootstrap-node-tools/package-lock.json": "d25d6386eca7c2d86f9a39bfb029cf9357f80177352c7bab7420a04b51d8dc32",
+    "scripts/bootstrap-node-tools/prepare_npm_cli.py": "f55319ceedf269fc62339c3583c6a0c093daeae4884939db26ef9eb485b27fc6",
+    "scripts/bootstrap-node-tools/validate_npm_cli.mjs": "3323d367934e80d6c288f0d1d48b24024a8103674e512afb521e1cf18fbd6c04",
 }
 EXPECTED_NPM_CLI_SHA256 = "8e5f6f3429f8cdbe693cdc29904e9d5a7b127a494bd15c804bd54c7403bfcbe7"
 SOURCE_COMMIT = "ad3379dade50ece748eec3f47e85aa56605beec7"
@@ -121,7 +122,7 @@ def run_gate(root, output, *, node_path, node_sha256, _execute=subprocess.run,
         "classification": "failed",
         "cwd": str(root),
         "reviewed_source_reference_commit": SOURCE_COMMIT,
-        "source_binding_amendment": "2026-10-24: Undici 8.12.3; exact source hashes below supersede the baseline digests",
+        "source_binding_amendment": "2026-12-19 candidate: npm 12.2.3, glob 14.0.9, minimatch 11.0.18 and semver 7.8.6; exact source hashes supersede baseline digests, not audit acceptance",
         "started_at": datetime.now(timezone.utc).isoformat(),
         "checks": [],
         "raw_audit": {"status": "not_executed"},
@@ -175,7 +176,7 @@ def run_gate(root, output, *, node_path, node_sha256, _execute=subprocess.run,
             if code != 0 or stderr:
                 raise ValueError("preflight failed: " + label)
             receipt[label] = stdout.strip()
-        if receipt["npm-version"] != "12.2.1":
+        if receipt["npm-version"] != "12.2.3":
             raise ValueError("npm version differs")
         stdout, stderr, code = command([
             node, str(npm), "audit", "--prefix", "scripts/bootstrap-node-tools", "--json",

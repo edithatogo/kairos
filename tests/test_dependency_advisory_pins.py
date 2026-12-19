@@ -17,8 +17,18 @@ PINS = {
 }
 
 
-def verify_records(document, package):
-    version, integrity = PINS[package]
+# The website and the binding/template are separately qualified consumers.
+# Keep the binding's historical pin while checking the new website graph exactly.
+WEBSITE_PINS = {
+    'vite': ('8.4.4', 'sha512-UTXAyqEBRcwJNo562rfFirbxBDHRJg7RbYGBdSDsBp+UyZQqc3aOX39Mi0ga4gPT8T0/9w8lMTaDC/RTaJO+RQ=='),
+    'glob': ('14.0.9', 'sha512-b/6Wnp44YaDWEjgsUduPeOq2X/1/ZvhRpSOwKI5+QpCtLKGpCydMXuQDcmiqFOVosTOoI+g7vXwZrmpz9bU9Lw=='),
+    'minimatch': ('11.0.18', 'sha512-sL8R+gWZvASkF/qbV/71se5RXpyx5SkNvOZbJUVQX5fHHVnuMKJ5nm3l+pAyr+nlaYuKdRJLikWQDD4w324DvA=='),
+    'semver': ('7.8.6', 'sha512-9lpSSU4Mly3mrtruwLs1eLK6+gzbzqeBFwRNjIjE+9LuDpWdYctrQlQ3ej1Ilgi7gknpsTRnPoLP8DpCHqHIJw=='),
+}
+
+
+def verify_records(document, package, pins=PINS):
+    version, integrity = pins[package]
     records = [value for key, value in document.get("packages", {}).items()
                if key.rsplit("node_modules/", 1)[-1] == package]
     if not records:
@@ -37,12 +47,12 @@ class DependencyAdvisoryPinTests(unittest.TestCase):
         for file in ("website/package-lock.json", "bindings/typescript/package-lock.json"):
             with self.subTest(file=file):
                 verify_records(json.loads((ROOT / file).read_text()), "source-map-js")
-                verify_records(json.loads((ROOT / file).read_text()), 'vite')
         binding = json.loads((ROOT / 'bindings/typescript/package-lock.json').read_text())
+        verify_records(binding, 'vite')
         verify_records(binding, 'vitest')
         self.assertEqual(binding['packages']['node_modules/@vitest/mocker']['version'], '5.0.5')
         template = json.loads((ROOT / 'templates/bindings/typescript/package.json').read_text())
-        self.assertEqual(template['devDependencies']['vite'], '8.3.5')
+        self.assertEqual(template['devDependencies']['vite'], '8.3.7')
         self.assertEqual(template['devDependencies']['vitest'], '5.0.5')
         docs = json.loads((ROOT / 'tools/docs-quality-node-tools/package-lock.json').read_text())
         verify_records(docs, 'dompurify')
@@ -51,8 +61,12 @@ class DependencyAdvisoryPinTests(unittest.TestCase):
         website = json.loads((ROOT / 'website/package-lock.json').read_text())
         verify_records(website, 'zod')
         verify_records(website, 'undici')
+        for package in WEBSITE_PINS:
+            verify_records(website, package, WEBSITE_PINS)
         bootstrap = json.loads((ROOT / 'scripts/bootstrap-node-tools/package-lock.json').read_text())
         verify_records(bootstrap, 'undici')
+        for package in ('glob', 'minimatch'):
+            verify_records(bootstrap, package, WEBSITE_PINS)
         # Upgrade through the consumer-supported chain, never a forced Zod 4 override.
         self.assertEqual(docs['packages']['node_modules/puppeteer']['version'], '25.16.0')
         self.assertEqual(docs['packages']['node_modules/chromium-bidi']['dependencies']['zod'], '^4.6.5')
@@ -68,30 +82,32 @@ class DependencyAdvisoryPinTests(unittest.TestCase):
         self.assertEqual(lock["packages"]["node_modules/postcss-nested"]["dependencies"]["postcss-selector-parser"], "^7.1.7")
 
     def test_oracle_rejects_stale_missing_bundled_or_tampered_record(self):
-        for package, (version, integrity) in PINS.items():
-            record = {"version": version, "integrity": integrity,
-                      "resolved": f"https://registry.npmjs.org/{package}/-/{package}-{version}.tgz"}
-            key = f"node_modules/{package}"
-            base = {"packages": {key: record}}
-            self.assertEqual(len(verify_records(base, package)), 1)
-            for update in ({"version": "0.0.0"}, {"integrity": "sha512-wrong"},
-                           {"resolved": "https://example.invalid/package.tgz"}, {"inBundle": True},
-                           {"inBundle": 0}, {"inBundle": "false"}):
-                bad = deepcopy(base)
-                bad["packages"][key].update(update)
-                with self.subTest(package=package, update=update), self.assertRaises(ValueError):
-                    verify_records(bad, package)
-            with self.assertRaises(ValueError):
-                verify_records({"packages": {}}, package)
+        for pins in (PINS, WEBSITE_PINS):
+            for package, (version, integrity) in pins.items():
+                record = {"version": version, "integrity": integrity,
+                          "resolved": f"https://registry.npmjs.org/{package}/-/{package}-{version}.tgz"}
+                key = f"node_modules/{package}"
+                base = {"packages": {key: record}}
+                self.assertEqual(len(verify_records(base, package, pins)), 1)
+                for update in ({"version": "0.0.0"}, {"integrity": "sha512-wrong"},
+                               {"resolved": "https://example.invalid/package.tgz"}, {"inBundle": True},
+                               {"inBundle": 0}, {"inBundle": "false"}):
+                    bad = deepcopy(base)
+                    bad["packages"][key].update(update)
+                    with self.subTest(package=package, update=update), self.assertRaises(ValueError):
+                        verify_records(bad, package, pins)
+                with self.assertRaises(ValueError):
+                    verify_records({"packages": {}}, package, pins)
 
     def test_oracle_checks_every_nested_copy(self):
-        for package, (version, integrity) in PINS.items():
-            good = {"version": version, "integrity": integrity,
-                    "resolved": f"https://registry.npmjs.org/{package}/-/{package}-{version}.tgz"}
-            doc = {"packages": {f"node_modules/{package}": good,
-                    f"node_modules/consumer/node_modules/{package}": {**good, "version": "0.0.0"}}}
-            with self.subTest(package=package), self.assertRaises(ValueError):
-                verify_records(doc, package)
+        for pins in (PINS, WEBSITE_PINS):
+            for package, (version, integrity) in pins.items():
+                good = {"version": version, "integrity": integrity,
+                        "resolved": f"https://registry.npmjs.org/{package}/-/{package}-{version}.tgz"}
+                doc = {"packages": {f"node_modules/{package}": good,
+                        f"node_modules/consumer/node_modules/{package}": {**good, "version": "0.0.0"}}}
+                with self.subTest(package=package), self.assertRaises(ValueError):
+                    verify_records(doc, package, pins)
 
     def test_docs_ci_requires_pin_test_before_install_and_audit(self):
         for name in ['docs-quality.yml', 'docs.yml']:

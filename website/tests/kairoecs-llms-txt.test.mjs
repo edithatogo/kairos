@@ -112,8 +112,8 @@ test("lock graph removes the vulnerable chain and retains the exact renderer gra
     "node_modules/starlight-llms-txt",
     "node_modules/to-regex-range",
   ];
-  const expectedLockSha256 = "fbd49a303eba5dc0a1301babd2611c04c5e19b19720c82ac7057713417668e06";
-  const expectedRetainedGraphSha256 = "d0257d7478f9bb6357a090c1461bb98398af5cd5634dd2da371f15d10e73c623";
+  const expectedLockSha256 = "ba99b52ffdb512f3a588976a1160a764df9b1cd6f8add84c57469c4fd35c92be";
+  const expectedRetainedGraphSha256 = "8b948bb8ab99326f7c7be78d46738d8cb4ea06e7401b43e2f5f265b22d6e6930";
   assert.deepEqual(pkg.dependencies, expectedDependencies, "package.json direct dependency map changed");
   assert.deepEqual(candidate.packages[""].dependencies, expectedDependencies, "lock root direct dependency map changed");
   assert.equal(createHash("sha256").update(readFileSync(path.join(root, "website/package-lock.json"))).digest("hex"), expectedLockSha256, "package lock content changed");
@@ -125,7 +125,7 @@ test("lock graph removes the vulnerable chain and retains the exact renderer gra
     return parts[0].startsWith("@") ? `${parts[0]}/${parts[1]}` : parts[0];
   };
   const candidatePackages = candidate.packages ?? {};
-  assert.equal(candidatePackages["node_modules/vite"].version, "8.3.5", "reviewed security patch");
+  assert.equal(candidatePackages["node_modules/vite"].version, "8.4.4", "reviewed security patch");
   for (const [lockPath, entry] of Object.entries(candidatePackages)) {
     if (forbidden.has(nameOf(lockPath))) assert.fail(`forbidden lock node: ${lockPath}`);
     for (const field of ["dependencies", "optionalDependencies", "peerDependencies", "devDependencies"]) {

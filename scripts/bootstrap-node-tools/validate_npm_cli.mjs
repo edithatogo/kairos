@@ -24,10 +24,10 @@ const INDEX_SHA256 = 'ed6c1faabbe21f7bfef09ce258392cf181678149237a67ce492308a46c
 const LICENSE_SHA256 = 'ab868ad5a2ef5068560d9cd3b2180ec63c140bb4c5cae1ba779d300a0ac74fa3';
 const ARCHIVE_SHA256 = 'fbd36545bda6d9cd7da805cff6967f96ca2f7f9c59b45e79f97a3e129eec7485';
 const ARCHIVE_SRI = 'sha512-MtoYfkkiGt+8PL2ax7Gb7IQuIXfKIiR4Wde5aoC9h6BupT33oitaV4I+4DXVJqk1JLTVAQisOJrp9BVbQ5Ipsw==';
-const NPM_ARCHIVE_SHA256 = '98d27165e01199bbfd911e0f816ea44acb92024bfed91f1e79a0d9a880e1bd61';
-const NPM_PACKAGE_SHA256 = '829e78924774ccb80c8147b771592ae85284a6e0c23e2d3d3db2ba33c4cca5e1';
+const NPM_ARCHIVE_SHA256 = '9dfbd44c3166aad275949fd46f2deb177b03ee721ac3d6fcf53d72fe41bf6e78';
+const NPM_PACKAGE_SHA256 = '4ec43e89a7da9ead30c24cd655a8ac7f9f14f33ad349c8c9687aea1dde51d728';
 const NPM_CLI_SHA256 = '8e5f6f3429f8cdbe693cdc29904e9d5a7b127a494bd15c804bd54c7403bfcbe7';
-const LOCK_SHA256 = 'bda387a665fc76114e7ea5388fbe9f14743cbdda5d8d41fd15f0d7d87103bc05';
+const LOCK_SHA256 = 'd25d6386eca7c2d86f9a39bfb029cf9357f80177352c7bab7420a04b51d8dc32';
 const POSTCSS_PARSER = 'postcss-selector-parser';
 const POSTCSS_PARSER_VERSION = '7.1.7';
 const POSTCSS_PARSER_SRI = 'sha512-wWBro/7hJ40ye6TPiXkUQoXKCw23xSsjriUvqd7Uls9Sso3oLiON1flc18cCdnjgCRXw4fBVqUJJeOdDTh3P3g==';
@@ -158,8 +158,8 @@ function validateConsumers(root, npmPackagePath, mfhPackagePath) {
   const requireFromMfh = createRequire(mfhPackagePath);
   const glob = requireFromNpm('glob');
   const { minimatch } = requireFromNpm('minimatch');
-  assert.equal(requireFromNpm('glob/package.json').version, '14.0.3');
-  assert.equal(requireFromNpm('minimatch/package.json').version, '11.0.3');
+  assert.equal(requireFromNpm('glob/package.json').version, '14.0.9');
+  assert.equal(requireFromNpm('minimatch/package.json').version, '11.0.18');
   assert.deepEqual(glob.globSync('package.jso?', { cwd: dirname(npmPackagePath) }), ['package.json']);
   assert.equal(minimatch('lib/cli.js', 'lib/*.js'), true);
 
@@ -240,10 +240,10 @@ function validateInstalled(root) {
   const npmPackagePath = join(toolsDirectory, 'node_modules/npm/package.json');
   assertNoSymlinkPath(root, npmPackagePath, 'file');
   assert.equal(sha256(readFileSync(npmPackagePath)), NPM_PACKAGE_SHA256,
-    'installed npm package manifest differs from the pinned npm 12.2.1 artifact');
+    'installed npm package manifest differs from the pinned npm 12.2.3 artifact');
   const requireFromNpm = createRequire(npmPackagePath);
   const npmPackage = requireFromNpm(npmPackagePath);
-  assert.equal(npmPackage.version, '12.2.1');
+  assert.equal(npmPackage.version, '12.2.3');
   validatePostcssParser(resolve(root), npmPackagePath, lock);
   const npmCliPath = join(toolsDirectory, 'node_modules/npm/bin/npm-cli.js');
   assertNoSymlinkPath(root, npmCliPath, 'file');
@@ -307,7 +307,7 @@ function postcssFixtureRoot() {
   mkdirSync(dirname(npmPackagePath), { recursive: true });
   mkdirSync(dirname(queryPackagePath), { recursive: true });
   mkdirSync(dirname(parserPackagePath), { recursive: true });
-  writeFileSync(npmPackagePath, JSON.stringify({ name: 'npm', version: '12.2.1' }));
+  writeFileSync(npmPackagePath, JSON.stringify({ name: 'npm', version: '12.2.3' }));
   writeFileSync(queryPackagePath, JSON.stringify({
     name: '@npmcli/query',
     version: '5.0.0',
@@ -437,5 +437,5 @@ if (process.argv.length === 3 && process.argv[2] === '--self-test') {
   assert.equal(process.argv.length, 2, 'usage: node validate_npm_cli.mjs [--self-test]');
   const root = resolve(repositoryRoot);
   const { npmPackagePath, mfhPackagePath } = validateInstalled(root);
-  console.log(`npm 12.2.1 (${npmPackagePath}) and make-fetch-happen 16.0.1 (${mfhPackagePath}) resolve the private HCS archive payload`);
+  console.log(`npm 12.2.3 (${npmPackagePath}) and make-fetch-happen 16.0.1 (${mfhPackagePath}) resolve the private HCS archive payload`);
 }

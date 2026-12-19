@@ -26,10 +26,10 @@ import urllib.request
 from pathlib import Path
 
 
-VERSION = "12.2.1"
+VERSION = "12.2.3"
 SOURCE_URL = f"https://registry.npmjs.org/npm/-/npm-{VERSION}.tgz"
 SOURCE_INTEGRITY = (
-    "sha512-bKCmFRVT/BB+YPEYbZwQ1XUI3N5t4xKSpU1MxOjo7z3iWzKBJ0ZXRC1xFdEN+TC7N5TdywaBzf2dMXGJq/e2PQ=="
+    "sha512-ovmNRRe76Jvcp1E6iOePQ6H9Zr4XMOrqgfaeGNhtRvP3XSl2Lo/a9C1N5/jRlLLrsqCem/omgGdZHpZ5a6yn1Q=="
 )
 PATCHED_DEPENDENCIES = ("make-fetch-happen", "node-gyp")
 POSTCSS_PARSER = "postcss-selector-parser"
@@ -40,7 +40,7 @@ POSTCSS_PARSER_SRI = (
 POSTCSS_PARSER_URL = (
     "https://registry.npmjs.org/postcss-selector-parser/-/postcss-selector-parser-7.1.7.tgz"
 )
-LOCK_SHA256 = "bda387a665fc76114e7ea5388fbe9f14743cbdda5d8d41fd15f0d7d87103bc05"
+LOCK_SHA256 = "d25d6386eca7c2d86f9a39bfb029cf9357f80177352c7bab7420a04b51d8dc32"
 REMOVED_BUNDLES = (
     *PATCHED_DEPENDENCIES,
     "ip-address",
@@ -52,8 +52,8 @@ REMOVED_BUNDLES = (
     "minimatch",
 )
 FIXED_DEPENDENCIES = {
-    "glob": "14.0.3",
-    "minimatch": "11.0.3",
+    "glob": "14.0.9",
+    "minimatch": "11.0.18",
     "ip-address": "10.7.5",
     "brace-expansion": "5.0.12",
 }
@@ -193,6 +193,10 @@ def repack(source_data: bytes) -> bytes:
                                     f"npm bundle layout changed: {dependency} is not a direct bundle"
                                 )
                         bundles[:] = [name for name in bundles if name not in REMOVED_BUNDLES]
+                        # npm does not rediscover missing dependencies inside retained
+                        # bundles when refreshing this local tarball. Expose the
+                        # reviewed query parser so a fresh lock resolves it normally.
+                        manifest["dependencies"][POSTCSS_PARSER] = POSTCSS_PARSER_VERSION
                         content = (json.dumps(manifest, indent=2, ensure_ascii=False) + "\n").encode()
                     elif member.isfile():
                         source_file = source.extractfile(member)

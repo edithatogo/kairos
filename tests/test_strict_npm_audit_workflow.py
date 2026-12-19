@@ -143,7 +143,7 @@ class StrictNpmAuditWorkflowTests(unittest.TestCase):
                 if argv[0] == "git":
                     stdout = gate.SOURCE_COMMIT + "\n"
                 elif argv[-1] == "--version" and len(argv) > 2:
-                    stdout = "12.2.1\n"
+                    stdout = "12.2.3\n"
                 elif argv[-1] == "--version":
                     stdout = "v26.10.0\n"
                 else:
