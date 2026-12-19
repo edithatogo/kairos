@@ -474,3 +474,48 @@ builds were added for this workflow-only follow-through. Fresh hosted workflow
 checks remain required, and the review thread is resolved only after the fix is
 published. The preceding head's 49 successful and two skipped checks do not
 qualify this new candidate.
+
+
+## Retained closeout history recovery — 17 December 2026
+
+PR #505's fresh Conductor jobs failed for 14 original closeout ledger entries.
+The workflow already used `fetch-depth: 0`; both named source branches had been
+deleted, and their original commits were not ancestors of main. The missing
+history remains available through the retained heads of merged PRs:
+
+- [PR #29](https://github.com/edithatogo/kairos/pull/29), original branch
+  `codex/kairos-hpc-parity-wave`, retained head
+  `f4bc5eaf2b0f9096ed8427ab409ec14c8f670560` (13 ledger entries).
+- [PR #193](https://github.com/edithatogo/kairos/pull/193), original branch
+  `codex/kairos-implementation-programme`, retained head
+  `3f6efb8bc5d4e7ec1c54872356e167bede53b1f9` (Track 47).
+
+`conductor/retained-history.json` records those immutable head pins and every
+original ledger SHA. The acquisition command explicitly fetches the PR refs,
+checks their exact heads and every original commit's ancestry, then creates
+only dedicated `refs/remotes/origin/conductor-history/` proof refs. It never
+recreates deleted branch names. The existing closeout validator uses a verified
+proof only when the original pushed ref is absent, and still independently
+checks the original commit's ancestry. Unknown entries, changed pins, changed
+ledger identities, missing history and unrelated commits fail closed.
+`conductor/phase-closeout.yaml` remains byte-for-byte unchanged.
+
+Validation on selected repository-local Python 3.15.2: ten real-Git regression
+cases passed, including changed remote/local heads, missing history, unchanged
+ledger bytes, multiline legacy SHA parsing, and a present but unrelated commit.
+The live acquisition and read-only revalidation verified all 14 original ledger
+entries against the two exact retained heads. Local PowerShell execution was
+unavailable; the unchanged Linux/Windows hosted validation matrix must pass for
+the final SHA before this CI repair is accepted. No track status is advanced.
+
+For a fresh checkout, acquire and verify the historical proof before running
+closeout validation:
+
+```sh
+python scripts/validation/validate_conductor_retained_history.py --fetch
+pwsh -NoProfile -File scripts/validate_conductor_git_closeout.ps1
+```
+
+The website and bootstrap npm advisory gates remain separate open failures.
+This history repair does not change dependency pins, security exceptions or
+release acceptance requirements.

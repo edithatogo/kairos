@@ -13,6 +13,8 @@ on:
       - 'tests/test_website_cache_evidence.py'
       - 'tests/test_website_http_cache_patch.py'
       - 'tests/test_dependency_advisory_pins.py'
+      - 'templates/bindings/typescript/package.json'
+      - 'scripts/bootstrap-node-tools/package-lock.json'
       - 'tests/fixtures/http-cache-semantics-4.3.0.tgz'
       - 'tests/http-cache-security-regression.mjs'
       - 'scripts/prepare_mermaid_runtime.mjs'
