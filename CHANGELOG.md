@@ -14,6 +14,9 @@ Format:
 
 ## Unreleased
 
+- Conductor closeout validation recovers the original commits from two pinned retained PR heads after their source branches were deleted, preserving the ledger's commit identities and ancestry checks.
+- `crates/kairo-ecs-ffi`: replace unconditional Track 70 consumer probes with observed empty/null/unsupported-stream checks; verify live array/schema release callbacks and exported-storage lifetime after engine destruction.
+
 ### Added
 
 - `kairo-ecs-core` can reserve scheduler event and cancellation storage up front when the expected queue size is known.

@@ -52,31 +52,42 @@ fn dispatched_engine(events: u64) -> u64 {
 }
 
 /// The shared Arrow C ABI release-once contract holds on every build: the
-/// consumer nulls the holder before invoking `release`, release runs exactly
-/// once, and freeing the engine afterwards stays sound.
+/// exported array outlives the engine, and its live release callback invalidates
+/// the holder and owned buffers when the consumer invokes it exactly once.
 #[test]
-fn exported_array_release_invoked_exactly_once_and_engine_free_stays_sound() {
+fn exported_array_outlives_engine_until_release_callback_invalidates_it() {
     let mut engine_handle = dispatched_engine(1);
-
     let mut array = KairoArrowArray::default();
     let status = unsafe { kairo_ecs_export_event_log_arrow_array(&mut engine_handle, &mut array) };
     assert_eq!(status, KairoEcsStatusCode::KAIRO_ECS_OK);
-
     let release = array
         .release
         .expect("export must set an array release callback");
-    // Arrow C ABI: the consumer nulls the holder before invoking release.
-    array.release = None;
+    assert!(!array.private_data.is_null());
+    assert_eq!(
+        kairo_ecs_engine_free(engine_handle),
+        KairoEcsStatusCode::KAIRO_ECS_OK
+    );
+    assert_eq!(array.length, 1);
+    assert!(!array.buffers.is_null());
+    // Invoke the live callback. Clearing the pointer here would conceal a
+    // callback that fails to invalidate the holder or skips owned cleanup.
     unsafe { release(&mut array) };
     assert!(
         array.release.is_none(),
         "release must invalidate the holder exactly once"
     );
-    // The spent exported struct must remain a plain value across engine
-    // destruction; freeing the engine never dangles the released surface.
-    assert_eq!(
-        kairo_ecs_engine_free(engine_handle),
-        KairoEcsStatusCode::KAIRO_ECS_OK
+    assert!(
+        array.private_data.is_null(),
+        "release must clear owned storage"
+    );
+    assert!(
+        array.buffers.is_null(),
+        "release must clear buffer pointers"
+    );
+    assert!(
+        array.children.is_null(),
+        "release must clear child pointers"
     );
 }
 
@@ -137,7 +148,6 @@ fn event_log_array_export_has_populated_children() {
     let release = array
         .release
         .expect("successful array export must provide a release callback");
-    array.release = None;
     unsafe { release(&mut array) };
     assert!(array.release.is_none());
     assert_eq!(
@@ -178,9 +188,71 @@ fn event_log_schema_export_uses_v2_typed_children() {
     let release = schema
         .release
         .expect("successful schema export must provide a release callback");
-    schema.release = None;
     unsafe { release(&mut schema) };
     assert!(schema.release.is_none());
+}
+
+#[test]
+fn empty_event_log_export_keeps_typed_children() {
+    let mut engine_handle = dispatched_engine(0);
+    let mut array = KairoArrowArray::default();
+    assert_eq!(
+        unsafe { kairo_ecs_export_event_log_arrow_array(&mut engine_handle, &mut array) },
+        KairoEcsStatusCode::KAIRO_ECS_OK
+    );
+    assert_eq!(array.length, 0);
+    assert_eq!(array.n_children, V2_EVENT_LOG_COLUMNS);
+    assert!(!array.children.is_null());
+    for index in 0..array.n_children as usize {
+        let child = unsafe { *array.children.add(index) };
+        assert!(!child.is_null(), "empty export must retain child {index}");
+        assert_eq!(unsafe { (*child).length }, 0);
+    }
+    let release = array.release.expect("empty export must own its children");
+    unsafe { release(&mut array) };
+    assert!(array.release.is_none());
+    assert_eq!(
+        kairo_ecs_engine_free(engine_handle),
+        KairoEcsStatusCode::KAIRO_ECS_OK
+    );
+}
+
+#[test]
+fn exported_nullable_generational_ids_share_null_validity() {
+    let mut engine_handle = dispatched_engine(3);
+    let mut array = KairoArrowArray::default();
+    assert_eq!(
+        unsafe { kairo_ecs_export_event_log_arrow_array(&mut engine_handle, &mut array) },
+        KairoEcsStatusCode::KAIRO_ECS_OK
+    );
+    assert_eq!(array.length, 3);
+    assert_eq!(array.n_children, V2_EVENT_LOG_COLUMNS);
+    assert!(!array.children.is_null());
+    // FFI-scheduled events have no entity; both generational-ID columns
+    // must expose the same three null rows in the populated C Data export.
+    let mut validity = Vec::new();
+    for index in [4, 5] {
+        let child = unsafe { *array.children.add(index) };
+        assert!(!child.is_null());
+        let child = unsafe { &*child };
+        assert_eq!(child.length, 3);
+        assert_eq!(child.null_count, 3);
+        assert_eq!(child.n_buffers, 2);
+        assert!(!child.buffers.is_null());
+        let bitmap = unsafe { *child.buffers }.cast::<u8>();
+        assert!(!bitmap.is_null());
+        validity.push(unsafe { *bitmap } & 0b111);
+    }
+    assert_eq!(validity, [0, 0]);
+    let release = array
+        .release
+        .expect("populated export must own its buffers");
+    unsafe { release(&mut array) };
+    assert!(array.release.is_none());
+    assert_eq!(
+        kairo_ecs_engine_free(engine_handle),
+        KairoEcsStatusCode::KAIRO_ECS_OK
+    );
 }
 
 #[cfg(not(feature = "native-data"))]
@@ -188,61 +260,17 @@ mod capability_absent {
     use super::*;
 
     #[test]
-    #[should_panic(expected = "multi-batch populated stream export required")]
-    fn event_log_export_supports_multiple_populated_batches() {
-        let mut engine_handle = dispatched_engine(2);
-
-        // Two successive exports of the same engine can never express batch
-        // boundaries: the descriptor-only surface exports one struct per call
-        // and no ArrowArrayStream.
-        let mut first = KairoArrowArray::default();
-        let status =
-            unsafe { kairo_ecs_export_event_log_arrow_array(&mut engine_handle, &mut first) };
-        assert_eq!(status, KairoEcsStatusCode::KAIRO_ECS_OK);
-
-        panic!("multi-batch populated stream export required");
-    }
-
-    #[test]
-    #[should_panic(expected = "empty export must stay schema-valid for independent consumers")]
-    fn empty_event_log_export_requires_schema_valid_array() {
-        // Engine with zero dispatched events: independent consumers (pyarrow,
-        // Polars) must receive a length-0 array that still carries the complete
-        // v2 typed schema, never a fabricated capsule with unknown columns.
-        let mut engine_handle = dispatched_engine(0);
-        let mut array = KairoArrowArray::default();
-        let status =
-            unsafe { kairo_ecs_export_event_log_arrow_array(&mut engine_handle, &mut array) };
-        assert_eq!(status, KairoEcsStatusCode::KAIRO_ECS_OK);
-        assert_eq!(array.length, 0, "empty engine must export length 0");
-
-        panic!("empty export must stay schema-valid for independent consumers");
-    }
-
-    #[test]
-    #[should_panic(expected = "nullable generational IDs must null together in populated export")]
-    fn exported_nullable_generational_ids_null_together() {
-        // spec.md: generational IDs use UInt64 index plus UInt32 generation,
-        // "both null together for nullable IDs" — an entity-less dispatch leaves
-        // both columns null in the same row; an entity dispatch populates both.
-        // This row-level co-nullability contract is only testable once populated
-        // export exists (Task 2.2); it is also guarded on the Python consumer side
-        // by bindings/python/tests/test_track70_phase2_native_handoff.py.
-        panic!("nullable generational IDs must null together in populated export");
-    }
-
-    #[test]
-    #[should_panic(expected = "populated Arrow C stream export requires the native-data feature")]
     fn event_log_stream_export_requires_native_data_feature() {
         let mut engine_handle = dispatched_engine(1);
         let mut stream = KairoArrowArrayStream::default();
         let status =
             unsafe { kairo_ecs_export_event_log_arrow_stream(&mut engine_handle, 2, &mut stream) };
-        if status != KairoEcsStatusCode::KAIRO_ECS_OK {
-            panic!("populated Arrow C stream export requires the native-data feature");
-        }
-        // Reaching this point means the capability appeared without the
-        // feature enabled; the probe keeps the default-build expectation.
+        assert_eq!(status, KairoEcsStatusCode::KAIRO_ECS_ERR_INVALID_ARGUMENT);
+        assert!(stream.release.is_none());
+        assert_eq!(
+            kairo_ecs_engine_free(engine_handle),
+            KairoEcsStatusCode::KAIRO_ECS_OK
+        );
     }
 }
 

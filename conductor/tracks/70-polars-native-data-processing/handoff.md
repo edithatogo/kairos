@@ -391,3 +391,27 @@ with old duplicate warnings retained. No dependency exemption or Arrow unsafe
 policy change. See the bounded packet for exact profile/reuse/failure distinctions.
 Final frozen review/commit, clean Git/current-head hosted proof and parent source
 promotion remain pending; historical Track70 phase status is not relabelled.
+
+## Inbox follow-through — 17 December 2026
+
+PR #505 was restored from an old local branch after the Phase 2 implementation
+had already reached main. Reconcile it with main `5562bbfc2da9a0149c94de60ace847809ebc103a`
+and retain the current implementation and accepted phase history. This bounded
+follow-through changes the consumer regression tests, not the runtime or ABI.
+
+The two review findings are addressed: default-feature tests now inspect actual
+empty typed children and co-null entity-ID validity bitmaps instead of always
+panicking; unavailable streams must return the exact unsupported-feature status.
+Array and schema consumers invoke a live release callback and then verify its
+invalidation. The lifetime case destroys the engine before releasing exported
+storage, and checks the current producer's storage/child/buffer cleanup.
+Native-data independent-reader and multi-batch acceptance tests remain in place.
+
+The selected Python 3.15.2 environment was verified and an advisory path claim
+was acquired. Independent review confirmed the live-callback change and requested
+the equivalent schema correction. Rust 1.99.1 was installed for focused native
+validation. Local Cargo execution was interrupted by executor disconnections;
+a subsequent attempt hit shared-workspace disk exhaustion. Only this task's
+disposable toolchain/cache was moved to temporary storage. These interrupted
+runs are not passing tests. Fresh default and native-data hosted checks remain
+required before merge; no track completion or release acceptance is claimed.
