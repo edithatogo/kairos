@@ -16,6 +16,10 @@ on:
       - 'scripts/bootstrap-node-tools/package-lock.json'
       - 'tests/test_website*cache*.py'
       - 'scripts/bootstrap-node-tools/apply_http_cache_fix.py'
+      - 'vendor/svgo-4.1.0+kairos.1.tgz'
+      - 'vendor/svgo-source-qualified/**'
+      - 'scripts/validate_svgo_runtime.mjs'
+      - 'tests/svgo-runtime.test.mjs'
       - 'conductor/**'
       - 'docs/**'
       - 'website/**'
@@ -56,6 +60,8 @@ jobs:
           python3 -m unittest discover -s tests -p 'test_website*cache*.py' -v > artifacts/website-cache-security/adapter-tests.log 2>&1
           python3 -m unittest discover -s tests -p test_dependency_advisory_pins.py -v > artifacts/website-cache-security/dependency-pin-tests.log 2>&1
           npm ci --prefix website > artifacts/website-cache-security/install.log 2>&1
+          mkdir -p artifacts/svgo-runtime
+          node scripts/validate_svgo_runtime.mjs > artifacts/svgo-runtime/identity.json
           npm audit --prefix website --audit-level=moderate --json > artifacts/website-cache-security/raw-audit.json
           node tests/http-cache-security-regression.mjs website/node_modules/http-cache-semantics/index.js --expect-vulnerable > artifacts/website-cache-security/negative-control.log
           python3 website/scripts/apply_http_cache_fix.py website/node_modules > artifacts/website-cache-security/mitigation.log
@@ -66,6 +72,14 @@ jobs:
           cp website/node_modules/http-cache-semantics/index.js website/node_modules/http-cache-semantics/package.json website/node_modules/http-cache-semantics/LICENSE artifacts/website-cache-security/http-cache-semantics/
           python3 website/scripts/verify_cache_security_evidence.py artifacts/website-cache-security
           npm --prefix website run build
+      - name: Retain SVGO runtime qualification
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: svgo-runtime-${{ github.workflow }}-${{ github.run_id }}
+          path: artifacts/svgo-runtime
+          if-no-files-found: error
+          retention-days: 14
       - name: Retain website cache security evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

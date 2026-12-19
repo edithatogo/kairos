@@ -17,13 +17,31 @@ ROOT = Path(__file__).resolve().parents[2]
 # The 24 October dependency amendment qualifies Undici 8.12.3 with new exact
 # source digests; SOURCE_COMMIT retains the initial reviewed baseline reference.
 # The receipt records the actual execution commit separately.
-# 19 December candidate: npm 12.2.3, glob 14.0.9 and minimatch 11.0.18.
-# Source hashes identify the candidate; unresolved tar findings still fail the gate.
+# 19 December candidate: private source-qualified npm/pacote/libnpmdiff tar8
+# adaptation plus released node-gyp13.2.0. All source assets remain hash-bound;
+# audit acceptance still requires a real zero-finding registry response.
 EXPECTED_SOURCE_SHA256 = {
     "scripts/bootstrap-node-tools/package.json": "587ee9f0e001b7430882ca67fac05c8a87b1f9fd2fdd3b3cc02070587ae538a2",
-    "scripts/bootstrap-node-tools/package-lock.json": "d25d6386eca7c2d86f9a39bfb029cf9357f80177352c7bab7420a04b51d8dc32",
-    "scripts/bootstrap-node-tools/prepare_npm_cli.py": "f55319ceedf269fc62339c3583c6a0c093daeae4884939db26ef9eb485b27fc6",
-    "scripts/bootstrap-node-tools/validate_npm_cli.mjs": "3323d367934e80d6c288f0d1d48b24024a8103674e512afb521e1cf18fbd6c04",
+    "scripts/bootstrap-node-tools/package-lock.json": "aea4d08b166cc4d00101d978319081374d2d7fa8309149d0f9a9984ebf17a8c2",
+    "scripts/bootstrap-node-tools/prepare_npm_cli.py": "42ac16c775fa01956aea00cd3e86daf5acd0fa769537d3c790e8d64b13108c99",
+    "scripts/bootstrap-node-tools/validate_npm_cli.mjs": "0039edd15c19bc5dcc300fc4369ce84a4b32ef9e1bbbeefe3f20ba48badaf10b",
+    "scripts/bootstrap-node-tools/apply_npm_tar8_patch.py": "4fb0c8b1a3bd5986d1e72ec8d10f6c647949a71a6c4be056cc72455fe6ba3230",
+    "vendor/npm-tar8/README.md": "88764e3bb25fdcc9b31e173c325714f7611531f26174789f88ca4137db411f65",
+    "vendor/npm-tar8/cli/lib/commands/stage/download.js": "919b41c34bc3fa74c69c22b1377976f91e754be06d3b51631bfb8a2b50e764f4",
+    "vendor/npm-tar8/cli/lib/utils/tar.js": "e616c61795442ca0afc66c8792822c21c0fbac9b9cc4e75de231d64c542f5116",
+    "vendor/npm-tar8/cli/workspaces/libnpmdiff/lib/tarball.js": "465192ea3872cd26510a5e4c556f31978d496177e0a6db5af2a780204a7bb180",
+    "vendor/npm-tar8/cli/workspaces/libnpmdiff/lib/untar.js": "c938eb22b159a5c7f4914002811dcea494b0f577b2e48d1cf5f52b2621e87cc4",
+    "vendor/npm-tar8/manifest.json": "914b5a26e437947fbfc199e1c7e8edb0a350cff722425033d5267cd845b98bea",
+    "vendor/npm-tar8/npm-LICENSE": "7610d223851f421d315df5e77974f1c68a04b97e02060e5bbbcf13d95e3ca257",
+    "vendor/npm-tar8/pacote/lib/dir.js": "6b7bcd7e9664cc06c6c753b90588df9160ccd7e16d5e53675a3635635576c74d",
+    "vendor/npm-tar8/pacote/lib/fetcher.js": "1d121a492c0216f8f6eb88416ade2ccd613a59d4d9e29952b37c38c52d09ed0f",
+    "vendor/npm-tar8/pacote/lib/file.js": "ab386e9abe5b6ff5ec4250ddbf54984f4742077c9bf7d97068becae9e26a417f",
+    "vendor/npm-tar8/pacote/lib/remote.js": "0814833ee3271c9042d964eacc9e97604f7a952221a00c4880ad466d15d3689a",
+    "vendor/npm-tar8/pacote/lib/util/protected.js": "bf8b64cb8f7a4340fca96de5bbdf79653869704905bf016e734a3c13739d4afd",
+    "vendor/npm-tar8/pacote/lib/util/tar-create-options.js": "65c67a5522e72c79c537378f537b2da8d5fe37b82ebaa9dac66e6fb93e7d025a",
+    "vendor/npm-tar8/pacote/package.json": "071b7711bf7b9a692cb96faa2219904be5c2c34acc3f4840ca3de2ebe5025a5d",
+    "vendor/npm-tar8/pacote-22.0.2.tgz": "49a5551a074b2c2757e8d40c1b8898768ea2889c7d2a8eb3f850d5aed7cab22b",
+    "vendor/npm-tar8/pacote-LICENSE": "36ec394cd0f976603cfec687c19175a703c1c0d9db717a76915391e756522c8e"
 }
 EXPECTED_NPM_CLI_SHA256 = "8e5f6f3429f8cdbe693cdc29904e9d5a7b127a494bd15c804bd54c7403bfcbe7"
 SOURCE_COMMIT = "ad3379dade50ece748eec3f47e85aa56605beec7"
@@ -122,7 +140,7 @@ def run_gate(root, output, *, node_path, node_sha256, _execute=subprocess.run,
         "classification": "failed",
         "cwd": str(root),
         "reviewed_source_reference_commit": SOURCE_COMMIT,
-        "source_binding_amendment": "2026-12-19 candidate: npm 12.2.3, glob 14.0.9, minimatch 11.0.18 and semver 7.8.6; exact source hashes supersede baseline digests, not audit acceptance",
+        "source_binding_amendment": "2026-12-19 candidate: npm 12.2.3, node-gyp 13.2.0 with external tar 8.1.10, glob 14.0.9, minimatch 11.0.18 and semver 7.8.6; exact source hashes supersede baseline digests, not audit acceptance",
         "started_at": datetime.now(timezone.utc).isoformat(),
         "checks": [],
         "raw_audit": {"status": "not_executed"},

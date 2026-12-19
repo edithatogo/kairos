@@ -40,7 +40,8 @@ POSTCSS_PARSER_SRI = (
 POSTCSS_PARSER_URL = (
     "https://registry.npmjs.org/postcss-selector-parser/-/postcss-selector-parser-7.1.7.tgz"
 )
-LOCK_SHA256 = "d25d6386eca7c2d86f9a39bfb029cf9357f80177352c7bab7420a04b51d8dc32"
+LOCK_SHA256 = "aea4d08b166cc4d00101d978319081374d2d7fa8309149d0f9a9984ebf17a8c2"
+TAR8_HELPER_SHA256 = "4fb0c8b1a3bd5986d1e72ec8d10f6c647949a71a6c4be056cc72455fe6ba3230"
 REMOVED_BUNDLES = (
     *PATCHED_DEPENDENCIES,
     "ip-address",
@@ -72,6 +73,21 @@ OUTPUT_PATH = SCRIPT_DIR / "npm-patched.tgz"
 def sri(data: bytes) -> str:
     digest = hashlib.sha512(data).digest()
     return "sha512-" + base64.b64encode(digest).decode("ascii")
+
+
+def apply_tar8_patch(repacked: bytes) -> bytes:
+    """Run only the exact reviewed source adapter after the existing repack."""
+    helper = SCRIPT_DIR / "apply_npm_tar8_patch.py"
+    if helper.is_symlink() or not helper.is_file():
+        raise RuntimeError("tar8 patch helper must be a regular source file")
+    source = helper.read_bytes()
+    if hashlib.sha256(source).hexdigest() != TAR8_HELPER_SHA256:
+        raise RuntimeError("tar8 patch helper source digest drifted")
+    namespace = {"__file__": str(helper), "__name__": "_kairos_npm_tar8_patch"}
+    # Compile the checked bytes directly; a cached bytecode file cannot replace
+    # the source that was just authenticated.
+    exec(compile(source, str(helper), "exec"), namespace)
+    return namespace["apply_tar8_patch"](repacked)
 
 
 def fetch_source() -> bytes:
@@ -310,6 +326,30 @@ def verify_lock(artifact_integrity: str) -> None:
         )
 
     packages = lock.get("packages", {})
+    tar_records = {
+        path: record for path, record in packages.items()
+        if path.rsplit("node_modules/", maxsplit=1)[-1] == "tar"
+        or record.get("name") == "tar"
+    }
+    if set(tar_records) != {"node_modules/tar"}:
+        raise RuntimeError("lock must resolve one external tar package and no aliases or bundled copies")
+    tar = tar_records["node_modules/tar"]
+    if (tar.get("version"), tar.get("resolved"), tar.get("integrity"),
+            tar.get("inBundle", False), tar.get("link", False)) != (
+        "8.1.10", "https://registry.npmjs.org/tar/-/tar-8.1.10.tgz",
+        "sha512-2IlAw0dLp0+kNuJYBrd8mqvIWu7TBJUY3+C0iJW2FvjIKGlzxwVVGN37xrdjvMzCmwxBgDSSYUjJa5LvAvw5Cg==",
+        False, False,
+    ):
+        raise RuntimeError("lock does not bind the reviewed tar 8 registry package")
+    for path, version, tar_range in (
+        ("node_modules/npm", "12.2.3", "^8.1.6"),
+        ("node_modules/node-gyp", "13.2.0", "^8.0.2"),
+        ("node_modules/npm/node_modules/pacote", "22.0.2", "^8.1.6"),
+        ("node_modules/npm/node_modules/libnpmdiff", "9.0.5", "^8.1.6"),
+    ):
+        consumer = packages.get(path, {})
+        if (consumer.get("version"), consumer.get("dependencies", {}).get("tar")) != (version, tar_range):
+            raise RuntimeError("tar8 consumer lock contract drifted: " + path)
     validate_postcss_lock_entries(packages)
     for name, version in FIXED_DEPENDENCIES.items():
         dependency = packages.get(f"node_modules/{name}", {})
@@ -375,7 +415,7 @@ def main() -> int:
     args = parser.parse_args()
 
     try:
-        patched = repack(fetch_source())
+        patched = apply_tar8_patch(repack(fetch_source()))
         patched_integrity = sri(patched)
 
         if args.check:
