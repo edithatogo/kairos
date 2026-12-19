@@ -1,4 +1,4 @@
-"""Lock and workflow contracts for the reviewed website and binding fixes."""
+"""Lock and workflow contracts for the reviewed website, binding and docs-tool fixes."""
 from copy import deepcopy
 from fnmatch import fnmatchcase
 import json
@@ -13,7 +13,8 @@ PINS = {
     "postcss-selector-parser": ('7.1.7', 'sha512-wWBro/7hJ40ye6TPiXkUQoXKCw23xSsjriUvqd7Uls9Sso3oLiON1flc18cCdnjgCRXw4fBVqUJJeOdDTh3P3g=='),
     'vite': ('8.3.5', 'sha512-z1YpjieJ9g0ebTmQpLBv/oq9E3F9EIlOe+7LahW8SrE3LTiG3udBRUXQOlYXP9b+IC2q2phHeVxj9xGlw34OEQ=='),
     'vitest': ('5.0.5', 'sha512-cPODOMF8YnkiiYtDdHo6n4wWmBrOBBbOIYH2d33M4l3CdNn72h+qMmO6uXffUN6A5AZFXNND/d+krS9mgkXRfg=='),
-    'dompurify': ('3.4.17', 'sha512-B/pSlYVHQ58kqISD/yDjuJ1yfzI34m1gF4lAod2bwSRhiN4K5Cl3H8Af7hqB2PmTL911tdEudnnXn5FnhRoz0w=='),
+    'dompurify': ('3.5.1', 'sha512-9fRTM0QJhaSDzR2y4Ym59AW3J3wvNIsQrFQmDilCsExEA/Daks2t5UXh75tE38PB7v8S2/3+JP1UT89Zo9YvEg=='),
+    'ws': ('8.23.4', 'sha512-fCvBW950sCPQdxt9hnxMvBNfEuoVX+yoX47AfFV1lrNkH2UVa51ek9M44MbNYqJ8yL6akB3JNdzSYGjeDv3DMw=='),
     'katex': ('0.19.1', 'sha512-jG8uKntjSEcm2EpQOh0XturpPuuC9r3Sq5HLHdsFdWZT27E672SF19QEi+of0/YeOy15lDgRhKvr5614uRrEfA=='),
 }
 
@@ -56,6 +57,7 @@ class DependencyAdvisoryPinTests(unittest.TestCase):
         self.assertEqual(template['devDependencies']['vitest'], '5.0.5')
         docs = json.loads((ROOT / 'tools/docs-quality-node-tools/package-lock.json').read_text())
         verify_records(docs, 'dompurify')
+        verify_records(docs, 'ws')
         verify_records(docs, 'katex')
         verify_records(docs, 'zod')
         website = json.loads((ROOT / 'website/package-lock.json').read_text())
