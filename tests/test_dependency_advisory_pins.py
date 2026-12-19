@@ -1,6 +1,7 @@
 """Lock and workflow contracts for the reviewed website, binding and docs-tool fixes."""
 from copy import deepcopy
 from fnmatch import fnmatchcase
+import hashlib
 import json
 from pathlib import Path
 import unittest
@@ -11,7 +12,7 @@ PINS = {
     'zod': ('4.6.7', 'sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg=='),
     "source-map-js": ("1.2.2", "sha512-KGj/8Y43x35aZVDtt+J4mK1hoLGHULMYfSkODJNQjNDC3oW1PqPoxMwo0pLUsWM/UEGzON/NxeHywEfNXNP3Vw=="),
     "postcss-selector-parser": ('7.1.7', 'sha512-wWBro/7hJ40ye6TPiXkUQoXKCw23xSsjriUvqd7Uls9Sso3oLiON1flc18cCdnjgCRXw4fBVqUJJeOdDTh3P3g=='),
-    'vite': ('8.3.5', 'sha512-z1YpjieJ9g0ebTmQpLBv/oq9E3F9EIlOe+7LahW8SrE3LTiG3udBRUXQOlYXP9b+IC2q2phHeVxj9xGlw34OEQ=='),
+    'vite': ('8.4.4', 'sha512-UTXAyqEBRcwJNo562rfFirbxBDHRJg7RbYGBdSDsBp+UyZQqc3aOX39Mi0ga4gPT8T0/9w8lMTaDC/RTaJO+RQ=='),
     'vitest': ('5.0.5', 'sha512-cPODOMF8YnkiiYtDdHo6n4wWmBrOBBbOIYH2d33M4l3CdNn72h+qMmO6uXffUN6A5AZFXNND/d+krS9mgkXRfg=='),
     'dompurify': ('3.5.1', 'sha512-9fRTM0QJhaSDzR2y4Ym59AW3J3wvNIsQrFQmDilCsExEA/Daks2t5UXh75tE38PB7v8S2/3+JP1UT89Zo9YvEg=='),
     'ws': ('8.23.4', 'sha512-fCvBW950sCPQdxt9hnxMvBNfEuoVX+yoX47AfFV1lrNkH2UVa51ek9M44MbNYqJ8yL6akB3JNdzSYGjeDv3DMw=='),
@@ -19,8 +20,23 @@ PINS = {
 }
 
 
-# The active binding follows Vite's supported PostCSS/source-map dependency chain.
-# Website identities remain those on received main until its repair is accepted.
+# These existing website/bootstrap override lines are qualified separately.
+WEBSITE_PINS = {
+    'css-select': ('7.0.0', 'sha512-snmjEVXy+1LnwXdxhYvTMj1d9tOh4HxkA1YmoayVBeeyR2C14Pum7fcxJIm4SswYspVy866eYNwlH6xC3/VH5g=='),
+    'css-what': ('8.1.0', 'sha512-P7VMq265N8+Qgb8o6dPpyGgq4oPa8kLaLKOadQva5Tk+JwPALXRh9TIqN3U4moxXJIUFrMFbgqg9D54FuWpGgQ=='),
+    'glob': ('14.0.9', 'sha512-b/6Wnp44YaDWEjgsUduPeOq2X/1/ZvhRpSOwKI5+QpCtLKGpCydMXuQDcmiqFOVosTOoI+g7vXwZrmpz9bU9Lw=='),
+    'minimatch': ('11.0.18', 'sha512-sL8R+gWZvASkF/qbV/71se5RXpyx5SkNvOZbJUVQX5fHHVnuMKJ5nm3l+pAyr+nlaYuKdRJLikWQDD4w324DvA=='),
+    'semver': ('7.8.6', 'sha512-9lpSSU4Mly3mrtruwLs1eLK6+gzbzqeBFwRNjIjE+9LuDpWdYctrQlQ3ej1Ilgi7gknpsTRnPoLP8DpCHqHIJw=='),
+}
+
+
+# The repaired npm/node-gyp graph resolves this separately qualified release.
+BOOTSTRAP_PINS = {
+    'undici': ('8.14.1', 'sha512-mZ8eZekRw1Cv94xAigmXNwZJqvLz8VSt4w61TYkf61twqjTMog818vNzOIbnnuUeyWE5VrKQHG3607WVwRHEGQ=='),
+}
+
+
+# The binding follows Vite's supported PostCSS/source-map dependency chain.
 BINDING_PINS = {
     'vite': ('8.4.4', 'sha512-UTXAyqEBRcwJNo562rfFirbxBDHRJg7RbYGBdSDsBp+UyZQqc3aOX39Mi0ga4gPT8T0/9w8lMTaDC/RTaJO+RQ=='),
     'source-map-js': ('1.3.0', 'sha512-pdUVfIWcK0kCgK831ibqkZDcL7I9zljjOu0TQFnA+fiQ6y1CYqYB7RkTOHHO45FGMg5P/Mvk/+4ToQ7gAYAL5Q=='),
@@ -63,8 +79,12 @@ class DependencyAdvisoryPinTests(unittest.TestCase):
         website = json.loads((ROOT / 'website/package-lock.json').read_text())
         verify_records(website, 'zod')
         verify_records(website, 'undici')
+        for package in WEBSITE_PINS:
+            verify_records(website, package, WEBSITE_PINS)
         bootstrap = json.loads((ROOT / 'scripts/bootstrap-node-tools/package-lock.json').read_text())
-        verify_records(bootstrap, 'undici')
+        verify_records(bootstrap, 'undici', BOOTSTRAP_PINS)
+        for package in ('glob', 'minimatch'):
+            verify_records(bootstrap, package, WEBSITE_PINS)
         # Upgrade through the consumer-supported chain, never a forced Zod 4 override.
         self.assertEqual(docs['packages']['node_modules/puppeteer']['version'], '25.16.0')
         self.assertEqual(docs['packages']['node_modules/chromium-bidi']['dependencies']['zod'], '^4.6.5')
@@ -78,9 +98,24 @@ class DependencyAdvisoryPinTests(unittest.TestCase):
         self.assertEqual(manifest["overrides"]["source-map-js"], "1.2.2")
         self.assertEqual(lock["packages"]["node_modules/postcss-nested"]["version"], "9.0.1")
         self.assertEqual(lock["packages"]["node_modules/postcss-nested"]["dependencies"]["postcss-selector-parser"], "^7.1.7")
+        archive_name = 'svgo-4.1.0+kairos.1.tgz'
+        self.assertEqual(manifest['dependencies']['svgo'], f'file:../vendor/{archive_name}')
+        self.assertEqual(manifest['overrides']['svgo'], '$svgo')
+        svgo = lock['packages']['node_modules/svgo']
+        self.assertEqual(svgo['version'], '4.1.0+kairos.1')
+        self.assertEqual(svgo['resolved'], f'file:../vendor/{archive_name}')
+        self.assertEqual(svgo['integrity'], 'sha512-ZwwcyDsa7pRTWscWRHKcV49rZ6Y7VOASFbYNsItoEYUiahn3Sm9Gy3CqFAxUiTCAuVtoDuQn20xmrg6SYXU40w==')
+        self.assertEqual(svgo['dependencies']['css-select'], '^7.0.0')
+        self.assertEqual(svgo['dependencies']['css-what'], '^8.1.0')
+        self.assertFalse(svgo.get('link', False))
+        self.assertFalse(svgo.get('inBundle', False))
+        archive = ROOT / 'vendor' / archive_name
+        self.assertFalse(archive.is_symlink())
+        self.assertEqual(hashlib.sha256(archive.read_bytes()).hexdigest(),
+                         '34f8f2e9b37f3f40b6fe79a613398abd7dca4fb9696ac53caaa8e4e6b459f769')
 
     def test_oracle_rejects_stale_missing_bundled_or_tampered_record(self):
-        for pins in (PINS, BINDING_PINS):
+        for pins in (PINS, WEBSITE_PINS, BINDING_PINS, BOOTSTRAP_PINS):
             for package, (version, integrity) in pins.items():
                 record = {"version": version, "integrity": integrity,
                           "resolved": f"https://registry.npmjs.org/{package}/-/{package}-{version}.tgz"}
@@ -98,7 +133,7 @@ class DependencyAdvisoryPinTests(unittest.TestCase):
                     verify_records({"packages": {}}, package, pins)
 
     def test_oracle_checks_every_nested_copy(self):
-        for pins in (PINS, BINDING_PINS):
+        for pins in (PINS, WEBSITE_PINS, BINDING_PINS, BOOTSTRAP_PINS):
             for package, (version, integrity) in pins.items():
                 good = {"version": version, "integrity": integrity,
                         "resolved": f"https://registry.npmjs.org/{package}/-/{package}-{version}.tgz"}
@@ -120,6 +155,10 @@ class DependencyAdvisoryPinTests(unittest.TestCase):
                     'tools/docs-quality-node-tools/package-lock.json',
                     'scripts/bootstrap-node-tools/package-lock.json',
                     'website/package.json', 'website/package-lock.json',
+                    'vendor/svgo-4.1.0+kairos.1.tgz',
+                    'vendor/svgo-source-qualified/provenance.json',
+                    'scripts/validate_svgo_runtime.mjs',
+                    'tests/svgo-runtime.test.mjs',
                 ):
                     self.assertTrue(any(fnmatchcase(source, pattern) for pattern in patterns),
                                     f'{name} must run when pin-test input {source} changes')
@@ -138,6 +177,15 @@ class DependencyAdvisoryPinTests(unittest.TestCase):
                 self.assertIn('sha256sum tests/test_dependency_advisory_pins.py website/package-lock.json', workflow)
                 self.assertLess(workflow.index(command), workflow.index("npm ci --prefix website"))
                 self.assertLess(workflow.index(command), workflow.index("npm audit --prefix website --audit-level=moderate"))
+                guard = 'node scripts/validate_svgo_runtime.mjs'
+                self.assertLess(workflow.index("npm ci --prefix website"), workflow.index(guard))
+                self.assertLess(workflow.index(guard), workflow.index("npm audit --prefix website --audit-level=moderate"))
+                self.assertIn('path: artifacts/svgo-runtime', workflow)
+                if name == 'docs-quality.yml':
+                    browser_test = 'node --test tests/svgo-runtime.test.mjs'
+                    self.assertIn(browser_test, workflow)
+                    self.assertLess(workflow.index('puppeteer browsers install'), workflow.index(browser_test))
+                    self.assertNotIn('--test-name-pattern', workflow)
                 self.assertNotIn("continue-on-error", workflow)
 
 
