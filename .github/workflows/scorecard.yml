@@ -59,7 +59,7 @@ jobs:
     timeout-minutes: 5
     permissions:
       contents: read
-      security-events: read
+      security-events: read # Needed to enforce the shared code-scanning alert gate.
 
     steps:
       - name: Checkout publication verifier
