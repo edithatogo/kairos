@@ -100,6 +100,7 @@ test("lock graph removes the vulnerable chain and retains the exact renderer gra
     "starlight-versions": "^0.10.1",
     "unified": "11.0.5",
     "unist-util-remove": "4.0.0",
+    "svgo": "file:../vendor/svgo-4.1.0+kairos.1.tgz",
   };
   const permittedRemovedPaths = [
     "node_modules/@types/braces",
@@ -112,8 +113,8 @@ test("lock graph removes the vulnerable chain and retains the exact renderer gra
     "node_modules/starlight-llms-txt",
     "node_modules/to-regex-range",
   ];
-  const expectedLockSha256 = "ba99b52ffdb512f3a588976a1160a764df9b1cd6f8add84c57469c4fd35c92be";
-  const expectedRetainedGraphSha256 = "8b948bb8ab99326f7c7be78d46738d8cb4ea06e7401b43e2f5f265b22d6e6930";
+  const expectedLockSha256 = "f71bb9e675fd6da0e94dc72640684ce7fdf1c0fed501c286724b76b175848b0e";
+  const expectedRetainedGraphSha256 = "db51ace0345e2663764b90bbd1b4b9d9fb657eac46b8ad7b27eb83bb72782ccf";
   assert.deepEqual(pkg.dependencies, expectedDependencies, "package.json direct dependency map changed");
   assert.deepEqual(candidate.packages[""].dependencies, expectedDependencies, "lock root direct dependency map changed");
   assert.equal(createHash("sha256").update(readFileSync(path.join(root, "website/package-lock.json"))).digest("hex"), expectedLockSha256, "package lock content changed");
