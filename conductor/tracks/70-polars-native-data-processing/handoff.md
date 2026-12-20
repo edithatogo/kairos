@@ -415,3 +415,65 @@ a subsequent attempt hit shared-workspace disk exhaustion. Only this task's
 disposable toolchain/cache was moved to temporary storage. These interrupted
 runs are not passing tests. Fresh default and native-data hosted checks remain
 required before merge; no track completion or release acceptance is claimed.
+
+## Maintenance-warning reconciliation — 20 December 2026
+
+Scope is [issue #531](https://github.com/edithatogo/kairos/issues/531)'s five
+transitive Rust maintenance warnings. The JavaScript holds were resolved
+separately by PR #492. The original phases and dated receipts above are preserved;
+the unchecked maintenance follow-up lives in the existing [plan](plan.md), with
+the evidence-backed decisions and native gates in the existing
+[dependency ADR](adr-polars-dependency-qualification.md#maintenance-decision--20-december-2026-issue-531).
+
+The receiving source starts with reconstructed local merge
+`9ab930706de0efc2a8e0d074e1d77b2c35642198`: existing #505 head
+`da2ad0ea5a92eef33b86f0337185da28ac6a45ad` reconciled normally with current main
+`838c3db84339c9afdec866abc2aa785f360ceecc`. Only the Track 13 handoff needed
+conflict resolution, preserving current main. Its retained-history validator,
+tests and CI changes were already on main, so receiving them again is not a new
+fix. The useful #505 delta is the FFI consumer regression repair and its dated
+handoff/changelog note. This documentation slice also corrects the stale test
+comment: default builds do export populated arrays; only the mixed cancellation
+fixture requires `native-data`. No runtime or ABI change follows from that
+comment correction.
+
+The executor filesystem was replaced after the first reviewed documentation
+slice and an integration-owner dependency resolution/audit run. Those audit
+results are historical evidence from the earlier disposable candidate, not
+qualification of the reconstructed source or locks. The coordinator rebuilt
+the receiving merge and authorized a fresh reconstruction claim; no inaccessible
+old lease was recovered or treated as permission. Current-candidate Cargo
+resolution, audit and native qualification remain pending fresh receipts.
+
+#501 and #504's useful completion and inventory-first decisions are already on
+current main; avoid replaying their stale unrelated status changes. #521's old
+vendor-based Polars/Arrow 0.45 proposal does not qualify the current source pin.
+The coordinator should disposition these existing PRs after review, using #505
+as the receiving branch. These are recommendations, not remote merge/closure
+receipts, and no second integration branch is requested.
+
+The immediate supported candidate is object_store 0.14.3 in both active locks,
+without changing the Polars/Arrow pair or its six admitted features. This can
+remove the humantime package while retaining upstream-attributed compatibility
+code; do not describe it as a Jiff migration. Qualifying it independently on
+reviewed current main is valid: #505-first sequencing is a coordination choice,
+not a Cargo prerequisite. Bincode, Chrono and chrono-tz retain the existing
+disposition pending supported upstream changes. Static feature review found
+that simply pruning temporal flags or query streaming cannot remove both time
+crates, while removing streaming would break current default lazy collection.
+Any narrower eager-IO/lazy-type experiment requires separate contract review and
+real graph/native proof. [Track 49](../49-distributed-mpi-grpc-state-synchronization/handoff.md)
+owns current custom_derive/MPI maintenance and actual two-rank/four-rank native
+qualification. Track 35 remains the archived scaffold, and Track 88's historical
+NO-GO remains scoped to its earlier evaluation; neither owns this later native
+implementation.
+
+The earlier #505 Arrow Ubuntu success checked synthetic merge
+`c3803fbb78180d6a1701592a118622fb137ef23e`, not this receiving source or the new
+locks ([historical job](https://github.com/edithatogo/kairos/actions/runs/50313409523/job/155197193207)).
+It remains useful historical evidence only. This documentation/comment slice
+does not run Cargo or claim native acceptance. The integration owner must record
+the actual resolved graph, unchanged-policy audit/deny, current-source native
+Linux/macOS/Windows, independent-reader, cohort and full milestone evidence.
+Missing or failed checks stay visible; existing advisory, coverage, protected
+branch and publication controls remain unchanged.
