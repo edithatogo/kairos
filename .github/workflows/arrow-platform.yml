@@ -10,6 +10,9 @@ on:
       - 'crates/kairo-ecs-ffi/**'
       - 'crates/kairo-ecs-types/**'
       - 'tests/fixtures/cohort-consumer/**'
+      - 'tests/interop/**'
+      - 'scripts/python_runtime.py'
+      - 'conductor/archive/51-parallel-io-arrow-checkpoint-export/evidence/verify-native-ipc.py'
       - 'Cargo.toml'
       - 'Cargo.lock'
       - 'rust-toolchain.toml'
@@ -25,6 +28,9 @@ on:
       - 'crates/kairo-ecs-fs-guard/**'
       - 'crates/kairo-ecs-ffi/**'
       - 'tests/fixtures/cohort-consumer/**'
+      - 'tests/interop/**'
+      - 'scripts/python_runtime.py'
+      - 'conductor/archive/51-parallel-io-arrow-checkpoint-export/evidence/verify-native-ipc.py'
       - 'Cargo.toml'
       - 'Cargo.lock'
       - '.github/workflows/arrow-platform.yml'
@@ -65,6 +71,35 @@ jobs:
         with:
           # Refresh macOS build artifacts after a restored metadata read failure.
           key: ${{ matrix.os == 'macos-latest' && 'arrow-platform-macos-v2' || 'arrow-platform' }}
+      - name: Install selected Python for Linux independent readers
+        if: matrix.os == 'ubuntu-latest'
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.15.2'
+      - name: Prepare fresh reader fixtures and isolated Python
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json, os, pathlib, subprocess
+          root = pathlib.Path(os.environ['RUNNER_TEMP']) / 'kairos-arrow-readers'
+          root.mkdir(mode=0o700)
+          (root / 'ipc').mkdir(mode=0o700)
+          source = {name: subprocess.check_output(['git', 'rev-parse', ref], text=True).strip()
+                    for name, ref in [('commit', 'HEAD'), ('tree', 'HEAD^{tree}')]}
+          (root / 'source.json').write_text(json.dumps(source, indent=2) + '\n')
+          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as output:
+              for name, path in [('KAIROS_READER_OUTPUT_DIR', root),
+                                 ('KAIROS_NATIVE_IPC_DIR', root / 'ipc'),
+                                 ('KAIROS_METADATA_FIXTURE_ROOT', root / 'metadata')]:
+                  output.write(f'{name}={path}\n')
+          PY
+          python scripts/python_runtime.py --github 2>&1 | tee "$RUNNER_TEMP/kairos-arrow-readers/python-runtime.log"
+      - name: Install the complete hashed Linux reader profile
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          set -euo pipefail
+          python -m pip install --require-hashes --only-binary=:all: -r tests/interop/requirements-linux.lock 2>&1 | tee "$KAIROS_READER_OUTPUT_DIR/reader-install.log"
       - name: Shared trusted import boundary and normal graphs
         run: |
           node --version
@@ -74,16 +109,24 @@ jobs:
         run: cargo test --locked -p kairo-ecs-arrow-ffi --features native-data
       - name: Native directory permission checks
         run: cargo test --locked -p kairo-ecs-fs-guard
+      - name: Default-feature FFI consumers
+        run: |
+          set -euo pipefail
+          log="${KAIROS_READER_OUTPUT_DIR:-$RUNNER_TEMP}/default-ffi.log"
+          cargo test --locked -p kairo-ecs-ffi 2>&1 | tee "$log"
       - name: Arrow publication, recovery and IPC checks
-        run: >-
-          cargo test --locked -p kairo-ecs-arrow --features polars-native,parallel-io
-          --test native_parallel_ipc
-          --test relative_atomic_publication
-          --test track70_phase3_durable_publication
-          --test track70_phase3_durability
-          --test track70_phase1_native_tables
-          --test track70_domain_c_data
-          --test track70_file_metadata
+        run: |
+          set -euo pipefail
+          log="${KAIROS_READER_OUTPUT_DIR:-$RUNNER_TEMP}/native-tests.jsonl"
+          cargo test --locked -p kairo-ecs-arrow --features polars-native,parallel-io \
+            --test native_parallel_ipc \
+            --test relative_atomic_publication \
+            --test track70_phase3_durable_publication \
+            --test track70_phase3_durability \
+            --test track70_phase1_native_tables \
+            --test track70_domain_c_data \
+            --test track70_file_metadata \
+            --message-format=json 2>&1 | tee "$log"
       - name: Trusted domain C Data and event-log FFI consumers
         run: cargo test --locked -p kairo-ecs-ffi --features native-data
       - name: Standalone cohort consumer
@@ -118,3 +161,15 @@ jobs:
             --manifest-path "$source_root/Cargo.toml" \
             -p kairo-ecs-arrow -p kairo-ecs-arrow-ffi -p kairo-ecs-ffi \
             --features kairo-ecs-arrow/engine-checkpoint,kairo-ecs-arrow/polars-native,kairo-ecs-arrow-ffi/native-data,kairo-ecs-ffi/native-data
+      - name: Independent PyArrow and Python Polars readers (Linux)
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          set -euo pipefail
+          python -B tests/interop/arrow_readers.py "$KAIROS_READER_OUTPUT_DIR" 2>&1 | tee "$KAIROS_READER_OUTPUT_DIR/readers.log"
+      - name: Retain reader fixtures, receipts and failure evidence
+        if: always() && matrix.os == 'ubuntu-latest'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: arrow-readers-linux-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/kairos-arrow-readers
+          if-no-files-found: error

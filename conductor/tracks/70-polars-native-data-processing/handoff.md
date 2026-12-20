@@ -477,3 +477,42 @@ the actual resolved graph, unchanged-policy audit/deny, current-source native
 Linux/macOS/Windows, independent-reader, cohort and full milestone evidence.
 Missing or failed checks stay visible; existing advisory, coverage, protected
 branch and publication controls remain unchanged.
+
+
+## Retained native fixtures and independent readers — 20 December 2026
+
+The issue #531 receiving follow-up extends the existing Arrow platform workflow
+and its two fixture-producing integration tests. Their normal tests/assertions
+remain; explicit fixture hooks additionally retain typed empty IPC/Parquet,
+event ticks at zero and u128::MAX, and a stream with distinct one-row/two-row
+batches. The multi-batch fixture uses the existing upstream Polars Arrow writer
+with the current Kairos event schema, without adding a public streaming API.
+The original two durable event parts and actual metadata/receipt checks remain.
+
+`tests/interop/arrow_readers.py` runs the unchanged archived Track 51 PyArrow
+oracle, then requires independent PyArrow 26.0.1 and Python Polars 2.2.0 reads
+of thirteen current Rust-produced files on selected CPython 3.15.2/Linux x86_64.
+It checks exact logical schemas and values, nulls, Unicode, unsigned bounds,
+u128 limbs, empty tables, distinct batches, nested checkpoint blocks, declared
+metadata, Zstd Parquet, manifest part order and malformed-file rejection. Both
+readers open the original files; no PyArrow-to-Polars conversion qualifies the
+Polars reader. Native C Data release/lifetime and multi-batch ownership remain
+covered by the separate existing Rust tests, not this Python file profile.
+
+The complete three-package reader lock and the existing runtime guard are
+fail-closed. Source/tree, PR head, Rust/Cargo and reader versions, both Rust lock
+hashes, Cargo-emitted producer executable hashes, script/oracle hashes and all
+fixture hashes are retained with success or failure logs. The Linux artifact
+contains the fresh files needed for independent readback. Existing three-OS
+native qualification, default FFI, cohort, coverage, advisory and repository
+protections stay required.
+
+Previously passing checks and populated IPC readback at
+`8a7f3e50df2c09806802037e356d6592a3792be4` do not qualify this new source or
+its additional fixtures. Local Parquet-producer links were terminated before
+emission. The full current-source workflow, including the independent readers,
+remains pending fresh hosted execution; this prepared extension does not close
+the maintenance follow-up, declare native acceptance or change the migration
+choices in the existing dependency ADR. Current MPI maintenance/native acceptance
+continues with [Track 49](../49-distributed-mpi-grpc-state-synchronization/handoff.md);
+Track 35 and Track 88 retain their historical scopes described above.
