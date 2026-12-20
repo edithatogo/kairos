@@ -67,6 +67,13 @@ Format:
 
 ### Fixed
 
+- The npm bootstrap and package dry-run workflow use qualified tar 8 consumers, verify the actual dependency audit, and exercise fresh native install/ci, archive, diff and package-source operations before recording success.
+- The documentation website uses a reproducible private SVGO source repair with corrected selector and embedded source-map dependencies. Both docs workflows verify every installed payload; Docs Quality also checks SVG behavior in a real browser.
+- Documentation diagram rendering uses DOMPurify 3.5.1 and ws 8.23.4, with verified bundle identities and browser-rendered SVG coverage.
+- Conductor closeout validation recovers the original commits from two pinned retained PR heads after their source branches were deleted, preserving the ledger's commit identities and ancestry checks.
+- `.github/workflows/scorecard.yml` separates publication from the shared alert gate, retains the emitted report and checks that the public API returns that exact scan. Publication failures now remain visible.
+- The active TypeScript binding and scaffold use Vite 8.4.4. Their dependency contract keeps the reviewed binding pins distinct from the website pins, and both docs workflows cover all six input manifests and lockfiles.
+
 - The registry and HPC release helpers verify checkout-local Python 3.15.2. The Python package dry run builds and checks artifacts with the existing hashed packaging tool lock.
 
 - The Rust release dry run resolves the private Arrow crates from the same workspace revision for packaging and upload verification.

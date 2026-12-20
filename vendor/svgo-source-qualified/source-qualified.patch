@@ -1,0 +1,346 @@
+diff --git a/package.json b/package.json
+index e6bcc75..a5f6f58 100644
+--- a/package.json
++++ b/package.json
+@@ -1,7 +1,7 @@
+ {
+   "packageManager": "pnpm@10.34.5",
+   "name": "svgo",
+-  "version": "4.1.0",
++  "version": "4.1.0+kairos.1",
+   "description": "SVGO is a Node.js library and command-line application for optimizing vector images.",
+   "license": "MIT",
+   "type": "module",
+@@ -69,10 +69,12 @@
+     "lib",
+     "plugins",
+     "types",
+-    "!**/*.test.js"
++    "!**/*.test.js",
++    "KAIROS-PROVENANCE.json",
++    "KAIROS-THIRD-PARTY-LICENSES.txt"
+   ],
+   "engines": {
+-    "node": ">=16"
++    "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
+   },
+   "scripts": {
+     "build": "node scripts/sync-version.js && pnpm build:bundles && pnpm build:types",
+@@ -93,9 +95,9 @@
+   },
+   "dependencies": {
+     "commander": "^11.1.0",
+-    "css-select": "^6.0.0",
++    "css-select": "^7.0.0",
+     "css-tree": "^3.0.1",
+-    "css-what": "^7.0.0",
++    "css-what": "^8.1.0",
+     "csso": "^5.0.5",
+     "picocolors": "^1.1.1",
+     "sax": "1.6.1"
+@@ -124,5 +126,17 @@
+     "tinypool": "^2.1.0",
+     "typescript": "^7.0.2",
+     "vitest": "^4.1.10"
++  },
++  "private": true,
++  "kairosPatch": {
++    "upstream_version": "4.1.0",
++    "upstream_tag_commit": "5765cbe4e0a930dca648c6b81d335b1522cd7375",
++    "upstream_registry_integrity": "sha512-bkxnTg1kSU0guhIBmibA6UUhrQmPVA1XsQLN+ylCd+UWzbnLkySOcXpyk1mrl05f+pcaCx2eHb+sp6BgMZWX+Q==",
++    "patch_commit": "6fb9776992e1a480b88db8a13713317662fe470c",
++    "patch_url": "https://github.com/svg/svgo/pull/2357",
++    "purpose": "Local source-qualified dependency repair; not an upstream release. Rebuilt ESM declarations, CommonJS and browser bundles with css-select 7/css-what 8.1.",
++    "additional_fixed_build_dependency": {
++      "source-map-js": "1.2.2"
++    }
+   }
+ }
+diff --git a/pnpm-lock.yaml b/pnpm-lock.yaml
+index 9d0dd52..61a3406 100644
+--- a/pnpm-lock.yaml
++++ b/pnpm-lock.yaml
+@@ -4,6 +4,9 @@ settings:
+   autoInstallPeers: true
+   excludeLinksFromLockfile: false
+ 
++overrides:
++  source-map-js: 1.2.2
++
+ patchedDependencies:
+   sax@1.6.1:
+     hash: 202ba53c76ed752bbd220e2bedc5e27439865e12890d94649651dafb07ba5c2d
+@@ -17,14 +20,14 @@ importers:
+         specifier: ^11.1.0
+         version: 11.1.0
+       css-select:
+-        specifier: ^6.0.0
+-        version: 6.0.0
++        specifier: ^7.0.0
++        version: 7.0.0
+       css-tree:
+         specifier: ^3.0.1
+         version: 3.2.1
+       css-what:
+-        specifier: ^7.0.0
+-        version: 7.0.0
++        specifier: ^8.1.0
++        version: 8.1.0
+       csso:
+         specifier: ^5.0.5
+         version: 5.0.5
+@@ -954,8 +957,9 @@ packages:
+   bare-url@2.4.7:
+     resolution: {integrity: sha512-o8CRCiJtib+ycO3mE4A5UChtGX4dDP2XxsWVu9P+Zc3H8tcmKwNVEDoDTXmwN+uuMhfKeT7/i7Y26xS8W7ohoA==}
+ 
+-  boolbase@1.0.0:
+-    resolution: {integrity: sha512-JZOSA7Mo9sNGB8+UjSgzdLtokWAky1zbztM3WRLCbZ70/3cTANmQmOdR7y2g+J0e2WXywy1yS468tY+IruqEww==}
++  boolbase@2.0.0:
++    resolution: {integrity: sha512-DkVaaQHymRhpYEYo9x1oo7Q7B0Y6KJUsjm3c9eTyFDby4MHLBTwZ6ZDWBel5zrYxj1WsZgC5oLpiz+93MluXeA==}
++    engines: {node: '>=20.19.0'}
+ 
+   brace-expansion@5.0.9:
+     resolution: {integrity: sha512-ScQ4IuvIEF1TMlP7Zt+vjJ//9zlPb2SDcxWxM3bk8s6t6GGdJ7KO1dCcTidOPJKePW30LE/2cT7wCyPho9/Wxg==}
+@@ -1042,8 +1046,9 @@ packages:
+     engines: {node: '>=22.18.0'}
+     hasBin: true
+ 
+-  css-select@6.0.0:
+-    resolution: {integrity: sha512-rZZVSLle8v0+EY8QAkDWrKhpgt6SA5OtHsgBnsj6ZaLb5dmDVOWUDtQitd9ydxxvEjhewNudS6eTVU7uOyzvXw==}
++  css-select@7.0.0:
++    resolution: {integrity: sha512-snmjEVXy+1LnwXdxhYvTMj1d9tOh4HxkA1YmoayVBeeyR2C14Pum7fcxJIm4SswYspVy866eYNwlH6xC3/VH5g==}
++    engines: {node: '>=20.19.0'}
+ 
+   css-tree@2.2.1:
+     resolution: {integrity: sha512-OA0mILzGc1kCOCSJerOeqDxDQ4HOh+G8NbOJFOTgOCzpw7fCBubk0fEyxp8AgOL/jvLgYA/uV0cMbe43ElF1JA==}
+@@ -1053,9 +1058,9 @@ packages:
+     resolution: {integrity: sha512-X7sjQzceUhu1u7Y/ylrRZFU2FS6LRiFVp6rKLPg23y3x3c3DOKAwuXGDp+PAGjh6CSnCjYeAul8pcT8bAl+lSA==}
+     engines: {node: ^10 || ^12.20.0 || ^14.13.0 || >=15.0.0}
+ 
+-  css-what@7.0.0:
+-    resolution: {integrity: sha512-wD5oz5xibMOPHzy13CyGmogB3phdvcDaB5t0W/Nr5Z2O/agcB8YwOz6e2Lsp10pNDzBoDO9nVa3RGs/2BttpHQ==}
+-    engines: {node: '>= 6'}
++  css-what@8.1.0:
++    resolution: {integrity: sha512-P7VMq265N8+Qgb8o6dPpyGgq4oPa8kLaLKOadQva5Tk+JwPALXRh9TIqN3U4moxXJIUFrMFbgqg9D54FuWpGgQ==}
++    engines: {node: '>=20.19.0'}
+ 
+   csso@5.0.5:
+     resolution: {integrity: sha512-0LrrStPOdJj+SPCCrGhzryycLjwcgUSHBtxNA8aIDxf0GLsRh1cKYhB00Gd1lDOS4yGH69+SNn13+TWbVHETFQ==}
+@@ -1081,22 +1086,25 @@ packages:
+     resolution: {integrity: sha512-Btj2BOOO83o3WyH59e8MgXsxEQVcarkUOpEYrubB0urwnN10yQ364rsiByU11nZlqWYZm05i/of7io4mzihBtQ==}
+     engines: {node: '>=8'}
+ 
+-  dom-serializer@2.0.0:
+-    resolution: {integrity: sha512-wIkAryiqt/nV5EQKqQpo3SToSOV9J0DnbJqwK7Wv/Trc92zIAYZ4FlMu+JPFW1DfGFt81ZTCGgDEabffXeLyJg==}
++  dom-serializer@3.2.0:
++    resolution: {integrity: sha512-qSwy2wBIDAEcElArdIvo2TIarfWJuyKrtmNFPQ43l3ADeEdvXxTcmjFKb+Xw+1ryolATMQLCsecVnypTnFeHKg==}
++    engines: {node: '>=20.19.0'}
+ 
+-  domelementtype@2.3.0:
+-    resolution: {integrity: sha512-OLETBj6w0OsagBwdXnPdN0cnMfF9opN69co+7ZrbfPGrdpPVNBUj02spi6B1N7wChLQiPn4CSH/zJvXw56gmHw==}
++  domelementtype@3.0.0:
++    resolution: {integrity: sha512-umCQid3jKbDmVjx8jGaW7uUykm4DEUeyV21hPxNMo2nV955DhUThwqyOIDtreepP31hl84X7G5U9ZfsWvIB3Pg==}
++    engines: {node: '>=20.19.0'}
+ 
+-  domhandler@5.0.3:
+-    resolution: {integrity: sha512-cgwlv/1iFQiFnU96XXgROh8xTeetsnJiDsTc7TYCLFd9+/WNkIqPTxiM/8pSd8VIrhXGTf1Ny1q1hquVqDJB5w==}
+-    engines: {node: '>= 4'}
++  domhandler@6.0.1:
++    resolution: {integrity: sha512-gYzvtM72ZtxQO0T048kd6HWSbbGCNOUwcnfQ01cqIJ4X2IYKFFHZ5mKvrQETcFXxsRObZulDaKmy//R7TPtsBg==}
++    engines: {node: '>=20.19.0'}
+ 
+-  domutils@3.2.2:
+-    resolution: {integrity: sha512-6kZKyUajlDuqlHKVX1w7gyslj9MPIXzIFiz/rGu35uC1wMi+kMhQwGhl4lt9unC9Vb9INnY9Z3/ZA3+FhASLaw==}
++  domutils@4.1.2:
++    resolution: {integrity: sha512-oSgrKh9KaGyxAsJSThQksmgAExC1H+pns6jiR63KYshmOIO96L5mt77RwcjsVT9SyRH/AyjLOVqORK49HQ+XAg==}
++    engines: {node: '>=20.19.0'}
+ 
+-  entities@4.5.0:
+-    resolution: {integrity: sha512-V0hjH4dGPh9Ao5p0MoRY6BVqtwCjhz6vI5LT8AJ55H+4g9/4vbHx1I54fS0XuclLhDHArPQCiMjDxjaL8fPxhw==}
+-    engines: {node: '>=0.12'}
++  entities@9.0.0:
++    resolution: {integrity: sha512-oJFNDJg3kTPwAD1cNn2+WmUq4wFoo09npc3Ydf1D7ED4smRiWrsKnaLxykrTWgyGEcusc87P5dxlAleol9kpkg==}
++    engines: {node: '>=20.19.0'}
+ 
+   env-paths@4.0.0:
+     resolution: {integrity: sha512-pxP8eL2SwwaTRi/KHYwLYXinDs7gL3jxFcBYmEdYfZmZXbaVDvdppd0XBU8qVz03rDfKZMXg1omHCbsJjZrMsw==}
+@@ -1420,8 +1428,9 @@ packages:
+   natural-compare@1.4.0:
+     resolution: {integrity: sha512-OWND8ei3VtNC9h7V60qff3SVobHr996CTwgxubgyQYEpg290h9J0buyECNNJexkFm5sOajh5G116RYA1c8ZMSw==}
+ 
+-  nth-check@2.1.1:
+-    resolution: {integrity: sha512-lqjrjmaOoAnWfMmBPL+XNnynZh2+swxiX3WUE0s4yEHI6m+AwrK2UZOimIRl3X/4QctVqS8AiZjFqyOGrMXb/w==}
++  nth-check@3.0.1:
++    resolution: {integrity: sha512-GX0gsdbGVCgnRgbeGaubfjpBXyYRWOOCVeYh08bSQvDZqxz5ndXs1OTfAt/h36G1xvI94YIspsI0sVFqAV9+RQ==}
++    engines: {node: '>=20.19.0'}
+ 
+   obug@2.1.4:
+     resolution: {integrity: sha512-4a+OsYv9UktOJKE+l1A4OufDgdRF9PifWj+tJnHURo/P+WOxpG4GzUFL9qCalmWauao6ogiG+QvnCovwPoyAWA==}
+@@ -1558,8 +1567,8 @@ packages:
+     resolution: {integrity: sha512-PPlsspAZ4jbMBu5DMFhfUGDQLu/vrL4SyBROVS37x8ynnVmFIs1VPBz1Co8Xks3TvpIaZXmU85y4DrQ+UyVFoQ==}
+     engines: {node: '>= 18'}
+ 
+-  source-map-js@1.2.1:
+-    resolution: {integrity: sha512-UXWMKhLOwVKb728IUtQPXxfYU+usdybtUrK/8uGE8CQMvrhOpwvzDBwj0QhSL7MQc7vIsISBG8VQ8+IDQxpfQA==}
++  source-map-js@1.2.2:
++    resolution: {integrity: sha512-KGj/8Y43x35aZVDtt+J4mK1hoLGHULMYfSkODJNQjNDC3oW1PqPoxMwo0pLUsWM/UEGzON/NxeHywEfNXNP3Vw==}
+     engines: {node: '>=0.10.0'}
+ 
+   source-map-support@0.5.21:
+@@ -2394,7 +2403,7 @@ snapshots:
+     dependencies:
+       bare-path: 3.1.1
+ 
+-  boolbase@1.0.0: {}
++  boolbase@2.0.0: {}
+ 
+   brace-expansion@5.0.9:
+     dependencies:
+@@ -2521,25 +2530,25 @@ snapshots:
+       semver: 7.8.5
+       tinyglobby: 0.2.17
+ 
+-  css-select@6.0.0:
++  css-select@7.0.0:
+     dependencies:
+-      boolbase: 1.0.0
+-      css-what: 7.0.0
+-      domhandler: 5.0.3
+-      domutils: 3.2.2
+-      nth-check: 2.1.1
++      boolbase: 2.0.0
++      css-what: 8.1.0
++      domhandler: 6.0.1
++      domutils: 4.1.2
++      nth-check: 3.0.1
+ 
+   css-tree@2.2.1:
+     dependencies:
+       mdn-data: 2.0.28
+-      source-map-js: 1.2.1
++      source-map-js: 1.2.2
+ 
+   css-tree@3.2.1:
+     dependencies:
+       mdn-data: 2.27.1
+-      source-map-js: 1.2.1
++      source-map-js: 1.2.2
+ 
+-  css-what@7.0.0: {}
++  css-what@8.1.0: {}
+ 
+   csso@5.0.5:
+     dependencies:
+@@ -2555,25 +2564,25 @@ snapshots:
+ 
+   detect-libc@2.1.2: {}
+ 
+-  dom-serializer@2.0.0:
++  dom-serializer@3.2.0:
+     dependencies:
+-      domelementtype: 2.3.0
+-      domhandler: 5.0.3
+-      entities: 4.5.0
++      domelementtype: 3.0.0
++      domhandler: 6.0.1
++      entities: 9.0.0
+ 
+-  domelementtype@2.3.0: {}
++  domelementtype@3.0.0: {}
+ 
+-  domhandler@5.0.3:
++  domhandler@6.0.1:
+     dependencies:
+-      domelementtype: 2.3.0
++      domelementtype: 3.0.0
+ 
+-  domutils@3.2.2:
++  domutils@4.1.2:
+     dependencies:
+-      dom-serializer: 2.0.0
+-      domelementtype: 2.3.0
+-      domhandler: 5.0.3
++      dom-serializer: 3.2.0
++      domelementtype: 3.0.0
++      domhandler: 6.0.1
+ 
+-  entities@4.5.0: {}
++  entities@9.0.0: {}
+ 
+   env-paths@4.0.0:
+     dependencies:
+@@ -2845,9 +2854,9 @@ snapshots:
+ 
+   natural-compare@1.4.0: {}
+ 
+-  nth-check@2.1.1:
++  nth-check@3.0.1:
+     dependencies:
+-      boolbase: 1.0.0
++      boolbase: 2.0.0
+ 
+   obug@2.1.4: {}
+ 
+@@ -2905,7 +2914,7 @@ snapshots:
+     dependencies:
+       nanoid: 3.3.17
+       picocolors: 1.1.1
+-      source-map-js: 1.2.1
++      source-map-js: 1.2.2
+ 
+   prelude-ls@1.2.1: {}
+ 
+@@ -2997,7 +3006,7 @@ snapshots:
+ 
+   smol-toml@1.7.1: {}
+ 
+-  source-map-js@1.2.1: {}
++  source-map-js@1.2.2: {}
+ 
+   source-map-support@0.5.21:
+     dependencies:
+diff --git a/pnpm-workspace.yaml b/pnpm-workspace.yaml
+index 593e3d4..eb6efec 100644
+--- a/pnpm-workspace.yaml
++++ b/pnpm-workspace.yaml
+@@ -5,3 +5,6 @@ minimumReleaseAgeExclude:
+ 
+ patchedDependencies:
+   sax@1.6.1: patches/sax@1.6.1.patch
++
++overrides:
++  source-map-js: 1.2.2
+diff --git a/rollup.config.js b/rollup.config.js
+index d7efa28..683cef5 100644
+--- a/rollup.config.js
++++ b/rollup.config.js
+@@ -9,6 +9,12 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
+ const pkgPath = path.join(__dirname, './package.json');
+ const PKG = JSON.parse(fs.readFileSync(pkgPath, 'utf-8'));
+ 
++/**
++ * Dependencies that only ship ES modules. They are bundled into the CommonJS
++ * build, so it can still be required on Node.js versions without require(esm).
++ */
++const ESM_ONLY_DEPENDENCIES = ['css-select', 'css-what'];
++
+ /** @type {import('@rollup/plugin-terser').Options} */
+ const terserOptions = {
+   compress: {
+@@ -45,12 +51,14 @@ export default [
+       'fs/promises',
+       'url',
+       'path',
+-      ...Object.keys(PKG.dependencies),
++      ...Object.keys(PKG.dependencies).filter(
++        (name) => !ESM_ONLY_DEPENDENCIES.includes(name),
++      ),
+     ],
+     onwarn(warning) {
+       throw Error(warning.toString());
+     },
+-    plugins: [terser(terserOptions)],
++    plugins: [nodeResolve(), terser(terserOptions)],
+   },
+   {
+     input: './lib/svgo.js',
