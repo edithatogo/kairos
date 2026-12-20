@@ -60,6 +60,7 @@ jobs:
           test -f .github/workflows/privacy-secrets.yml
           test -f .github/workflows/python-dependency-inventory.yml
           test -f .github/workflows/docs.yml
+          test -f .github/workflows/merge-conflict-reconcile.yml
           test -f .github/workflows/fuzzing.yml
           test -f .github/workflows/gpu-free-smoke.yml
           test -f .github/workflows/grype.yml
@@ -128,6 +129,7 @@ jobs:
           test -f .github/workflows/privacy-secrets.yml
           test -f .github/workflows/python-dependency-inventory.yml
           test -f .github/workflows/docs.yml
+          test -f .github/workflows/merge-conflict-reconcile.yml
           test -f .github/workflows/fuzzing.yml
           test -f .github/workflows/gpu-free-smoke.yml
           test -f .github/workflows/grype.yml

@@ -12,16 +12,21 @@ on:
       - 'scripts/bootstrap-node-tools/package.json'
       - 'scripts/bootstrap-node-tools/package-lock.json'
       - 'scripts/bootstrap-node-tools/prepare_npm_cli.py'
+      - 'scripts/bootstrap-node-tools/apply_npm_tar8_patch.py'
       - 'scripts/bootstrap-node-tools/validate_npm_cli.mjs'
       - 'scripts/bootstrap-node-tools/run_strict_npm_audit_gate.py'
       - 'tests/test_strict_npm_audit_runner.py'
       - 'tests/test_strict_npm_audit_workflow.py'
       - 'tests/test_bootstrap_postcss_pin.py'
+      - 'tests/test_bootstrap_tar8_patch.py'
+      - 'tests/qualify_bootstrap_npm_consumers.mjs'
+      - 'tests/qualify_bootstrap_pacote_consumers.mjs'
       - 'scripts/validate_dependency_identity.py'
       - 'tests/http-cache-private-vendor-regression.mjs'
       - 'tests/http-cache-connection-regression.mjs'
       - 'vendor/http-cache-semantics-kairos-prototype/**'
       - 'vendor/http-cache-semantics-kairos-prototype-0.1.0.tgz'
+      - 'vendor/npm-tar8/**'
       - 'scripts/bootstrap-node-tools/apply_http_cache_fix.py'
       - 'scripts/bootstrap-node-tools/run_npm_audit_gate.py'
       - 'conductor/tracks/20-openssf-supply-chain-institutional-trust/exceptions/**'
@@ -215,6 +220,8 @@ jobs:
         run: python3 -m unittest discover -s tests -p test_strict_npm_audit_runner.py -v
       - name: Test bootstrap parser security pin
         run: python3 -m unittest discover -s tests -p test_bootstrap_postcss_pin.py -v
+      - name: Test pinned tar 8 source adaptations
+        run: python3 -m unittest discover -s tests -p test_bootstrap_tar8_patch.py -v
       - name: Test package workflow contract
         run: python3 -m unittest discover -s tests -p test_strict_npm_audit_workflow.py -v
       - name: Resolve and hash setup-node executable
@@ -238,6 +245,8 @@ jobs:
           "$KAIROS_NODE_BIN" scripts/bootstrap-node-tools/node_modules/npm/bin/npm-cli.js audit signatures --prefix scripts/bootstrap-node-tools --registry=https://registry.npmjs.org/ --update-notifier=false > artifacts/npm-audit-gate/signatures.stdout 2> artifacts/npm-audit-gate/signatures.stderr
       - name: Run strict private-tree npm audit
         run: python3 scripts/bootstrap-node-tools/run_strict_npm_audit_gate.py --node-path "$KAIROS_NODE_BIN" --node-sha256 "$KAIROS_NODE_SHA256"
+      - name: Qualify native npm and package source consumers
+        run: '"$KAIROS_NODE_BIN" tests/qualify_bootstrap_npm_consumers.mjs "$GITHUB_WORKSPACE" artifacts/npm-audit-gate/consumers'
       - name: Publish strict success receipt at root
         if: success()
         run: |

@@ -172,9 +172,17 @@ The opt-in Rust CLI exports retained dispatches through the replay cursor in
 event-log v2 IPC. PyArrow 26.0.1 independently decoded the stream produced
 after four steps and a rewind. It contained the single retained dispatch at
 sequence 2 and tick 1. This export covers completed dispatch records.
-Production model qualification and browser integration remain open.
 [Arrow stream](tracks/110-scientific-method-completion/evidence/s15-retained-dispatches.arrow) ·
 [Execution and readback receipt](tracks/110-scientific-method-completion/evidence/native-qualification-20261125.json)
+
+On the staged DES allocator workload, each debugger step dispatched one
+live allocator action. Rewind restored the state between two same-tick
+submissions. The parent and an edited fork each replayed the same dispatch
+suffix and allocator checkpoint bytes recorded on their own timelines.
+The branch withdrew a queued request, admitted the next request at tick 4,
+and kept the parent's queue and leases isolated. Browser integration and
+additional production workloads remain open.
+[Staged allocator reproduction and review](tracks/110-scientific-method-completion/handoff.md#s15-staged-allocator-replay--26-november-2026)
 
 ## S16 transport and telemetry qualification
 
@@ -192,6 +200,53 @@ accepted application protocol for resynchronization and commands.
 Thirteen native DES and ABM cases passed for tick and tie ordering,
 conservation, idempotency, queue backpressure and transfer expiry. Movement
 cases cover arrival, replanning, cancellation and staged lease cleanup.
+The bounded staged allocator dispatch also passed a movement arrival case
+with prior and same-tick waiters. The earlier waiter was admitted when the
+lease closed at arrival, and the next tick's request stayed scheduled.
+[Bounded dispatch evidence](tracks/110-scientific-method-completion/handoff.md#s17-bounded-allocator-dispatch--26-november-2026)
+
+The coordinated step dispatches one eligible event across the staged DES
+allocator and the ABM model scheduler. In the movement fixture, admission
+starts the journey at tick 2. At tick 10, allocation runs before the arrival,
+and the arrival's lease release runs before the next model event. A due
+model event also takes precedence over a later eligible allocation. The
+allocator fixture checks backdated work in both queues.
+[Coordinated dispatch evidence](tracks/110-scientific-method-completion/handoff.md#s17-coordinated-allocator-and-model-dispatch--26-november-2026)
+
+The scheduler preview extends this ordering to native ABM behavior updates.
+`BehaviorSimulation` dispatches the selected event and invokes the agent's
+handler once. The model uses the emitted update tick to release the lease.
+The later allocator request stays scheduled for its own tick.
+[Native behavior evidence](tracks/110-scientific-method-completion/handoff.md#s17-native-behavior-dispatch--26-november-2026)
+
+A three-queue case coordinates staged allocation with a separate native
+DES scheduler and ABM runner. Model queue order breaks ties after allocation,
+and the preview identifies the owner even when the event IDs match. A
+separate case rejects a backdated event against the clock of an idle queue.
+[Separate model queue evidence](tracks/110-scientific-method-completion/handoff.md#s17-separate-des-and-abm-queues--26-november-2026)
+
+A coordinated forward export can close a usage window while the allocator
+is idle. The movement case reports four occupied porter unit-ticks at the
+model observation end, censors the held lease, and preserves its later
+arrival and release.
+[Coordinated occupancy evidence](tracks/110-scientific-method-completion/handoff.md#s17-occupancy-at-a-model-observation-tick--26-november-2026)
+
+A boundary channel can supply the next arrival or expiry tick to a native
+DES scheduler. The coordinated case runs expiry, an ABM update, then arrival.
+The receiver runs at the arrival tick. The model acknowledges the transfer
+and releases its staged lease at that tick.
+[Boundary wakeup evidence](tracks/110-scientific-method-completion/handoff.md#s17-boundary-wakeups--26-november-2026)
+
+A DES wakeup that collects overdue transfers delivers them to ABM in
+scheduled arrival order. The coordinated case preserves departure order
+at equal arrival ticks and processes receipt at the current tick.
+[Overdue boundary evidence](tracks/110-scientific-method-completion/handoff.md#s17-overdue-boundary-arrivals--27-november-2026)
+
+The boundary departure fixture accepts an arrival at the maximum tick and
+rejects overflow without consuming capacity or changing the caller's RNG
+state.
+[Boundary arrival horizon evidence](tracks/110-scientific-method-completion/handoff.md#s17-boundary-arrival-horizon--27-november-2026)
+
 General hybrid synchronization and empirical validation of specific models
 still require their own results.
 [DES and movement receipt](tracks/110-scientific-method-completion/evidence/native-qualification-20261125.json) ·

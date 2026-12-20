@@ -43,9 +43,12 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: SARIF file
-          path: scorecard-results.sarif
-          retention-days: 5
+          name: scorecard-analysis
+          path: |
+            scorecard-results.sarif
+            results.json
+          if-no-files-found: error
+          retention-days: 30
 
       - name: Upload to SARIF
         uses: github/codeql-action/upload-sarif@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3
@@ -53,7 +56,44 @@ jobs:
           sarif_file: scorecard-results.sarif
           category: OpenSSF Scorecard
           wait-for-processing: true
+
+  publication:
+    name: Scorecard publication and alert gate
+    needs: analysis
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      security-events: read # Needed to enforce the shared code-scanning alert gate.
+
+    steps:
+      - name: Checkout publication verifier
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '26.13.1'
+      - name: Download this run's emitted analysis
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: scorecard-analysis
+          path: artifacts/scorecard-analysis
+      - name: Verify the emitted report was published
+        run: node scripts/validation/verify-scorecard-publication.mjs
       - name: Gate high and critical code-scanning alerts
+        if: always()
         uses: edithatogo/.github/.github/actions/code-scanning-gate@c3e51f894a500198e67c864a1f0c460ba72e12cd
         with:
-          timeout-seconds: "0" # SARIF processing completed in the preceding step.
+          # upload-sarif attributes results to the triggering checkout.
+          commit-sha: ${{ github.sha }}
+          timeout-seconds: "0" # The analysis job waited for SARIF processing.
+      - name: Retain publication verification
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: scorecard-publication
+          path: artifacts/scorecard-publication.json
+          if-no-files-found: error
+          retention-days: 30

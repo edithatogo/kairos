@@ -10,9 +10,15 @@ on:
       - '.github/workflows/docs.yml'
       - '.github/workflows/docs-quality.yml'
       - 'scripts/bootstrap-node-tools/apply_http_cache_fix.py'
+      - 'vendor/svgo-4.1.0+kairos.1.tgz'
+      - 'vendor/svgo-source-qualified/**'
+      - 'scripts/validate_svgo_runtime.mjs'
+      - 'tests/svgo-runtime.test.mjs'
       - 'tests/test_website_cache_evidence.py'
       - 'tests/test_website_http_cache_patch.py'
       - 'tests/test_dependency_advisory_pins.py'
+      - 'templates/bindings/typescript/package.json'
+      - 'scripts/bootstrap-node-tools/package-lock.json'
       - 'tests/fixtures/http-cache-semantics-4.3.0.tgz'
       - 'tests/http-cache-security-regression.mjs'
       - 'scripts/prepare_mermaid_runtime.mjs'
@@ -81,6 +87,8 @@ jobs:
           python3 -m unittest discover -s tests -p 'test_website*cache*.py' -v > artifacts/website-cache-security/adapter-tests.log 2>&1
           python3 -m unittest discover -s tests -p test_dependency_advisory_pins.py -v > artifacts/website-cache-security/dependency-pin-tests.log 2>&1
           npm ci --prefix website > artifacts/website-cache-security/install.log 2>&1
+          mkdir -p artifacts/svgo-runtime
+          node scripts/validate_svgo_runtime.mjs > artifacts/svgo-runtime/identity.json
           npm audit --prefix website --audit-level=moderate --json > artifacts/website-cache-security/raw-audit.json
           node tests/http-cache-security-regression.mjs website/node_modules/http-cache-semantics/index.js --expect-vulnerable > artifacts/website-cache-security/negative-control.log
           python3 website/scripts/apply_http_cache_fix.py website/node_modules > artifacts/website-cache-security/mitigation.log
@@ -111,6 +119,8 @@ jobs:
             rendered_count=$((rendered_count + 1))
           done < <(git ls-files -z -- '*.mmd')
           test "$rendered_count" -gt 0
+      - name: Qualify rebuilt SVGO in Node and browser
+        run: node --test tests/svgo-runtime.test.mjs > artifacts/svgo-runtime/tests.log 2>&1
       - name: Retain Mermaid runtime qualification
         if: always() && steps.mermaid.outcome != 'skipped'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -165,6 +175,14 @@ jobs:
         run: node scripts/validation/validate-learning-coverage.mjs
       - name: Notebook validation
         run: python notebooks/validate_notebooks.py
+      - name: Retain SVGO runtime qualification
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: svgo-runtime-${{ github.workflow }}-${{ github.run_id }}
+          path: artifacts/svgo-runtime
+          if-no-files-found: error
+          retention-days: 14
       - name: Retain website cache security evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

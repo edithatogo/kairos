@@ -6,8 +6,10 @@ use crate::usage::{
     valid_usage_label, CommittedUsageWindow, OccupancySlice, StagedUsageSource, UsageBoundary,
     STAGED_USAGE_VERSION,
 };
-use kairo_ecs_core::Scheduler;
-use kairo_ecs_types::{EntityId, EventId, EventKind, ScheduleRequest, SimTime, StepOutcome};
+use kairo_ecs_core::{ScheduledEventPreview, Scheduler};
+use kairo_ecs_types::{
+    DispatchedEvent, EntityId, EventId, EventKind, ScheduleRequest, SimTime, StepOutcome,
+};
 use std::collections::{BTreeMap, HashMap, VecDeque};
 use std::fmt;
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -134,6 +136,38 @@ pub enum StagedRuntimeError {
     MissingUsageSource,
     InvalidUsageWindow,
     UsageOverflow,
+}
+
+/// Experimental result of a dispatch across staged allocation and the model scheduler.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum StagedDispatch {
+    /// One allocation action executed at this tick.
+    Allocation(SimTime),
+    /// One model event is ready for its handler.
+    Model(DispatchedEvent),
+}
+
+/// Experimental preview of the next dispatch across staged allocation and the model scheduler.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum StagedDispatchPreview {
+    /// An allocation action is next at this tick.
+    Allocation(SimTime),
+    /// A model event is next in its own scheduler.
+    Model(ScheduledEventPreview),
+}
+
+/// Experimental selection of the next dispatch across allocation and multiple model queues.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum StagedDispatchSelection {
+    /// An allocation action is next at this tick.
+    Allocation(SimTime),
+    /// A model event is next in the selected scheduler.
+    Model {
+        /// Zero-based position in the supplied scheduler slice.
+        scheduler_index: usize,
+        /// The next live event in that scheduler.
+        event: ScheduledEventPreview,
+    },
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -485,6 +519,148 @@ impl StagedResourceRuntime {
         Ok(dispatched)
     }
 
+    /// Dispatch up to `max_events` live actions through the inclusive time limit.
+    ///
+    /// Actions at the same tick keep their scheduler order. The allocator clock
+    /// records the last dispatch. Callers can schedule more actions at the
+    /// limit tick under the usual scheduling and usage rules.
+    /// Use [`Self::next_event_time`] to check for due
+    /// work after exhausting the budget.
+    ///
+    /// # Errors
+    ///
+    /// Propagates dispatch errors from [`Self::run_for`]. The scheduler may
+    /// consume the failing event. Earlier dispatches have already taken effect.
+    pub fn run_until_or_for(
+        &mut self,
+        time_limit: SimTime,
+        max_events: u64,
+    ) -> Result<u64, StagedRuntimeError> {
+        let mut dispatched = 0;
+        for _ in 0..max_events {
+            if self.next_event_time().is_none_or(|tick| tick > time_limit) {
+                break;
+            }
+            dispatched += self.run_for(1)?;
+        }
+        Ok(dispatched)
+    }
+
+    /// Preview the next live event across the allocator and the model scheduler.
+    ///
+    /// The earliest event through the inclusive `time_limit` wins. Allocation
+    /// runs first at an equal tick. The selected event stays queued so the
+    /// owning dispatcher can run it. Preview may prune cancelled entries.
+    /// Both schedulers keep their clocks, counters and live pending events.
+    /// Preview again after scheduling, cancelling or dispatching any event.
+    /// Returns `Ok(None)` when both queues have no event due.
+    ///
+    /// # Errors
+    ///
+    /// An eligible event earlier than either scheduler's current tick yields
+    /// [`StagedRuntimeError::InvalidState`].
+    pub fn peek_with_scheduler(
+        &mut self,
+        scheduler: &mut Scheduler,
+        time_limit: SimTime,
+    ) -> Result<Option<StagedDispatchPreview>, StagedRuntimeError> {
+        Ok(self
+            .peek_with_schedulers(&mut [scheduler], time_limit)?
+            .map(|selection| match selection {
+                StagedDispatchSelection::Allocation(at) => StagedDispatchPreview::Allocation(at),
+                StagedDispatchSelection::Model { event, .. } => StagedDispatchPreview::Model(event),
+            }))
+    }
+
+    /// Preview the next live event across allocation and the supplied model schedulers.
+    ///
+    /// The time limit is inclusive. At equal ticks, allocation comes first,
+    /// then model schedulers in slice order. Each queue keeps its own priority
+    /// and insertion order. Keep the same schedulers in the same order for
+    /// the run, including idle queues, and use a common time unit.
+    ///
+    /// The owning dispatcher runs the selected event. Preview leaves live
+    /// events, clocks and counters in place and may prune cancelled entries.
+    /// Preview again after scheduling, cancelling or dispatching work.
+    /// Returns `Ok(None)` when no event is due through the limit.
+    ///
+    /// # Errors
+    ///
+    /// An eligible event earlier than any participating clock yields
+    /// [`StagedRuntimeError::InvalidState`].
+    pub fn peek_with_schedulers(
+        &mut self,
+        schedulers: &mut [&mut Scheduler],
+        time_limit: SimTime,
+    ) -> Result<Option<StagedDispatchSelection>, StagedRuntimeError> {
+        let mut latest_tick = self.now();
+        let mut next = self
+            .next_event_time()
+            .map(|at| (at, StagedDispatchSelection::Allocation(at)));
+        for (scheduler_index, scheduler) in schedulers.iter_mut().enumerate() {
+            latest_tick = latest_tick.max(scheduler.now());
+            let Some(event) = scheduler.peek_next() else {
+                continue;
+            };
+            if next.is_none_or(|(at, _)| event.at < at) {
+                next = Some((
+                    event.at,
+                    StagedDispatchSelection::Model {
+                        scheduler_index,
+                        event,
+                    },
+                ));
+            }
+        }
+
+        let Some((at, selection)) = next.filter(|(tick, _)| *tick <= time_limit) else {
+            return Ok(None);
+        };
+        if at < latest_tick {
+            return Err(StagedRuntimeError::InvalidState);
+        }
+        Ok(Some(selection))
+    }
+
+    /// Dispatch at most one event across the allocator and the model scheduler.
+    ///
+    /// The earliest live event through the inclusive `time_limit` wins.
+    /// Allocation runs first at an equal tick. Each queue keeps its scheduler
+    /// order. Only the selected scheduler advances. Use the returned event's
+    /// tick to schedule reactions, including work at the same tick. Run a
+    /// handler that reads the model scheduler's clock from a model event at
+    /// the reaction tick.
+    /// Returns `Ok(None)` when both queues have no event due.
+    /// Use [`Self::peek_with_scheduler`] when the model dispatches its own events.
+    ///
+    /// # Errors
+    ///
+    /// An eligible event earlier than either scheduler's current tick yields
+    /// [`StagedRuntimeError::InvalidState`] before dispatch. Allocation errors
+    /// follow [`Self::run_until_or_for`], including consumption of a failing event.
+    pub fn step_with_scheduler(
+        &mut self,
+        scheduler: &mut Scheduler,
+        time_limit: SimTime,
+    ) -> Result<Option<StagedDispatch>, StagedRuntimeError> {
+        match self.peek_with_scheduler(scheduler, time_limit)? {
+            Some(StagedDispatchPreview::Allocation(at)) => {
+                if self.run_until_or_for(at, 1)? != 1 {
+                    return Err(StagedRuntimeError::InvalidState);
+                }
+                Ok(Some(StagedDispatch::Allocation(at)))
+            }
+            Some(StagedDispatchPreview::Model(_)) => {
+                let event = scheduler
+                    .step()
+                    .into_dispatched()
+                    .ok_or(StagedRuntimeError::InvalidState)?;
+                Ok(Some(StagedDispatch::Model(event)))
+            }
+            None => Ok(None),
+        }
+    }
+
     /// Export a sealed historical window from this forward-only scheduler.
     ///
     /// All dispatches through the endpoint must have executed. Admissions at
@@ -496,16 +672,48 @@ impl StagedResourceRuntime {
         start: SimTime,
         end: SimTime,
     ) -> Result<CommittedUsageWindow, StagedRuntimeError> {
+        self.committed_usage_with_schedulers(resource, start, end, &mut [])
+    }
+
+    /// Export occupancy at a coordinated observation tick in a forward-only run.
+    ///
+    /// One participating scheduler must have reached `end`. All queues,
+    /// including the allocator, must have finished live work through that
+    /// tick. Supply the model schedulers from the same run and finish their
+    /// handlers and reactions before exporting. This lets a model observe
+    /// through an interval when the allocator is idle.
+    ///
+    /// A successful export seals allocation through `end`. Event previews
+    /// may prune cancelled entries. Clocks retain their last dispatch ticks.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`StagedRuntimeError::InvalidUsageWindow`] for reversed or empty
+    /// bounds, an unreached endpoint, or live work due through `end`. Returns
+    /// the same resource, provenance and overflow errors as
+    /// [`Self::committed_usage`].
+    pub fn committed_usage_with_schedulers(
+        &mut self,
+        resource: StagedResourceId,
+        start: SimTime,
+        end: SimTime,
+        schedulers: &mut [&mut Scheduler],
+    ) -> Result<CommittedUsageWindow, StagedRuntimeError> {
         let resource_record = self
             .resources
             .get(&resource)
             .ok_or(StagedRuntimeError::UnknownResource)?;
+        let reached =
+            self.now() >= end || schedulers.iter().any(|scheduler| scheduler.now() >= end);
         if start >= end
-            || end > self.now()
+            || !reached
             || self
                 .scheduler
                 .peek_next()
                 .is_some_and(|event| event.at <= end)
+            || schedulers
+                .iter_mut()
+                .any(|scheduler| scheduler.peek_next().is_some_and(|event| event.at <= end))
         {
             return Err(StagedRuntimeError::InvalidUsageWindow);
         }

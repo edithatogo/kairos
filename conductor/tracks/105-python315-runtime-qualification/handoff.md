@@ -1,5 +1,78 @@
 # Handoff
 
+## Local package extras — 26 November 2026
+
+The local extras check passed on macOS ARM64. Three clean CPython 3.15.2
+environments each installed one declared extra from the built project wheels.
+`uv 0.13.10` resolved the installs offline against binary wheels downloaded
+with the hashes in the existing bootstrap and Gym locks. The tested wheels
+were built from `c5be1e59`. The lockfiles, consumer tests and native queue
+build inputs matched main at `200efc23`.
+
+| Extra requested | Installed dependency readback | Existing consumer checks |
+| --- | --- | --- |
+| `kairo-ecs[arrow]` | PyArrow 26.0.0 | 4 Arrow tests passed |
+| `kairo-gym[gymnasium]` | Gymnasium 1.4.0 | 3 native queue tests passed |
+| `kairo-gym[pettingzoo]` | PettingZoo 1.24.3, with Gymnasium 1.4.0 as its dependency | 2 native queue tests passed |
+
+All three probes verified the interpreter prefix, import paths, installed
+versions and applicable dependency metadata. `uv pip check` and the strict
+installed tree passed in each environment. The two queue profiles exercised
+their upstream API checks and seeded replay using the Rust 1.99.1
+`rl-queue` binary. Pytest 9.2.0 was added from the bootstrap lock after the
+Arrow runtime dependency readback.
+
+Chat `01a21056-b5b2-7591-9981-88554b9d38ec` owns this local evidence in
+`/Users/doughnut/.codex/worktrees/kairos-ponytail-simplification/kairos`.
+The first Arrow copy ran out of space on the internal disk. The successful
+installs and consumers ran to exit zero in the isolated Git worktree at
+`/Volumes/PortableSSD/kairos-ponytail-batch.vDfOUaPn/main-baseline`. The runs selected
+`bindings/python/tests/test_arrow.py` with pytest and
+`test_native_queue.py` with unittest's `gymnasium` and `pettingzoo`
+selectors. The dependency readback, consumer logs and input digests are
+listed in `/Volumes/PortableSSD/kairos-ponytail-batch.vDfOUaPn/evidence/python/results.sha256`, SHA-256
+`568aa7f136e05fb053f7695534daca39c279ae5c22301111a5b2b8a602f57904`.
+
+GitHub's managed transitive edges and extras still require provider evidence.
+Track 105 remains In Progress.
+
+## Installed lock and runtime readback — 25–26 November 2026
+
+On main `6e908df`, [all four managed inventory jobs and native readback](https://github.com/edithatogo/kairos/actions/runs/45591282880)
+and [binding CI](https://github.com/edithatogo/kairos/actions/runs/45591282570)
+passed. The inventory verifies package presence; it still does not prove
+resolved managed edges or extras.
+
+The same four inventory jobs, trusted submit and native readback succeeded
+again at `56c74b83` on 26 November.
+[Exact hosted run](https://github.com/edithatogo/kairos/actions/runs/45808254074).
+This is installed package presence, not a managed resolution graph.
+
+The repository's native SPDX 2.3 export contained 98 PyPI entries, including
+`jsonschema 4.26.0` and `referencing 0.37.0`, but no dependency relationship
+between PyPI entries. The local archive tree includes that edge. The export
+cannot qualify managed edges; this is not evidence about unexported internals.
+
+On macOS ARM64, four fresh checkout-local CPython 3.15.2 environments
+installed the bootstrap, archive, package and Gym locks with `uv 0.13.9`,
+public binary wheels and `--require-hashes`. Their installed counts were
+36, 5, 27 and 9. The corresponding maintained direct inputs matched each
+installed version. Every environment verified its real prefix and an
+interpreter subprocess; `uv pip check` and `uv pip tree --strict
+--show-version-specifiers` passed. All 16 focused runtime and policy unittest
+cases passed on 25 November. Startup cleanup did not retain those ignored
+environment and log directories. Use the retained hosted runs for exact
+current-main inventory evidence; the older local result is not a substitute
+for managed edges or extras.
+
+Chat `01a21056-b5b2-7591-9981-88554b9d38ec` owns this local readback in
+`/Users/doughnut/.codex/worktrees/kairos-ponytail-simplification/kairos`,
+limited to these four isolated lock profiles and the existing hosted runs.
+No graph submission was repeated and no active environment was replaced.
+Next: qualify managed transitive edges and applicable extras, and reconcile
+the remaining active-entry-point and provider checks. Accelerator and live
+HPC execution were not attempted. Track 105 remains In Progress.
+
 ## Python 3.15.2 handover and provider readback
 
 Integration chat `01a1fd18-51c7-7963-a3cc-d262d54582ba` owns the active
