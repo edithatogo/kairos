@@ -78,3 +78,59 @@ Spatial geometry primitives are isolated within `crates/kairo-ecs-abm::geometry`
 ## Known risks
 
 No remaining risks. Zero unvetted dependencies; clean cargo deny and audit; GIS ordering and route interpolation invariants verified.
+
+## Maintenance qualification — 19 December 2026
+
+For [repository-standards#57](https://github.com/edithatogo/repository-standards/issues/57),
+retain the existing geometry consumer and move its dependency to
+`geo = { version = "0.34.0", default-features = false }`. The supported upstream
+transition removes the duplicated `rstar 0.12.2` / `heapless 0.8.0` closure and
+retains the consumed `geo-types 0.7` public point interface. The existing
+coordinate, distance, bearing and route-interpolation implementation is unchanged.
+This is maintenance of the accepted adoption; historical phase evidence and
+other frozen lockfiles are unchanged.
+
+Cargo 1.99.1 generated both the root and active standalone cohort lockfiles.
+They resolve `geo 0.34.0`, `geo-types 0.7.21`, only `rstar 0.14.0` and only
+`heapless 0.9.4`; the Geo feature set is empty in both resolved feature graphs.
+The active cohort also receives the already qualified PR #526 versions:
+`serde`, `serde_core`, `serde_derive` 1.0.230, `serde_json` 1.0.157 and
+`pin-project-lite` 0.2.19. No lockfile was edited by hand. Root package count
+changes from 604 to 602; cohort count changes from 417 to 415.
+
+The Geo update also advances its `i_float`, `i_key_sort`, `i_overlay`, `i_shape`
+and `i_tree` dependencies. Cargo reselected 13 existing root dependency edges
+to the already present `windows-sys 0.61.2`; their parent package versions and
+checksums did not change. Independent review checked every parent version's
+published dependency range and found each selection permitted. These edges
+still require the existing hosted Windows qualification.
+
+The added antipodal oracle checks finite distance, a half-circumference bound
+and forward/reverse symmetry. Its four cases include the
+[upstream rounding regression](https://github.com/georust/geo/compare/geo-0.33.1...geo-0.34.0)
+whose inverse-sine input can exceed one, expressed in Kairos latitude/longitude
+order. It checks the public consumer behavior without changing production math.
+
+Actual local qualification used verified Rust/Cargo 1.99.1, Python 3.15.2 and
+the checksum-verified matching rustfmt component in isolated
+`kairos-geospatial57`, based on `32e8eb004722f12108a1d95644f525f6f9c91520`:
+
+- `cargo test --locked -p kairo-ecs-abm --test geo_geometry_oracles --test rstar_spatial_index_oracles --test petgraph_routing_oracles`: 33 passed, none ignored or filtered. The 9 Geo tests passed again after adding the upstream regression pair.
+- `cargo tree --locked -p kairo-ecs-abm --edges features` and the equivalent standalone cohort graph: the versions/features above are resolved in both consumers.
+- `cargo test --locked --manifest-path tests/fixtures/cohort-consumer/Cargo.toml`: 5 behavioral and 2 IPC tests passed, none ignored or filtered.
+- `cargo run --locked --manifest-path tests/fixtures/cohort-consumer/Cargo.toml`: the real cohort executable passed its buffer/stream consumer assertions.
+- `rustfmt --check --edition 2021 crates/kairo-ecs-abm/tests/geo_geometry_oracles.rs`: passed with the matching 1.99.1 component.
+
+Commands, cwd, source/input hashes, exit statuses and raw logs are retained in
+ignored `artifacts/issue57-geo/qualification-receipts.json`, alongside original
+Cargo update receipts, both feature graphs and `lock-delta.json`. Final lock
+SHA-256 values are `c0cf316d8425e6ea09d7b79f88a9c79320658683810a19d693337a86685ddc46`
+(root) and `e3e32be4663ae00f0b013c321098f13ab548bd746a3a7c650e1e46cb8a69b719`
+(active cohort). Locked tests and execution left both unchanged.
+
+Fresh full workspace CI, native dependency-policy scans, coverage, Windows
+qualification and required protected contexts remain integration gates on the
+resulting head. Local cargo-deny/audit were not installed or claimed as passing.
+The historical clean-audit statement above applies to its original accepted
+revision; this maintenance note makes no new clean-audit, release or downstream
+application acceptance claim.
