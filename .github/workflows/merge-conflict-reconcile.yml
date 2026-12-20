@@ -12,8 +12,8 @@ on:
     - cron: '23 3 * * *'
 
 permissions:
-  contents: read
-  pull-requests: read
+  contents: read # Required to read repository files and metadata for conflict observation.
+  pull-requests: read # Required to inspect open PR mergeability; grants no write access.
 
 concurrency:
   group: merge-conflict-reconciliation
