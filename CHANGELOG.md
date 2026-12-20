@@ -16,6 +16,9 @@ Format:
 
 ## Unreleased
 
+- Conductor closeout validation recovers the original commits from two pinned retained PR heads after their source branches were deleted, preserving the ledger's commit identities and ancestry checks.
+- `crates/kairo-ecs-ffi`: replace unconditional Track 70 consumer probes with observed empty/null/unsupported-stream checks; verify live array/schema release callbacks and exported-storage lifetime after engine destruction.
+
 ### Added
 
 - `kairo-ecs-core` can reserve scheduler event and cancellation storage up front when the expected queue size is known.
@@ -65,6 +68,8 @@ Format:
 - alint checks repository structure in CI, and RepoHealth adds an advisory score and recommendations to the job summary. [Code Health workflow](.github/workflows/code-health.yml)
 
 ### Fixed
+
+- Arrow independent-reader CI prepares and verifies its repository-local Python before running fixture preparation, while retaining the runtime receipt and private evidence directory.
 
 - The npm bootstrap and package dry-run workflow use qualified tar 8 consumers, verify the actual dependency audit, and exercise fresh native install/ci, archive, diff and package-source operations before recording success.
 - The documentation website uses a reproducible private SVGO source repair with corrected selector and embedded source-map dependencies. Both docs workflows verify every installed payload; Docs Quality also checks SVG behavior in a real browser.

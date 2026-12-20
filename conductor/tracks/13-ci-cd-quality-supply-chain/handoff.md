@@ -566,3 +566,45 @@ Those failures can stop the current Docs/Docs Quality jobs before their Mermaid
 step. This local qualification does not claim successful hosted docs pipelines,
 a clean repository-wide audit, release readiness, or closure of
 [repository-standards#57](https://github.com/edithatogo/repository-standards/issues/57).
+
+
+## Issue #531 native reader qualification extension — 20 December 2026
+
+The existing Arrow platform workflow now includes default-feature FFI tests on
+Linux, macOS and Windows, alongside its unchanged native-data consumers, trusted
+import boundary, durable publication, cohort, lint and clean-source checks. The
+Linux job additionally retains fresh IPC/Parquet fixtures from the two existing
+Rust integration tests and reads them with independent PyArrow and Python Polars
+engines. No second workflow, allowed failure, advisory exception, coverage change
+or protected-branch change is introduced.
+
+The reader profile is isolated from application dependencies: selected regular
+CPython 3.15.2, PyArrow 26.0.1, Polars 2.2.0 and its mandatory runtime-32 2.2.0
+wheel. The complete Linux x86_64 lock in `tests/interop/requirements-linux.lock`
+uses exact official wheel SHA-256 values and requires binary-only, hash-checked
+installation. The existing repository runtime helper verifies the actual Python
+version and checkout-local environment. Missing readers, changed versions,
+missing fixtures and failed assertions stop the job; no skip or fallback applies.
+
+The unmodified archived Track 51 PyArrow oracle fixes the original IPC goldens.
+The bounded new reader adds independent Polars reads, typed empty IPC/Parquet,
+distinct one-row/two-row IPC batches, null float/string values, Unicode, maximum
+unsigned IDs, complete u128 tick limbs, metadata, Zstd Parquet and two durable
+manifest parts. Native C Data release/lifetime and multi-batch tests remain the
+separate Rust qualification; this file-reader profile does not claim Python
+Polars C Data coverage.
+
+The retained Linux artifact binds fixtures and reader results to the actual
+checked-out Git commit/tree, PR head, both Rust lock hashes, reader source/lock,
+actual toolchain versions and both producer executables identified by Cargo's
+compiler-artifact output. Fresh private fixture directories refuse reuse. The
+existing pinned artifact action retains source receipts, files and failure logs
+with an always condition, without changing workflow write permissions.
+
+Source `8a7f3e50df2c09806802037e356d6592a3792be4` had passing hosted native
+Arrow jobs and independently read populated IPC files, but no retained fresh
+Parquet fixture or complete reader-profile receipt. Local metadata/standalone
+producer linking was terminated; these were not passes. This extension requires
+new current-source hosted results, including default FFI and all thirteen file
+cases, before the issue #531 native acceptance claim. Earlier results remain
+historical evidence, and no Conductor track status or release state is advanced.
