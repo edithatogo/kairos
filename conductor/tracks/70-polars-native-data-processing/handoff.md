@@ -516,3 +516,25 @@ the maintenance follow-up, declare native acceptance or change the migration
 choices in the existing dependency ADR. Current MPI maintenance/native acceptance
 continues with [Track 49](../49-distributed-mpi-grpc-state-synchronization/handoff.md);
 Track 35 and Track 88 retain their historical scopes described above.
+
+## Reader bootstrap gate follow-through — 20 December 2026
+
+Current receiving head `884cfff299e2e95c64cc9d6bce7f20063de245a6`
+failed the macOS Agent harness runtime-order check in job `156043660064`.
+The new reader job placed its bootstrap inside the fixture-preparation block,
+after an earlier Python invocation; the existing guard requires the explicit
+repository-local bootstrap step. The same failure reproduced in the selected
+Python 3.15.2 environment before this repair.
+
+Under the coordinator's bounded CI handoff, the existing Arrow workflow now
+creates its mode-0700 evidence directory, runs the explicit guarded bootstrap
+with its runtime log, and only then runs fixture preparation. Matrix conditions,
+reader lock, native commands, artifact retention and all acceptance gates are
+preserved. No test, runtime policy, dependency or historical ledger is changed.
+
+All 13 existing local runtime tests pass. Actionlint 1.7.12 passes, and the exact
+three workflow preparation steps execute successfully with the selected local
+interpreter: the runtime receipt, source identity, private directory and fixture
+environment are checked. These are focused local results; final-head hosted
+Linux readers, three-platform Arrow/FFI, core/MPI/coverage, installed native and
+repository policy qualification remain required. Issue #531 stays open.
