@@ -17,7 +17,7 @@
   "dependencies": {
     "@astrojs/mdx": "8.1.2",
     "@astrojs/starlight": "0.42.7",
-    "astro": "7.4.4",
+    "astro": "7.4.7",
     "hast-util-select": "6.0.4",
     "rehype-parse": "9.0.1",
     "rehype-remark": "10.0.1",
@@ -27,7 +27,8 @@
     "starlight-plugin-icons": "^1.1.6",
     "starlight-versions": "^0.10.1",
     "unified": "11.0.5",
-    "unist-util-remove": "4.0.0"
+    "unist-util-remove": "4.0.0",
+    "svgo": "file:../vendor/svgo-4.1.0+kairos.1.tgz"
   },
   "overrides": {
     "@expressive-code/core": {
@@ -36,8 +37,9 @@
     "postcss-selector-parser": "7.1.7",
     "source-map-js": "1.2.2",
     "starlight-plugin-icons": {
-      "glob": "14.0.3"
-    }
+      "glob": "14.0.9"
+    },
+    "svgo": "$svgo"
   },
   "devDependencies": {
     "esbuild": "0.28.2"
