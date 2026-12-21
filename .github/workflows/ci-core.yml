@@ -18,6 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       rust: ${{ steps.classify.outputs.rust }}
+      fmi: ${{ steps.classify.outputs.fmi }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -36,6 +37,11 @@ jobs:
         run: |
           set -euo pipefail
           node scripts/validation/classify-rust-ci-changes.mjs "$EVENT_NAME" "$BASE_SHA" "$HEAD_SHA" >> "$GITHUB_OUTPUT"
+          if git diff --quiet "$BASE_SHA" "$HEAD_SHA" -- crates/kairo-ecs-fmi Cargo.toml Cargo.lock rust-toolchain.toml .github/workflows/ci-core.yml; then
+            echo 'fmi=false' >> "$GITHUB_OUTPUT"
+          else
+            echo 'fmi=true' >> "$GITHUB_OUTPUT"
+          fi
 
   rust-stable:
     name: Rust 1.99.1 verification
@@ -52,7 +58,7 @@ jobs:
           rustup default 1.99.1
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
       - name: Install pinned cargo tools
-        uses: taiki-e/install-action@86f7a0ffb25f40114606501a311ebcfaf882ea32 # v2.88.0
+        uses: taiki-e/install-action@4a76afe23f9e08d2d9550fb56e556444e8611d21 # v2.90.4
         with:
           tool: |
             cargo-nextest@0.9.150
@@ -65,6 +71,12 @@ jobs:
           sudo apt-get update
           sudo apt-get install --no-install-recommends -y libopenmpi-dev openmpi-bin libclang-dev
           mpiexec --version
+      - name: Prepare pinned HDF5 library and independent reader
+        run: bash scripts/prepare-hdf5-ci.sh
+      - name: Prepare pinned ADIOS2 library and independent reader
+        run: bash scripts/prepare-adios2-ci.sh
+      - name: Prepare pinned ONNX Runtime library
+        run: bash scripts/prepare-onnx-ci.sh
       - name: Verify workspace readiness
         run: |
           test -f Cargo.toml
@@ -76,13 +88,39 @@ jobs:
       - name: Reclaim non-coverage build artifacts
         run: |
           df -h "$GITHUB_WORKSPACE"
-          cargo clean
+          # Keep instrumented dependencies for the subsequent llvm-cov clean.
+          cargo clean --profile dev
+          cargo clean --doc
           df -h "$GITHUB_WORKSPACE"
       - name: Workspace tests and core coverage
         env:
           CARGO_BUILD_JOBS: '2'
+        shell: bash
         run: |
-          cargo llvm-cov nextest --workspace --all-features --lcov --output-path lcov.info
+          set -euo pipefail
+          fmi_dir="$(mktemp -d)"
+          trap 'rm -rf "$fmi_dir"' EXIT
+          curl --fail --silent --show-error --location \
+            https://github.com/modelica/Reference-FMUs/releases/download/v0.0.42/Reference-FMUs.zip \
+            -o "$fmi_dir/reference.zip"
+          echo "b6b4a195b9c0f6bdd3459cd949cbb35fc21ee2049d6dab4cb7a3ba7da63b1e97  $fmi_dir/reference.zip" | sha256sum -c -
+          unzip -q "$fmi_dir/reference.zip" '2.0/BouncingBall.fmu' '3.0/BouncingBall.fmu' 'LICENSE.txt' -d "$fmi_dir/reference"
+          export KAIRO_REFERENCE_FMUS_DIR="$fmi_dir/reference"
+          sha256sum "$fmi_dir/reference/"{2.0,3.0}/BouncingBall.fmu
+          cargo llvm-cov clean --workspace
+          cargo llvm-cov test --no-report --locked -p kairo-ecs-fmi --all-features \
+            --test maturity_external_fmu bouncing_ball -- --ignored | tee "$fmi_dir/reference.log"
+          grep -Fq 'test result: ok. 2 passed; 0 failed; 0 ignored' "$fmi_dir/reference.log"
+          cargo llvm-cov test --no-report --locked -p kairo-ecs-arrow --features hdf5 \
+            --test maturity_native_io_format h5dump -- --ignored --nocapture | tee "$RUNNER_TEMP/kairo-h5dump.log"
+          grep -Fq 'test result: ok. 1 passed; 0 failed; 0 ignored' "$RUNNER_TEMP/kairo-h5dump.log"
+          cargo llvm-cov test --no-report --locked -p kairo-ecs-arrow --features adios2 \
+            --test maturity_native_adios2 bpls -- --ignored --nocapture | tee "$RUNNER_TEMP/kairo-bpls.log"
+          grep -Fq 'test result: ok. 1 passed; 0 failed; 0 ignored' "$RUNNER_TEMP/kairo-bpls.log"
+          cargo llvm-cov test --no-report --locked -p kairo-ecs-ml --features onnx \
+            --test maturity_native_inference installed_onnx -- --ignored --nocapture | tee "$RUNNER_TEMP/kairo-onnx.log"
+          grep -Fq 'test result: ok. 1 passed; 0 failed; 0 ignored' "$RUNNER_TEMP/kairo-onnx.log"
+          cargo llvm-cov nextest --workspace --all-features --lcov --output-path lcov.info --no-clean
           node scripts/validation/check-core-coverage.mjs lcov.info
       - name: Capture runner resources after coverage
         if: always()
@@ -116,7 +154,7 @@ jobs:
       - name: Dependency policy
         run: |
           test -f deny.toml
-          cargo deny check advisories sources
+          cargo deny check advisories bans licenses sources
           cargo audit
 
   rust-msrv:
@@ -136,6 +174,40 @@ jobs:
           sudo apt-get update
           sudo apt-get install --no-install-recommends -y libopenmpi-dev openmpi-bin libclang-dev
           mpiexec --version
+      - name: Independently built OpenModelica FMU
+        if: needs.changes.outputs.fmi == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          fmi_dir="$(mktemp -d)"
+          trap 'rm -rf "$fmi_dir"' EXIT
+          cat > "$fmi_dir/KairosDecay.mo" <<'MODEL'
+          model KairosDecay
+            output Real x(start=1, fixed=true);
+          equation
+            der(x) = -x;
+            when time >= 0.5 then
+              reinit(x, 2);
+            end when;
+          end KairosDecay;
+          MODEL
+          cat > "$fmi_dir/build.mos" <<'SCRIPT'
+          getVersion();
+          loadFile("KairosDecay.mo");
+          buildModelFMU(KairosDecay, version="2.0", fmuType="cs");
+          getErrorString();
+          SCRIPT
+          sha256sum "$fmi_dir/KairosDecay.mo" "$fmi_dir/build.mos"
+          docker run --rm --network none --user "$(id -u):$(id -g)" \
+            --env HOME=/tmp --volume "$fmi_dir:/work" --workdir /work \
+            openmodelica/openmodelica@sha256:1fa776fd2f03cdcfc03db6f6ac69888dd48c8eca442034495b178dc73b96dc40 \
+            omc build.mos
+          export KAIRO_OPENMODELICA_FMU="$fmi_dir/KairosDecay.fmu"
+          test -s "$KAIRO_OPENMODELICA_FMU"
+          sha256sum "$KAIRO_OPENMODELICA_FMU"
+          cargo test --locked -p kairo-ecs-fmi --features fmi2 --test maturity_external_fmu openmodelica -- --ignored \
+            | tee "$fmi_dir/openmodelica.log"
+          grep -Fq 'test result: ok. 1 passed; 0 failed; 0 ignored' "$fmi_dir/openmodelica.log"
       - name: Check workspace on Rust 1.99.1
         run: cargo +1.99.1 check --workspace --exclude kairo-ecs-wasm --exclude kairo-ecs-arrow --lib --bins --all-features --locked
       - name: Check default Arrow telemetry on Rust 1.99.1

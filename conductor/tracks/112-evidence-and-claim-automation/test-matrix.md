@@ -2,11 +2,11 @@
 
 | Gate | Required evidence | Current acceptance |
 |---|---|---|
-| Integrity | Changing a local result byte makes its digest check fail. | Pending for this track |
-| False claims | Synthetic/local-placeholder data cannot satisfy a measured speedup claim; source-only evidence cannot qualify native execution. | Pending for this track |
-| Drift | Generated capability table must match its JSON; dangling evidence and track IDs fail. | Pending for this track |
-| Scope | Validator explicitly states it validates evidence structure, not the truth of external experiments or new scientific results. | Pending for this track |
-| Capability/claim consistency | node scripts/validation/validate-frontier-evidence.mjs and node --test tests/conformance/frontier-evidence-check.mjs | Structural check only; no new runtime claim |
+| Integrity | Verify retained result digests and exact run identity. | Changed Arrow bytes, benchmark bytes and rehashed parity/source mismatches reject. |
+| False claims | Require the matching evidence class and capability, including native target. | Synthetic promotion, unrelated native evidence, wrong target, borrowed empirical evidence and unsupported frontier promotion reject. |
+| Drift | Check generated Markdown, evidence paths and completion tracks. | A stale table exits 1, regeneration restores a clean pass and dangling references reject. |
+| Scope | Preserve target, execution and exact source provenance on qualification receipts. | The register retains the limits on historical receipts and links the current native tests and raw output. |
+| Capability/claim consistency | node scripts/validation/validate-frontier-evidence.mjs and node --test tests/conformance/frontier-evidence-check.mjs | 27 accepted entries and 20 passing positive and negative tests |
 | Phase registry | pwsh -NoProfile -File scripts/validate_conductor_phase_gates.ps1 | Required before phase closure |
 | Clean source publication | pwsh -NoProfile -File scripts/validate_conductor_git_closeout.ps1 -RequireCleanWorkingTree | Required after the reviewed pushed commit |
 

@@ -42,7 +42,7 @@ This file is the human-readable Conductor status index. Keep it in lockstep with
 | 33 | WebGPU Compute for Browser | Done | `webgpu-agent` | See `conductor/tracks/33-*/spec.md` |
 | 34 | PDES & Parallel Execution | Done | `pdes-agent` | See `conductor/tracks/34-*/spec.md` |
 | 35 | Distributed Simulation (MPI/gRPC) | Done | `distributed-agent` | See `conductor/tracks/35-*/spec.md` |
-| 36 | Streaming & Real-Time Processing | Done | `streaming-agent` | See `conductor/tracks/36-*/spec.md` |
+| 36 | Streaming & Real-Time Processing | Done | `streaming-agent` | [In-memory stream and pacing checks](tracks/36-streaming-real-time-processing/test-matrix.md); network adapters unavailable |
 | 37 | ML/AI Integration & Inference | Done | `ml-integration-agent` | See `conductor/tracks/37-*/spec.md` |
 | 38 | FMI/FMU & Digital Twin Bridge | Done | `fmi-agent` | See `conductor/tracks/38-*/spec.md` |
 | 39 | Cloud/HPC Batch Runners | Done | `cloud-agent` | See `conductor/tracks/39-*/spec.md` |
@@ -56,12 +56,12 @@ This file is the human-readable Conductor status index. Keep it in lockstep with
 | 47 | PDES Conservative Lookahead Production Runtime | Done | `pdes-agent + performance-agent` | See `conductor/tracks/47-*/spec.md` |
 | 48 | Time Warp Optimistic Rollback Runtime | Done | `pdes-agent + timetravel-agent + ecs-agent` | CAP48 sixteen-case baseline plus reviewed208-test amendment and fresh Track49 native acceptance; source5026d926 hosted green. |
 | 49 | Distributed MPI/gRPC State Synchronization | Done | `distributed-agent + pdes-agent` | Actual MPI2/4 six cases and Mac/Colab three cases accepted; see native-runtime-qualification-20261103.md. NAS/cluster/scaling remain unqualified. |
-| 50 | NUMA Topology, Affinity & HPC Memory Lifecycle | In Progress | `core-scheduler-agent + ecs-agent + ffi-agent` | See `conductor/tracks/50-*/spec.md` |
-| 51 | Parallel I/O, Arrow Record Batches & Checkpoint Export | In Progress | `arrow-agent + cloud-agent + performance-agent` | See `conductor/tracks/51-*/spec.md` |
-| 52 | Native GPU Acceleration with Persistent Device Memory | Done | `gpu-compute-agent + performance-agent` | See `conductor/tracks/52-*/spec.md` |
+| 50 | NUMA Topology, Affinity & HPC Memory Lifecycle | In Progress | `core-scheduler-agent + ecs-agent + ffi-agent` | [Native topology, allocation and C Data evidence](tracks/50-numa-topology-affinity-memory-lifecycle/handoff.md#reviewed-native-implementation--25-november-2026). Multi-node placement remains open. |
+| 51 | Parallel I/O, Arrow Record Batches & Checkpoint Export | Done | `arrow-agent + cloud-agent + performance-agent` | [Archived evidence](archive/51-parallel-io-arrow-checkpoint-export/handoff.md) |
+| 52 | Native GPU Acceleration with Persistent Device Memory | In Progress | `gpu-compute-agent + performance-agent` | See `conductor/tracks/52-*/spec.md` |
 | 53 | FMI 2/3 Co-Simulation Master Runtime | Done | `fmi-agent + ffi-agent + interop-agent` | See `conductor/tracks/53-*/spec.md` |
 | 54 | Slurm, Container & Cloud HPC Runtime Acceptance | Done | `cloud-agent + distributed-agent + gpu-compute-agent + release-agent` | See `conductor/tracks/54-*/spec.md` |
-| 55 | End-to-End Weak/Strong Scaling Certification | Done | `performance-agent + benchmark-agent + cloud-agent + release-agent` | See `conductor/tracks/55-*/spec.md` |
+| 55 | End-to-End Weak/Strong Scaling Certification | In Progress | `performance-agent + benchmark-agent + cloud-agent + release-agent` | See `conductor/tracks/55-*/spec.md` |
 | 56 | Game Theory Ontology Wave Charter and Evidence Gates | Done | `ontology-agent + game-theory-agent + wave-manager-agent` | See `conductor/tracks/56-*/spec.md` |
 | 57 | Open Game Theory Ontology Subrepo and Schema Ingestion | Done | `ontology-agent + rust-agent` | See `conductor/tracks/57-*/spec.md` |
 | 58 | Ontology-to-Rust Component Code Generation | Done | `ontology-agent + ecs-agent + api-governance-agent` | See `conductor/tracks/58-*/spec.md` |
@@ -97,33 +97,33 @@ This file is the human-readable Conductor status index. Keep it in lockstep with
 | 87 | geo geometry and route-position primitives | Done | `abm-api-agent` | See `conductor/tracks/87-*/spec.md` |
 | 88 | rsmpi native MPI qualification | Done | `distributed-agent` | See `conductor/tracks/88-*/spec.md` |
 | 89 | Tract inference qualification | Done | `ml-integration-agent` | See `conductor/tracks/89-*/spec.md` |
-| 90 | Argmin calibration optimiser qualification | Planned | `vv-uq-agent` | See `conductor/tracks/90-*/spec.md` |
+| 90 | Argmin calibration optimiser qualification | Deferred | `vv-uq-agent` | See `conductor/tracks/90-*/spec.md` |
 | 91 | rust-fmi adapter qualification | Done | `fmi-agent` | See `conductor/tracks/91-*/spec.md` |
-| 92 | Sobol sequence qualification | Planned | `experiment-agent` | See `conductor/tracks/92-*/spec.md` |
+| 92 | Sobol sequence qualification | Done | `experiment-agent` | [Declined dependency and qualified successor](tracks/92-sobol-burley-robustness/handoff.md#evaluation-closeout--23-november-2026) |
 | 93 | sha2 robustness | Done | `arrow-agent` | See `conductor/tracks/93-*/spec.md` |
 | 94 | tempfile robustness | Done | `arrow-agent` | See `conductor/tracks/94-*/spec.md` |
 | 95 | thiserror robustness | Done | `contracts-agent` | See `conductor/tracks/95-*/spec.md` |
 | 96 | proptest robustness | Done | `conformance-agent` | See `conductor/tracks/96-*/spec.md` |
-| 97 | tracing qualification | Planned | `contracts-agent` | See `conductor/tracks/97-*/spec.md` |
-| 98 | loom qualification | Planned | `conformance-agent` | See `conductor/tracks/98-*/spec.md` |
+| 97 | tracing qualification | Deferred | `contracts-agent` | See `conductor/tracks/97-*/spec.md` |
+| 98 | loom qualification | Deferred | `conformance-agent` | See `conductor/tracks/98-*/spec.md` |
 | 99 | proptest-state-machine qualification | Done | `conformance-agent` | See `conductor/tracks/99-*/spec.md` |
-| 100 | tracing-subscriber qualification | Planned | `contracts-agent` | See `conductor/tracks/100-*/spec.md` |
+| 100 | tracing-subscriber qualification | Deferred | `contracts-agent` | See `conductor/tracks/100-*/spec.md` |
 | 101 | criterion existing-tooling | Done | `benchmark-agent` | See `conductor/tracks/101-*/spec.md` |
-| 102 | ode_solvers conditional | Planned | `vv-uq-agent` | See `conductor/tracks/102-*/spec.md` |
-| 103 | tungstenite conditional | Planned | `streaming-agent` | See `conductor/tracks/103-*/spec.md` |
-| 104 | tokio-tungstenite conditional | Planned | `streaming-agent` | See `conductor/tracks/104-*/spec.md` |
+| 102 | ode_solvers conditional | Deferred | `vv-uq-agent` | See `conductor/tracks/102-*/spec.md` |
+| 103 | tungstenite conditional | Deferred | `streaming-agent` | See `conductor/tracks/103-*/spec.md` |
+| 104 | tokio-tungstenite conditional | Deferred | `streaming-agent` | See `conductor/tracks/104-*/spec.md` |
 | 105 | Python 3.15 Runtime Migration and Qualification | In Progress | `python-agent + ci-agent + dx-agent` | See `conductor/tracks/105-*/spec.md` |
 | 106 | Scheduler Preview API Compatibility | Done | `core-api-agent + conformance-agent + api-governance-agent` | See [archived record](archive/106-scheduler-preview-compatibility/index.md) |
 | 107 | CareOps staged allocation flow compatibility | Done | `des-api-agent + conformance-agent + api-governance-agent` | See `conductor/tracks/107-*/spec.md` |
-| 108 | Scientific ecosystem alignment | Blocked | `api-governance-agent` | See `conductor/tracks/108-*/spec.md` |
+| 108 | Scientific ecosystem alignment | Done | `api-governance-agent` | [Installed candidate evidence](tracks/108-scientific-ecosystem-alignment/handoff.md#installed-consumer-qualification--23-november-2026) |
 | 109 | Rust-only runtime and native binding enforcement | In Progress | `ffi-agent + api-governance-agent` | [Plan](tracks/109-rust-only-runtime/plan.md) |
-| 110 | Scientific method and advanced capability completion | Spec Approved | `vv-uq-agent + game-theory-agent + ml-integration-agent` | [Plan](tracks/110-scientific-method-completion/plan.md) |
-| 111 | Measured performance and parallel execution improvement | Spec Approved | `performance-agent + pdes-agent` | [Plan](tracks/111-measured-performance/plan.md) |
-| 112 | Capability evidence and claim automation | In Progress | `conformance-agent + docs-agent + ci-agent` | [Plan](tracks/112-evidence-and-claim-automation/plan.md) |
-| 113 | Beta and stable release qualification | Spec Approved | `release-agent + api-governance-agent + security-agent` | [Plan](tracks/113-beta-and-stable-release/plan.md) |
-| 114 | Maintained dependencies and independent consumer contracts | Spec Approved | `api-governance-agent + core-scheduler-agent` | [Plan](tracks/114-dependency-and-consumer-contracts/plan.md) |
-| 115 | Frontier research experiments and reproducible evidence | Spec Approved | `research-agent + vv-uq-agent + performance-agent` | [Plan](tracks/115-frontier-experiments/plan.md) |
-| 116 | Cohort and spatial tobacco/vaping microsimulation contracts for tobac | Spec Approved | `des-api-agent + abm-api-agent + vv-uq-agent` | [Plan](tracks/116-tobac-cohort-microsimulation-contracts/plan.md) |
+| 110 | Scientific method and advanced capability completion | In Progress | `vv-uq-agent + game-theory-agent + ml-integration-agent` | Bounded method and native qualification recorded. [Remaining phases](tracks/110-scientific-method-completion/plan.md) |
+| 111 | Measured performance and parallel execution improvement | Done | `performance-agent + pdes-agent` | [Archived evidence](archive/111-measured-performance/handoff.md) |
+| 112 | Capability evidence and claim automation | Done | `conformance-agent + docs-agent + ci-agent` | Phases 0–2 accepted. [Published evidence](tracks/112-evidence-and-claim-automation/handoff.md#phase-closeout-evidence) |
+| 113 | Beta and stable release qualification | In Progress | `release-agent + api-governance-agent + security-agent` | [Installed candidate](tracks/113-beta-and-stable-release/handoff.md#native-core-v1-candidate--23-november-2026) |
+| 114 | Maintained dependencies and independent consumer contracts | Done | `api-governance-agent + core-scheduler-agent` | [Verified consumer contracts and optional Paignia handoff](tracks/114-dependency-and-consumer-contracts/handoff.md#consumer-contract-closeout--25-november-2026) |
+| 115 | Frontier research experiments and reproducible evidence | In Progress | `research-agent + vv-uq-agent + performance-agent` | [Plan](tracks/115-frontier-experiments/plan.md) |
+| 116 | Cohort and spatial tobacco/vaping microsimulation contracts for tobac | In Progress | `des-api-agent + abm-api-agent + vv-uq-agent` | Provider accepted and local Tobac install passed. [Signed receiving inventory pending](tracks/116-tobac-cohort-microsimulation-contracts/handoff.md#signed-inventory-renewal--25-november-2026) |
 
 ## Track status vocabulary
 
@@ -214,13 +214,13 @@ Historical snapshot, superseded by the3November2026 accepted source/native packe
 - [x] **Track 89: Tract inference qualification** — Done; conditional evaluation completed with REJECT (NO-GO) decision. [Track](tracks/89-tract-robustness/index.md).
 
 ---
-- [ ] **Track 90: Argmin calibration optimiser qualification** — Planned; conditional; value gate pending. [Track](tracks/90-argmin-robustness/index.md).
+- [x] **Track 90: Argmin calibration optimiser qualification** — Phase 0 closed, adoption deferred. [Decision](tracks/90-argmin-robustness/handoff.md#phase-0-closeout--25-november-2026).
 
 ---
 - [x] **Track 91: rust-fmi adapter qualification** — Done; evaluation completed (rejected); value gate closed. [Track](tracks/91-fmi-robustness/index.md).
 
 ---
-- [ ] **Track 92: Sobol sequence qualification** — Planned; evaluation; value gate pending. [Track](tracks/92-sobol-burley-robustness/index.md).
+- [x] **Track 92: Sobol sequence qualification** — Evaluation closed with dependency adoption declined and the built-in versioned sequence qualified. [Evidence](tracks/92-sobol-burley-robustness/handoff.md#evaluation-closeout--23-november-2026).
 
 ---
 - [x] **Track 93: sha2 robustness** — Completed (foundation); [plan](tracks/93-sha2-integrity/index.md).
@@ -235,28 +235,28 @@ Historical snapshot, superseded by the3November2026 accepted source/native packe
 - [x] **Track 96: proptest robustness** — foundation; [plan](tracks/96-proptest-invariants/index.md).
 
 ---
-- [ ] **Track 97: tracing qualification** — conditional; [plan](tracks/97-tracing-diagnostics/index.md).
+- [x] **Track 97: tracing qualification** — Phase 0 closed, adoption deferred. [Decision](tracks/97-tracing-diagnostics/handoff.md#phase-0-closeout--25-november-2026).
 
 ---
-- [ ] **Track 98: loom qualification** — evaluation; [plan](tracks/98-loom-concurrency/index.md).
+- [x] **Track 98: loom qualification** — Phase 0 closed, adoption deferred. [Decision](tracks/98-loom-concurrency/handoff.md#phase-0-closeout--25-november-2026).
 
 ---
 - [x] **Track 99: proptest-state-machine qualification** — evaluation; [plan](tracks/99-proptest-state-machine/index.md).
 
 ---
-- [ ] **Track 100: tracing-subscriber qualification** — conditional; [plan](tracks/100-tracing-subscriber/index.md).
+- [x] **Track 100: tracing-subscriber qualification** — Phase 0 closed, adoption deferred. [Decision](tracks/100-tracing-subscriber/handoff.md#phase-0-closeout--25-november-2026).
 
 ---
 - [x] **Track 101: criterion existing-tooling** — [record](tracks/101-criterion-consolidation/index.md).
 
 ---
-- [ ] **Track 102: ode_solvers conditional** — [record](tracks/102-ode-solvers-qualification/index.md).
+- [x] **Track 102: ode_solvers conditional** — Phase 0 closed, adoption deferred. [Decision](tracks/102-ode-solvers-qualification/handoff.md#phase-0-closeout--25-november-2026).
 
 ---
-- [ ] **Track 103: tungstenite conditional** — [record](tracks/103-tungstenite-transport/index.md).
+- [x] **Track 103: tungstenite conditional** — Phase 0 closed, adoption deferred. [Decision](tracks/103-tungstenite-transport/handoff.md#phase-0-closeout--25-november-2026).
 
 ---
-- [ ] **Track 104: tokio-tungstenite conditional** — [record](tracks/104-tokio-tungstenite-adapter/index.md).
+- [x] **Track 104: tokio-tungstenite conditional** — Phase 0 closed, adoption deferred. [Decision](tracks/104-tokio-tungstenite-adapter/handoff.md#phase-0-closeout--25-november-2026).
 
 ## Inventory-first Polars sequencing — 23 October 2026
 
@@ -273,4 +273,4 @@ Polars inventory leads; sha2/tempfile/proptest are separate tracks with gates on
 - [x] **Track 107: CareOps staged allocation flow compatibility** — [accepted provider and bridge consumer](tracks/107-careops-staged-flow-compatibility/handoff.md#bounded-consumer-closeout--1-november-2026).
 
 ---
-- [ ] **Track 108: Scientific ecosystem alignment** — [record](tracks/108-scientific-ecosystem-alignment/index.md); Track 107 and consumer acceptance are prerequisites. [Issue #336](https://github.com/edithatogo/kairos/issues/336).
+- [x] **Track 108: Scientific ecosystem alignment** — installed CareOps and Innovate checks passed against the selected provider candidate. [Evidence](tracks/108-scientific-ecosystem-alignment/handoff.md#installed-consumer-qualification--23-november-2026) · [Issue #336](https://github.com/edithatogo/kairos/issues/336).

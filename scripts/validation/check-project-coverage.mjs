@@ -14,19 +14,20 @@ const integer = (text) => {
 
 // The rust-core upload flag labels the entire workspace LCOV report, not just
 // kairo-ecs-core. Compare that same complete report without rounded percentages.
-export function coverageTotals(text) {
+function coverageEvidence(text) {
   if (Buffer.byteLength(text) > MAX_BYTES) throw new Error('LCOV exceeds size limit');
   let record = null;
   let found = 0;
   let hit = 0;
   const files = new Set();
+  const sources = [];
   for (const line of text.split(/\r?\n/)) {
     if (line.startsWith('SF:')) {
       if (record || !line.slice(3).trim()) throw new Error('Invalid LCOV source record');
       const source = line.slice(3).replaceAll('\\', '/');
       if (files.has(source)) throw new Error('Duplicate LCOV source');
       files.add(source);
-      record = { lines: new Map(), found: null, hit: null };
+      record = { source, lines: new Map(), found: null, hit: null };
     } else if (line.startsWith('DA:')) {
       if (!record) throw new Error('DA outside source record');
       const fields = line.slice(3).split(',');
@@ -49,11 +50,27 @@ export function coverageTotals(text) {
       found += record.lines.size;
       hit += [...record.lines.values()].filter((count) => count > 0).length;
       if (!Number.isSafeInteger(found) || !Number.isSafeInteger(hit)) throw new Error('LCOV total overflow');
+      sources.push([record.source, [...record.lines].sort(([a], [b]) => a - b)
+        .map(([line, count]) => [line, count > 0])]);
       record = null;
     }
   }
   if (record || !files.size || !found) throw new Error('Empty or truncated LCOV report');
-  return { files: files.size, found, hit, percentage: 100 * hit / found };
+  sources.sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0);
+  return { totals: { files: files.size, found, hit, percentage: 100 * hit / found }, sources };
+}
+
+export function coverageTotals(text) {
+  return coverageEvidence(text).totals;
+}
+
+export function requireIdenticalCoverage(anchorText, baseText) {
+  const anchor = coverageEvidence(anchorText);
+  const base = coverageEvidence(baseText);
+  const identity = JSON.stringify(anchor.sources);
+  if (identity !== JSON.stringify(base.sources)) throw new Error('Exact base coverage differs from qualified source-equivalent anchor');
+  return { status: 'identical', ...base.totals,
+    lineMapSha256: createHash('sha256').update(identity).digest('hex') };
 }
 
 export function compareCoverage(baseText, candidateText) {
@@ -135,6 +152,137 @@ const recoveryProfiles = [
   },
 ];
 
+// A separate qualification contract: the successful direct parent supplies
+// trust, and the exact-base report must corroborate every source-line hit.
+// The base's later dependency-policy failure remains a failure. This does not
+// admit a failed producer through either historical recovery profile.
+const sourceEquivalentProfile = {
+  repository: 'edithatogo/kairos', repositoryId: 1229600990, treeEntries: 4123,
+  base: {
+    sha: 'a81f5a3a9e74ae178c296235103c81e314623693',
+    tree: 'a6b54d46d3b6ba0e728f17a32536538e858e0594',
+    runId: 50306682766, artifactId: 17232173773,
+    archiveDigest: 'sha256:ec2114062cc3efd6dff179f35c304b9dc742a02dd26591cd1969023d514a9713',
+    reportSha256: '9c967adccc76fdc80d5619ccc67b8cd83337d1a4df2ef0f4b76e8769c4c3f5c9',
+    jobIds: [155174136499, 155174462433, 155174462334, 155174462385, 155185462760, 155185460004, 155185575295],
+  },
+  anchor: {
+    sha: '5562bbfc2da9a0149c94de60ace847809ebc103a',
+    parent: '631024c20a9b74463016ca0eca24cee459efabed',
+    tree: '70c923841f22d9ac8af59e70e5bcecfca8e78a18',
+    runId: 45902140108, artifactId: 15156459176,
+    archiveDigest: 'sha256:32ab20053924c30bd01f199c1f6aa5059475353879f31c756a303fc0812572e8',
+    reportSha256: '33630cad53909b73c3a657ef6cd05cebe7f188cdb6f459b55c37943ea0005753',
+    jobIds: [140190214177, 140190261483, 140190261467, 140190261501, 140195671969, 140195801957, 140195829089],
+  },
+};
+
+// Ancestor tree objects necessarily change with the one reviewed leaf. Every
+// other path, mode, type and object identity must be identical, including files
+// outside Rust directories that could be read by build scripts or test helpers.
+const sourceEquivalentChanges = [
+  ['templates', '040000', 'tree', 'b855d0ddb7cabbd13bd5d57482be2b18b4edaf3d', '68e45a9ddeced4435ebb343fb6ad85c9312fe836'],
+  ['templates/bindings', '040000', 'tree', '659e0cb7315818dbb36f98ef7b5c3db15bdb5978', '200127fe50e69e1073b8ba249cdd97986b6435b1'],
+  ['templates/bindings/typescript', '040000', 'tree', '9e75ea9042074a0a43414f4e090774dd377f0f1c', '6dd3bf3404665232599c64cd759ed142312ecef6'],
+  ['templates/bindings/typescript/package.json', '100644', 'blob', '06bfe046bbeaefdde567607d2d257c964c07f9ae', '6b531b9daa1b7682b768f3b80591d6110da9fedf'],
+];
+
+export function requireEquivalentSource(baseCommit, baseTree, anchorCommit, anchorTree) {
+  const profile = sourceEquivalentProfile;
+  const maps = [[baseCommit, baseTree, profile.base, profile.anchor.sha],
+    [anchorCommit, anchorTree, profile.anchor, profile.anchor.parent]].map(([commit, tree, pin, parent]) => {
+    if (commit.sha !== pin.sha || commit.tree?.sha !== pin.tree || commit.parents?.length !== 1
+        || commit.parents[0].sha !== parent || tree.sha !== pin.tree || tree.truncated !== false
+        || !Array.isArray(tree.tree) || tree.tree.length !== profile.treeEntries) {
+      throw new Error('Source-equivalence commit/complete-tree identity mismatch');
+    }
+    const entries = new Map();
+    for (const entry of tree.tree) {
+      if (typeof entry.path !== 'string' || entry.path.split('/').some(part => !part || part === '.' || part === '..')
+          || entries.has(entry.path) || !/^[a-f0-9]{40}$/.test(entry.sha)
+          || !['100644:blob', '100755:blob', '120000:blob', '040000:tree', '160000:commit'].includes(`${entry.mode}:${entry.type}`)) {
+        throw new Error('Invalid source-equivalence tree entry');
+      }
+      entries.set(entry.path, entry);
+    }
+    return entries;
+  });
+  const [base, anchor] = maps;
+  const changed = [];
+  for (const [path, before] of anchor) {
+    const after = base.get(path);
+    if (!after || before.mode !== after.mode || before.type !== after.type) throw new Error('Source-equivalence path/mode/type mismatch');
+    if (before.sha !== after.sha) {
+      const pin = sourceEquivalentChanges.find(([name]) => name === path);
+      if (!pin || before.mode !== pin[1] || before.type !== pin[2] || before.sha !== pin[3] || after.sha !== pin[4]) {
+        throw new Error('Unreviewed source-equivalence change');
+      }
+      changed.push(path);
+    }
+  }
+  if (changed.length !== sourceEquivalentChanges.length) throw new Error('Missing reviewed source-equivalence change');
+  return { baseTree: profile.base.tree, anchorTree: profile.anchor.tree,
+    entries: base.size, changedPaths: changed.sort(), excludedInput: sourceEquivalentChanges.at(-1)[0] };
+}
+
+const sourceEquivalentJobNames = ['Classify Rust changes', 'Rust 1.99.1 verification',
+  'Rust 1.99.1 workspace checks', 'Rust 1.99.1 WebAssembly check',
+  'Rust project coverage', 'Rust core quality', 'Codecov OIDC upload'];
+const sourceEquivalentNativeSteps = [
+  'Set up job', 'Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1',
+  'Install current stable Rust 1.99.1', 'Run Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0',
+  'Install pinned cargo tools', 'Install native MPI build prerequisites',
+  'Prepare pinned HDF5 library and independent reader', 'Prepare pinned ADIOS2 library and independent reader',
+  'Prepare pinned ONNX Runtime library', 'Verify workspace readiness', 'Format', 'Clippy',
+  'Reclaim non-coverage build artifacts', 'Workspace tests and core coverage',
+  'Capture runner resources after coverage', 'Native MPI API exchange on two and four ranks',
+  'Preserve coverage report', 'Doctests', 'Docs', 'Dependency policy',
+  'Post Run Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0',
+  'Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1', 'Complete job',
+];
+
+export function requireSourceEquivalentJobs(baseRun, baseJobs, anchorRun, anchorJobs) {
+  const profile = sourceEquivalentProfile;
+  const observed = [[baseRun, baseJobs, profile.base, false], [anchorRun, anchorJobs, profile.anchor, true]]
+    .map(([run, jobs, pin, anchor]) => {
+      selectBaselineRun([run], profile.repository, pin.sha);
+      if (run.id !== pin.runId || run.run_attempt !== 1 || run.conclusion !== (anchor ? 'success' : 'failure')
+          || run.repository?.id !== profile.repositoryId || run.head_repository?.id !== profile.repositoryId
+          || jobs.length !== sourceEquivalentJobNames.length) throw new Error('Source-equivalence run identity mismatch');
+      if (anchor) requireNativeBaselineJobs(jobs, pin.sha);
+      return sourceEquivalentJobNames.map((name, index) => {
+        const matching = jobs.filter(job => job.name === name);
+        const expected = anchor || [0, 2, 3].includes(index) ? 'success' : [1, 5].includes(index) ? 'failure' : 'skipped';
+        const job = matching[0];
+        if (matching.length !== 1 || job.id !== pin.jobIds[index] || job.run_id !== pin.runId || job.run_attempt !== 1
+            || job.head_sha !== pin.sha || job.status !== 'completed' || job.conclusion !== expected) {
+          throw new Error('Unexpected source-equivalence job: ' + name);
+        }
+        if (!anchor && index === 1) {
+          if (job.steps?.length !== sourceEquivalentNativeSteps.length) throw new Error('Incomplete exact-base native step evidence');
+          sourceEquivalentNativeSteps.forEach((stepName, position) => {
+            const step = job.steps[position];
+            const conclusion = position === 19 ? 'failure' : position === 20 ? 'skipped' : 'success';
+            const number = position < 20 ? position + 1 : position + 19;
+            if (step.name !== stepName || step.number !== number || step.status !== 'completed' || step.conclusion !== conclusion) {
+              throw new Error('Unexpected exact-base native step: ' + stepName);
+            }
+          });
+        }
+        return { name, id: job.id, conclusion: job.conclusion, headSha: pin.sha };
+      });
+    });
+  return { base: observed[0], anchor: observed[1] };
+}
+
+export function requireSourceEquivalentReports(base, anchor) {
+  for (const [report, pin] of [[base, sourceEquivalentProfile.base], [anchor, sourceEquivalentProfile.anchor]]) {
+    requirePinnedReport(report, pin);
+    if (createHash('sha256').update(report.text).digest('hex') !== pin.reportSha256) throw new Error('Source-equivalent LCOV identity mismatch');
+  }
+  return requireIdenticalCoverage(anchor.text, base.text);
+}
+
 function requirePinnedReport(report, pin) {
   if (report.runId !== pin.runId || report.artifactId !== pin.artifactId || report.archiveDigest !== pin.archiveDigest) {
     throw new Error('Recovery coverage artifact identity mismatch');
@@ -158,12 +306,25 @@ export function recoveryJobs(run, jobs, sha = recoveryProfiles[0].base.sha) {
 
 export function fetchBaseline(repository, sha) {
   if (!/^[\w.-]+\/[\w.-]+$/.test(repository) || !/^[a-f0-9]{40}$/.test(sha)) throw new Error('Invalid repository/base SHA');
-  const data = JSON.parse(gh(`repos/${repository}/actions/workflows/ci-core.yml/runs?event=push&branch=main&head_sha=${sha}&status=completed&per_page=100`));
+  // GitHub's status filter can hide a completed exact-base run.
+  // selectBaselineRun checks the returned run's status and provenance.
+  const data = JSON.parse(gh(`repos/${repository}/actions/workflows/ci-core.yml/runs?event=push&branch=main&head_sha=${sha}&per_page=100`));
   const run = selectBaselineRun(data.workflow_runs, repository, sha);
   const jobListing = JSON.parse(gh(`repos/${repository}/actions/runs/${run.id}/jobs?filter=latest&per_page=100`));
   const recovery = repository === 'edithatogo/kairos'
     ? recoveryProfiles.find(({ base }) => base.sha === sha) : undefined;
-  const nativeJobs = recovery ? recoveryJobs(run, jobListing.jobs, sha) : requireNativeBaselineJobs(jobListing.jobs, sha);
+  let equivalent;
+  if (repository === sourceEquivalentProfile.repository && sha === sourceEquivalentProfile.base.sha) {
+    const anchor = fetchBaseline(repository, sourceEquivalentProfile.anchor.sha);
+    const observed = requireSourceEquivalentJobs(run, jobListing.jobs, anchor.run, anchor.jobs);
+    const commit = (pin) => JSON.parse(gh(`repos/${repository}/git/commits/${pin.sha}`));
+    const tree = (pin) => JSON.parse(gh(`repos/${repository}/git/trees/${pin.tree}?recursive=1`));
+    const source = requireEquivalentSource(commit(sourceEquivalentProfile.base), tree(sourceEquivalentProfile.base),
+      commit(sourceEquivalentProfile.anchor), tree(sourceEquivalentProfile.anchor));
+    equivalent = { anchor, observed, source };
+  }
+  const nativeJobs = equivalent ? equivalent.observed.base
+    : recovery ? recoveryJobs(run, jobListing.jobs, sha) : requireNativeBaselineJobs(jobListing.jobs, sha);
   const listing = JSON.parse(gh(`repos/${repository}/actions/runs/${run.id}/artifacts?per_page=100`));
   const artifact = selectBaselineArtifact(listing.artifacts, run, sha);
   const archive = gh(`repos/${repository}/actions/artifacts/${artifact.id}/zip`, true);
@@ -175,8 +336,26 @@ export function fetchBaseline(repository, sha) {
     const entries = execFileSync('unzip', ['-Z1', zip], { encoding: 'utf8', maxBuffer: MAX_BYTES }).trim().split(/\r?\n/);
     if (entries.length !== 1 || entries[0] !== 'lcov.info') throw new Error('Unexpected baseline archive contents');
     const text = execFileSync('unzip', ['-p', zip, 'lcov.info'], { encoding: 'utf8', maxBuffer: MAX_BYTES });
-    const report = { text, runId: run.id, artifactId: artifact.id, archiveDigest: artifact.digest, nativeJobs };
-    if (recovery) {
+    const report = { text, runId: run.id, artifactId: artifact.id, archiveDigest: artifact.digest, nativeJobs,
+      run, jobs: jobListing.jobs };
+    if (equivalent) {
+      const equality = requireSourceEquivalentReports(report, equivalent.anchor);
+      report.recovery = {
+        kind: 'source-equivalent-successful-anchor',
+        trustSource: {
+          sha: sourceEquivalentProfile.anchor.sha, runId: equivalent.anchor.runId, runAttempt: 1,
+          artifactId: equivalent.anchor.artifactId, archiveDigest: equivalent.anchor.archiveDigest,
+          reportSha256: sourceEquivalentProfile.anchor.reportSha256, nativeJobs: equivalent.observed.anchor,
+        },
+        exactBaseObservation: {
+          sha, runId: run.id, runAttempt: run.run_attempt, conclusion: run.conclusion,
+          reportSha256: sourceEquivalentProfile.base.reportSha256,
+          nativeSteps: jobListing.jobs.find(job => job.name === 'Rust 1.99.1 verification').steps
+            .map(({ name, number, status, conclusion }) => ({ name, number, status, conclusion })),
+        },
+        source: equivalent.source, reportEquality: equality,
+      };
+    } else if (recovery) {
       requirePinnedReport(report, recovery.base);
       const anchor = fetchBaseline(repository, recovery.anchor.sha);
       requirePinnedReport(anchor, recovery.anchor);

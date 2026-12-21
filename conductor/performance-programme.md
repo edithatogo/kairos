@@ -1,12 +1,32 @@
 # Measured performance programme
 
-Owner: [Track 111](tracks/111-measured-performance/index.md), with existing Tracks 18/31/47/48/50/51/52/55/78/101. This is an implementation plan, not a speedup claim.
+Owner: [Track 111](archive/111-measured-performance/index.md), with existing Tracks 18/31/47/48/50/51/52/55/78/101. This is an implementation plan, not a speedup claim.
 
 ## Observed starting point
 
 The retained [3 October conservative-PDES capture](../docs/pdes/benchmark-results.md) measures approximately 4.4–5.0 million serial events/s and 6.7–23 thousand PDES events/s on small ring workloads. Construction, OS-worker creation/join and synchronization are included. It is historical bounded evidence, not an external simulator comparison or a measurement of this new candidate.
 
 The [local scaling runner](../benches/hpc-scaling-certification/local-runner.mjs) generates placeholders. Its 92%/84% efficiencies are aggregation fixtures, never performance evidence. Keep historical raw records, label them and generate new results from real executions.
+
+## Recent measured cases
+
+The matched PHOLD sweep retained 240 serial/parallel pairs. Serial led on
+cheap events. The eight-LP pool reached 2.097× serial throughput for the
+named expensive case on the shared M1 Max. This is the historical shared-host comparison.
+[PHOLD protocol and timings](archive/111-measured-performance/evidence/phold/README.md).
+
+A separate physical Mac–NAS run matched the serial ring and had slower
+median two-host performance for both fixed work and fixed work per host.
+It exercised native event processing and application frames through SSH,
+with integrated restart, storage and cluster certification still open.
+[Two-host replay and results](tracks/55-end-to-end-weak-strong-scaling-certification/evidence/two-host-ring/README.md).
+
+Both later Linux tapes passed the dedicated timing limits on four exclusive
+CPUs and matched all ordered states and counters. The held-out tape
+confirmed the recorded serial and pooled choices for the five PHOLD profiles
+at both costs. The opt-in benchmark records which executor runs. The wider
+performance programme uses these measured regimes as bounded evidence.
+[Dedicated measurements](archive/111-measured-performance/evidence/dedicated/README.md).
 
 ## Work packets and decision gates
 

@@ -49,6 +49,30 @@ class StrictNpmAuditWorkflowTests(unittest.TestCase):
         manifest = json.loads((ROOT / "scripts/bootstrap-node-tools/package.json").read_text())
         self.assertEqual(manifest["overrides"]["postcss-selector-parser"], "7.1.7")
 
+    def test_tar8_sources_and_native_consumers_are_required_before_success(self):
+        for path in (
+            "scripts/bootstrap-node-tools/apply_npm_tar8_patch.py",
+            "vendor/npm-tar8/**",
+            "tests/test_bootstrap_tar8_patch.py",
+            "tests/qualify_bootstrap_npm_consumers.mjs",
+            "tests/qualify_bootstrap_pacote_consumers.mjs",
+        ):
+            self.assertIn(f"      - '{path}'", self.text)
+        self.assertIn(
+            "run: python3 -m unittest discover -s tests -p test_bootstrap_tar8_patch.py -v",
+            self.job,
+        )
+        self.assertLess(self.job.index("- name: Test pinned tar 8 source adaptations"),
+                        self.job.index("- name: Run strict private-tree npm audit"))
+        consumers = self.job.index("- name: Qualify native npm and package source consumers")
+        self.assertLess(self.job.index("- name: Run strict private-tree npm audit"), consumers)
+        self.assertLess(consumers, self.job.index("- name: Publish strict success receipt at root"))
+        self.assertIn(
+            '"$KAIROS_NODE_BIN" tests/qualify_bootstrap_npm_consumers.mjs '
+            '"$GITHUB_WORKSPACE" artifacts/npm-audit-gate/consumers', self.job,
+        )
+        self.assertNotIn("continue-on-error", self.job)
+
     def test_node_binary_is_resolved_before_both_suites_and_reused(self):
         setup = self.job.index("uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1")
         derive = self.job.index("- name: Resolve and hash setup-node executable")
@@ -96,7 +120,7 @@ class StrictNpmAuditWorkflowTests(unittest.TestCase):
             "test_npm_audit_runner.py",
         ):
             self.assertNotIn(forbidden, self.job)
-        self.assertIn("node-version: '26.13.0'", self.job)
+        self.assertIn("node-version: '26.13.1'", self.job)
         self.assertIn('python-version: "3.15.2"', self.job)
         self.assertIn("npm ci --ignore-scripts", self.job)
         self.assertIn("npm run build", self.job)
@@ -143,7 +167,7 @@ class StrictNpmAuditWorkflowTests(unittest.TestCase):
                 if argv[0] == "git":
                     stdout = gate.SOURCE_COMMIT + "\n"
                 elif argv[-1] == "--version" and len(argv) > 2:
-                    stdout = "12.2.1\n"
+                    stdout = "12.2.3\n"
                 elif argv[-1] == "--version":
                     stdout = "v26.10.0\n"
                 else:
