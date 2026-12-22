@@ -138,6 +138,33 @@ fn test_geodesic_and_haversine_benchmarks() {
 }
 
 #[test]
+fn test_antipodal_haversine_distances_are_finite() {
+    // An antipodal route is half the circumference of the mean-radius sphere.
+    // Near-antipodal rounding must not turn the Haversine result into NaN.
+    let half_circumference = std::f64::consts::PI * 6_371_008.8;
+    for (start_lat, start_lon, end_lat, end_lon) in [
+        (0.0, 0.0, 0.0, 180.0),
+        (45.0, 0.0, -45.0, 179.999_999_99),
+        (27.002, -99.99, -27.002, 80.010_000_01),
+        // Upstream regression: rounding exceeds the inverse-sine domain.
+        (
+            65.09034271683089,
+            -121.96981239217565,
+            -65.0903427168311,
+            58.03018760782425,
+        ),
+    ] {
+        let start = GeoCoordinate::try_new(start_lat, start_lon).unwrap();
+        let end = GeoCoordinate::try_new(end_lat, end_lon).unwrap();
+        let forward = start.haversine_distance_to(&end);
+        let reverse = end.haversine_distance_to(&start);
+        assert!(forward.is_finite() && reverse.is_finite());
+        assert!((forward - half_circumference).abs() < 1.0);
+        assert!((forward - reverse).abs() < 1e-6);
+    }
+}
+
+#[test]
 fn test_local_tangent_plane_projection_roundtrip() {
     let origin = GeoCoordinate::try_new(37.7749, -122.4194).unwrap(); // San Francisco
     let ltp = LocalTangentPlaneProjection::new(origin);
