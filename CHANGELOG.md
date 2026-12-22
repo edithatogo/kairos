@@ -16,6 +16,7 @@ Format:
 
 ## Unreleased
 
+- `.github/workflows/secret-scan.yml`: replace commercial `gitleaks/gitleaks-action` with the pinned open-source `edithatogo/repository-standards` `privacy-secrets` action and update `scripts/validation/validate-track13-metadata.mjs` accordingly.
 - Conductor closeout validation recovers the original commits from two pinned retained PR heads after their source branches were deleted, preserving the ledger's commit identities and ancestry checks.
 - `crates/kairo-ecs-ffi`: replace unconditional Track 70 consumer probes with observed empty/null/unsupported-stream checks; verify live array/schema release callbacks and exported-storage lifetime after engine destruction.
 
