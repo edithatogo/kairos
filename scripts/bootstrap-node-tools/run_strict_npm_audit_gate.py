@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parents[2]
 # audit acceptance still requires a real zero-finding registry response.
 EXPECTED_SOURCE_SHA256 = {
     "scripts/bootstrap-node-tools/package.json": "587ee9f0e001b7430882ca67fac05c8a87b1f9fd2fdd3b3cc02070587ae538a2",
-    "scripts/bootstrap-node-tools/package-lock.json": "aea4d08b166cc4d00101d978319081374d2d7fa8309149d0f9a9984ebf17a8c2",
+    "scripts/bootstrap-node-tools/package-lock.json": "67d07dd6896da6d9f6ff498c302858d34f8331862130ecde2d72c0eeda5fd684",
     "scripts/bootstrap-node-tools/prepare_npm_cli.py": "42ac16c775fa01956aea00cd3e86daf5acd0fa769537d3c790e8d64b13108c99",
     "scripts/bootstrap-node-tools/validate_npm_cli.mjs": "0039edd15c19bc5dcc300fc4369ce84a4b32ef9e1bbbeefe3f20ba48badaf10b",
     "scripts/bootstrap-node-tools/apply_npm_tar8_patch.py": "4fb0c8b1a3bd5986d1e72ec8d10f6c647949a71a6c4be056cc72455fe6ba3230",
