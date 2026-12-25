@@ -16,6 +16,8 @@ Format:
 
 ## Unreleased
 
+- `crates/kairo-ecs-types`, `kairo-ecs-core`, `kairo-ecs-state`, `kairo-ecs-rng`, `kairo-ecs-des`, `kairo-ecs-abm`: add crate-local `LICENSE-MIT` files; scope Rust publication in `.github/workflows/registry-publish.yml`, `scripts/release/publish-registry.mjs`, and `scripts/validation/validate-publication-readiness.mjs` with an explicit `rust_package` input.
+- `website/package-lock.json`: update `hast-util-from-html` to `2.1.0` and `parse5` to `8.1.1` (deduping `entities` to `9.0.0`) to resolve `GHSA-wp8c-jm64-5g84`.
 - `.github/workflows/secret-scan.yml`: replace commercial `gitleaks/gitleaks-action` with the pinned open-source `edithatogo/repository-standards` `privacy-secrets` action and update `scripts/validation/validate-track13-metadata.mjs` accordingly.
 - Conductor closeout validation recovers the original commits from two pinned retained PR heads after their source branches were deleted, preserving the ledger's commit identities and ancestry checks.
 - `crates/kairo-ecs-ffi`: replace unconditional Track 70 consumer probes with observed empty/null/unsupported-stream checks; verify live array/schema release callbacks and exported-storage lifetime after engine destruction.
@@ -78,7 +80,7 @@ Format:
 - Conductor closeout validation recovers the original commits from two pinned retained PR heads after their source branches were deleted, preserving the ledger's commit identities and ancestry checks.
 - `.github/workflows/scorecard.yml` separates publication from the shared alert gate, retains the emitted report and checks that the public API returns that exact scan. Publication failures now remain visible.
 - The active TypeScript binding and scaffold use Vite 8.4.4. Their dependency contract keeps the reviewed binding pins distinct from the website pins, and both docs workflows cover all six input manifests and lockfiles.
-
+- FAIR metadata CI and `just dev-validate` now use the selected checkout's Python 3.15.2 environment.
 - The registry and HPC release helpers verify checkout-local Python 3.15.2. The Python package dry run builds and checks artifacts with the existing hashed packaging tool lock.
 
 - The Rust release dry run resolves the private Arrow crates from the same workspace revision for packaging and upload verification.
