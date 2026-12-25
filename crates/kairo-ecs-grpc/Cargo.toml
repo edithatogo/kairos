@@ -17,6 +17,9 @@ tonic = { version = "0.14.9", default-features = false, features = ["channel", "
 rustls = { version = "0.23.46", optional = true, default-features = false, features = ["std", "ring", "tls12"] }
 sha2 = { version = "0.11.1", optional = true, default-features = false }
 
+rustls = { version = "0.23.46", optional = true, default-features = false, features = ["std", "ring", "tls12"] }
+sha2 = { version = "0.11.1", optional = true, default-features = false }
+
 [dev-dependencies]
 ed25519-dalek = "3.0.0"
 serde = { version = "1", features = ["derive"] }

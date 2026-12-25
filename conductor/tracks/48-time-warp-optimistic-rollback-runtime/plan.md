@@ -11,6 +11,8 @@ The fixture-only Rustls dual-provider repair at331727d passed full hosted gates:
 MPI2/4, doctests and dependency policy;49 successful checks and3 conditional
 skips. Native source inputs are unchanged by that separate integration-test fix. Historical claims
 below about missing external implementation or impossible two-host acceptance
+are superseded by this current boundary. Track48/49 remain In Progress for their
+other separately owned acceptance work.
 are superseded by this current boundary. Track48/49 are now Done for the bounded source/native scope after the
 [Track49 amendment qualification](../49-distributed-mpi-grpc-state-synchronization/native-runtime-qualification-20261103.md); source5026d926 hosted gates pass. NAS/cluster/scaling/release claims remain separate.
 
