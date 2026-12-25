@@ -1,5 +1,192 @@
 # Handoff
 
+## Active Python entry-point qualification — 27 November 2026
+
+The [current inventory](inventory.md#active-entry-points--27-november-2026)
+and [evidence record](active-entrypoints-20261127.json) bind the runtime
+routes to audited main `d11cc3bb` and the changed source files.
+FAIR CI and `just dev-validate` select the checkout's Python 3.15.2. The
+Track 36–40 validator verifies the interpreter before the Gym, offline
+cloud and Kubernetes probes. An ambient Python stub passed the original
+operator control. The revised control requires the exact terminal
+invalid-parallelism diagnostic and rejects a different exception that quotes
+the expected error.
+
+On macOS ARM64, the handover environment and its child verified the
+3.15.2 prefix. All 129 tracked Python files compiled. The locked archive
+profile passed 285 tests. Notebook, session harness, operator, bootstrap,
+security helper, benchmark and maturity selections passed 89 tests.
+The four focused runtime and workflow policy tests passed. The exact pinned
+Linux base image verified `/work/.venv` and the offline telemetry copy.
+On GitHub, the pinned privacy action passed using its isolated 3.12.16
+compatibility profile.
+
+When main advanced to `7cd0b182`, the maturity-task catalogue changed.
+Its current-main CLI check and all 14 catalogue tests passed in a separate
+checkout-local 3.15.2 environment.
+
+The FAIR checker assessed the frozen Kairos revision on 3.15.2 and
+returned exit 1 with three of five criteria met. The assessment step remains
+advisory.
+The local `just` proof exercised its selected Python command. The entire
+developer recipe requires `cargo llvm-cov` on this host. The PowerShell
+proof exercised the three actual Python routes. The Rust commands in that
+aggregate use Windows-native Cargo paths.
+
+Independent Conductor review accepted the final runtime selection, terminal
+diagnostic check and matching evidence hashes.
+
+Chat `01a21056-b5b2-7591-9981-88554b9d38ec` owns this packet in the
+standard Git worktree `/Volumes/PortableSSD/kairos-track105-entrypoints.nyIGfn/kairos` on
+`codex/track105-entrypoint-qualification-20261127`. Raw receipts are at
+`/Volumes/PortableSSD/kairos-track105-entrypoints.nyIGfn/evidence`. The main integrator owns protected integration
+and current-main readback. Managed graph edges, accelerator evidence and
+live HPC execution remain open or held under their existing dispositions.
+Track 105 remains In Progress.
+
+## Local package extras — 26 November 2026
+
+The local extras check passed on macOS ARM64. Three clean CPython 3.15.2
+environments each installed one declared extra from the built project wheels.
+`uv 0.13.10` resolved the installs offline against binary wheels downloaded
+with the hashes in the existing bootstrap and Gym locks. The tested wheels
+were built from `c5be1e59`. The lockfiles, consumer tests and native queue
+build inputs matched main at `200efc23`.
+
+| Extra requested | Installed dependency readback | Existing consumer checks |
+| --- | --- | --- |
+| `kairo-ecs[arrow]` | PyArrow 26.0.0 | 4 Arrow tests passed |
+| `kairo-gym[gymnasium]` | Gymnasium 1.4.0 | 3 native queue tests passed |
+| `kairo-gym[pettingzoo]` | PettingZoo 1.24.3, with Gymnasium 1.4.0 as its dependency | 2 native queue tests passed |
+
+All three probes verified the interpreter prefix, import paths, installed
+versions and applicable dependency metadata. `uv pip check` and the strict
+installed tree passed in each environment. The two queue profiles exercised
+their upstream API checks and seeded replay using the Rust 1.99.1
+`rl-queue` binary. Pytest 9.2.0 was added from the bootstrap lock after the
+Arrow runtime dependency readback.
+
+Chat `01a21056-b5b2-7591-9981-88554b9d38ec` owns this local evidence in
+`/Users/doughnut/.codex/worktrees/kairos-ponytail-simplification/kairos`.
+The first Arrow copy ran out of space on the internal disk. The successful
+installs and consumers ran to exit zero in the isolated Git worktree at
+`/Volumes/PortableSSD/kairos-ponytail-batch.vDfOUaPn/main-baseline`. The runs selected
+`bindings/python/tests/test_arrow.py` with pytest and
+`test_native_queue.py` with unittest's `gymnasium` and `pettingzoo`
+selectors. The dependency readback, consumer logs and input digests are
+listed in `/Volumes/PortableSSD/kairos-ponytail-batch.vDfOUaPn/evidence/python/results.sha256`, SHA-256
+`568aa7f136e05fb053f7695534daca39c279ae5c22301111a5b2b8a602f57904`.
+
+GitHub's managed transitive edges and extras still require provider evidence.
+Track 105 remains In Progress.
+
+## Installed lock and runtime readback — 25–26 November 2026
+
+On main `6e908df`, [all four managed inventory jobs and native readback](https://github.com/edithatogo/kairos/actions/runs/45591282880)
+and [binding CI](https://github.com/edithatogo/kairos/actions/runs/45591282570)
+passed. The inventory verifies package presence; it still does not prove
+resolved managed edges or extras.
+
+The same four inventory jobs, trusted submit and native readback succeeded
+again at `56c74b83` on 26 November.
+[Exact hosted run](https://github.com/edithatogo/kairos/actions/runs/45808254074).
+This is installed package presence, not a managed resolution graph.
+
+The repository's native SPDX 2.3 export contained 98 PyPI entries, including
+`jsonschema 4.26.0` and `referencing 0.37.0`, but no dependency relationship
+between PyPI entries. The local archive tree includes that edge. The export
+cannot qualify managed edges; this is not evidence about unexported internals.
+
+On macOS ARM64, four fresh checkout-local CPython 3.15.2 environments
+installed the bootstrap, archive, package and Gym locks with `uv 0.13.9`,
+public binary wheels and `--require-hashes`. Their installed counts were
+36, 5, 27 and 9. The corresponding maintained direct inputs matched each
+installed version. Every environment verified its real prefix and an
+interpreter subprocess; `uv pip check` and `uv pip tree --strict
+--show-version-specifiers` passed. All 16 focused runtime and policy unittest
+cases passed on 25 November. Startup cleanup did not retain those ignored
+environment and log directories. Use the retained hosted runs for exact
+current-main inventory evidence; the older local result is not a substitute
+for managed edges or extras.
+
+Chat `01a21056-b5b2-7591-9981-88554b9d38ec` owns this local readback in
+`/Users/doughnut/.codex/worktrees/kairos-ponytail-simplification/kairos`,
+limited to these four isolated lock profiles and the existing hosted runs.
+No graph submission was repeated and no active environment was replaced.
+Next: qualify managed transitive edges and applicable extras, and reconcile
+the remaining active-entry-point and provider checks. Accelerator and live
+HPC execution were not attempted. Track 105 remains In Progress.
+
+## Python 3.15.2 handover and provider readback
+
+Integration chat `01a1fd18-51c7-7963-a3cc-d262d54582ba` owns the active
+Kairos checkout on `codex/python-frontier-qualification-20261125`. The
+selected `.venv/bin/python` reported final 3.15.2 and the active checkout
+prefix. A clean sibling environment installed the checksum-verified wheel
+and exercised the matching C ABI first. The active environment then ran
+the same scheduler and subprocess check after its process check was clear.
+Both dispatched at tick seven, retained one cancellation and returned
+the same interpreter prefix from the child process.
+
+The registry and HPC release helpers now resolve the checkout-local
+interpreter and verify it before work starts. The package dry run installs
+the existing hash lock and builds without dependency isolation. Both
+helpers reject a missing local environment even with Python on PATH.
+Locked wheel and source archive creation, Twine and the HPC dry run passed.
+Independent review verified the shared guard and the isolated Python
+invocations.
+
+Hosted Devbox passed fresh and repeat startup on `077721d`. The exact
+main dependency inventory read back all 52 expected package identities.
+That readback covers presence. The managed Gym job also used Python 3.15.2
+and submitted four direct package records with empty dependency lists.
+Its Gym inputs match current main. Fresh managed resolution for the other
+Python surfaces, transitive edges and extras remains open. Codecov reported
+a successful upload and patch status. GitHub still lacked a project status.
+[Devbox run](https://github.com/edithatogo/kairos/actions/runs/45479567466) ·
+[Inventory run](https://github.com/edithatogo/kairos/actions/runs/45475266490) ·
+[Gym graph job](https://github.com/edithatogo/kairos/actions/runs/45026899759).
+
+The Cloud/HPC smoke can be dispatched directly for fresh container
+evidence on a selected ref. GCP array rendering passed its fictional
+subprocess checks. Live Batch submission remains unqualified. The two
+local notebook receipts cover their exact 3.15.2 kernels. Colab's
+published managed profiles use their own interpreter and dependency
+versions. The accelerator notebooks still need a qualified provider
+kernel, dependencies and device run.
+[Cloud/HPC checks](https://github.com/edithatogo/kairos/actions/workflows/cloud-smoke.yml) ·
+[Managed runtime catalogue](https://research.google.com/colaboratory/runtime-version-faq.html) ·
+[Source and runtime receipts](runtime-handover-20261125.json).
+
+## Local notebook kernels — 23 November 2026
+
+Integration chat `01a1fd18-51c7-7963-a3cc-d262d54582ba` owns the two local
+notebooks and the shared runtime check in the Kairos closeout worktree on
+`codex/track105-local-jupyter-20261123`. Both notebooks verify the running
+kernel version and checkout-local `.venv` prefix before executing their
+examples.
+
+In `/Volumes/PortableSSD/kairos-notebook-runtime.kWkNqe`, CPython 3.15.2,
+ipykernel 7.4.0 and nbclient 0.11.0 ran the notebooks over local IPC from
+the `notebooks` directory. A second actual 3.15.2 kernel with a different
+prefix failed the first code cell in each notebook. Then all six code cells
+passed using the selected kernel. The scheduler loaded the installed
+wheel and C ABI library from [run 45051171243](https://github.com/edithatogo/kairos/actions/runs/45051171243).
+The benchmark notebook read the committed sample fixtures.
+
+The scratch execution command was
+`.venv/bin/python check_notebooks.py "$PWD"` with `JUPYTER_PATH` pointing
+at the isolated kernelspec directory and `KAIRO_ECS_FFI_LIBRARY` at the
+matching installed library. Exit 0. The execution receipt SHA-256 is
+`0d52469ca4de3ecd99ea387a82744a58a095c048a4e74725ed2467cfff40b02e`.
+The retained dependency list SHA-256 is
+`73c9193e6aca7a9cf948f3734469be9277ca31c1e998315ea24c2a7e25450126`.
+Independent review matched the helper and notebook source bytes to the
+tested copies and verified both executed notebook hashes and early
+prefix rejection.
+The executed notebook logs retain the pre-existing nbformat cell-ID warning.
+Colab-managed accelerator kernels and the wider Track 105 inventory remain open.
+
 ## Qualified runtime pin repair — 29 October 2026
 
 Integration chat `01a18344-cfb8-7711-8c38-fef1052b9fcf` owns this bounded
@@ -281,3 +468,75 @@ It asserts delivery of the preceding complete frame and absence of events.
 Hosted full-workspace coverage remains the acceptance oracle.
 Track-wide inventory and environment handover gates remain governed by the
 existing plan; these native startup receipts supersede their pending entries.
+
+## Runtime reconciliation and qualification candidate — 3 November 2026
+
+The current integrator chat `01a19bed-7060-7910-af22-38cb31f51446` owns the
+initially clean isolated worktree
+`/Users/doughnut/.codex/worktrees/kairos-track105-closeout/kairos`, branch
+`codex/track105-closeout-20261103`, starting at main `0f5da40`. Scope is Track 105
+records and narrowly reviewed runtime guidance/qualification triggers; no native
+service, credential, other checkout, existing environment or downstream pin is
+changed. The [bounded inventory](runtime-inventory-20261103.md) distinguishes
+current-main proof from older Devbox/container evidence and records the 68-test
+local receipt. The other toolchain checkout has no observed open process and is
+preserved, including all uncommitted work.
+
+Independent runtime review identified stale current Python 3.15.1 instructions
+in the Syft runbook. The reviewed fix uses the verified repo-local 3.15.2
+interpreter and preserves historical evidence; review found no remaining issue
+in that bounded correction. Review also accepted the Cloud/HPC evidence note
+and the read-only manual Devbox trigger without weakening their runtime checks.
+The local phase/DAG/no-skip validators passed. The selected `.venv` was newly
+created in this worktree, verified at 3.15.2 and has not replaced another owner’s
+environment. Other consumers have not been declared terminal or handed over.
+
+Independent inventory review found additional open entry points: the GCP array
+submitter and release scripts use ambient Python when called directly, and five
+executable notebooks lack actual selected-kernel qualification. Their owner
+handoffs and execution profiles remain open; no GCP submission or publishing
+command was run. The notebook documentation also overstates cell execution by
+the current structural validator. The detailed inventory records these gaps.
+
+Next: require actual PR-head Cloud/HPC and Devbox runs, full applicable checks,
+review and protected merge; then inspect exact-main runs and resolve the named
+entry points, notebook and consumer/environment handover before completion.
+Track 105 remains In Progress.
+
+### GCP array renderer bounded ownership
+
+The integrator chat above claims `cloud/gcp/submit-experiment.sh` and
+`tests/test_local_python_runtime.py` in this worktree for local-runtime selection
+and fictional subprocess tests. A worktree-wide status scan found no dirty
+copies of the submitter and the shared lease store had no competing claim. No
+live provider object, credential, job or submission is in scope. Next operation
+is a fail-closed local interpreter guard and local tests with an isolated fake
+`gcloud` executable; no live submit is authorized.
+
+The GCP array renderer correction is bounded to interpreter selection and
+private temporary-file lifecycle. It verifies the existing repo-local profile
+before rendering, installs cleanup before parsing, and never falls back to an
+ambient interpreter. Focused tests use only a fake `gcloud` executable and cover
+missing and symlinked environments, successful rendering, malformed input and
+temporary-file cleanup. The initial failing run exposed an additional portability
+problem: the old `mktemp` template placed a suffix after the random characters;
+the revised private-directory template works on the tested macOS host while
+retaining a JSON extension. These tests cover POSIX `.venv/bin/python` hosts;
+Windows Git Bash submission is not qualified. Actual GCP submission remains
+unexecuted and unclaimed.
+
+The integrator also claims `docs/tutorials/notebooks.md` in this worktree to
+correct its validator and runtime-scope description. No other checkout reported
+a dirty copy. The scope is documentation only; it neither executes notebooks
+nor installs or promotes a Jupyter kernel or provider dependency.
+
+An isolated follow-up executed the two local tutorials with a repo-local 3.15.2
+Jupyter kernel, preserving the executed notebooks and tool-version receipt.
+This is exploratory source/runtime evidence, not a locked Jupyter dependency
+profile, a handover of the user's existing kernel, or Colab accelerator proof.
+See the runtime inventory for its warnings, hashes and exact source revision.
+
+The [runtime inventory](runtime-inventory-20261103.md#colab-runtime-attempts--3-november-2026)
+records exploratory Colab attempts, private log hashes and the distinction
+between a successful isolated CPU kernel probe and the unqualified accelerator
+notebooks. No GPU/TPU acceptance follows from those attempts.

@@ -17,9 +17,11 @@ class PythonRuntimePolicyTests(unittest.TestCase):
     def test_active_ci_does_not_restore_older_python_runners(self):
         for path in (ROOT / ".github/workflows").glob("*.yml"):
             for line in path.read_text().splitlines():
+                versions = re.findall(r"""\s--python(?:=|\s+)["']?(3\.\d+(?:\.\d+)?)""", line)
                 if "python-version:" in line:
-                    for version in re.findall(r"3\.\d+(?:\.\d+)?", line):
-                        self.assertEqual(version, "3.15.2", f"{path.name}: {line}")
+                    versions.extend(re.findall(r"3\.\d+(?:\.\d+)?", line))
+                for version in versions:
+                    self.assertEqual(version, "3.15.2", f"{path.name}: {line}")
         for name in ["bindings/python/pyproject.toml", "python/kairo_gym/pyproject.toml", "templates/bindings/python/pyproject.toml"]:
             self.assertEqual(tomllib.loads((ROOT / name).read_text())["project"]["requires-python"], ">=3.15.2,<3.16")
 
