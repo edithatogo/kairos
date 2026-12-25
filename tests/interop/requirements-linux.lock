@@ -1,0 +1,9 @@
+# Linux x86_64, regular CPython 3.15.2; complete independent-reader profile.
+# Official PyPI wheels, published 2026-11-24 (Polars) / 2026-11-03 (PyArrow).
+# https://pypi.org/pypi/polars/2.2.0/json
+# https://pypi.org/pypi/polars-runtime-32/2.2.0/json
+# https://pypi.org/pypi/pyarrow/26.0.1/json
+# Install with --require-hashes --only-binary=:all:. No application lock changes.
+polars==2.2.0 --hash=sha256:892770de126ceb0233e7dee9084c69bd49dd3c8939f90c4a53eb7b5dc735d60f
+polars-runtime-32==2.2.0 --hash=sha256:4e5aea725db862ebbaf7f54511d0b2a89b40c8e8fcf6b4ba8cd61331579c9ba9
+pyarrow==26.0.1 --hash=sha256:8cb5bcfe627ee6b910fbec27871d38cf4f28f331ea6328902ce6a6272851ac70

@@ -69,3 +69,15 @@ Tracks 93 sha2, 94 tempfile and 96 proptest gate only demonstrated affected migr
 ## Prospective inventory and dependency gate — 23 October 2026
 
 Preserve the completed inventory and phase decisions above. Before each remaining affected task, classify digest/staging/property-test targets as removed, required or independent; record the source path, owner, exact blocked migration task, prerequisite receipt and acceptance oracle. Record no-target decisions explicitly without claiming adoption. Tracks 93/94/96 are not blanket prerequisites for Track 70; unresolved required work blocks only the task that consumes it. This revision does not retroactively certify the new classification or reopen completed tasks.
+
+## Maintenance follow-up — issue #531, 20 December 2026
+
+The completed phases and their receipts remain historical. Track this bounded
+follow-up here under the existing owner; the
+[dependency decision](adr-polars-dependency-qualification.md#maintenance-decision--20-december-2026-issue-531)
+defines source, compatibility and native acceptance requirements.
+
+- [ ] Qualify normal-resolver `object_store 0.14.3` in both active locks while preserving the Polars/Arrow source pair, functionality and advisory policy; review the complete changed dependency closure and confirm actual humantime package removal.
+- [ ] Reconcile the existing #505 branch with current main, preserve the useful FFI regression repair, and obtain fresh default/native, independent-reader, platform, consumer, coverage and policy evidence on the final received source and locks. Receiving #505 first is coordination, not a prerequisite for the resolver update.
+- [ ] Retain visible bincode/chrono/chrono-tz dispositions pending supported upstream changes and their required compatibility oracles; record any feature-reduction experiment separately from accepted functionality. Coordinate custom_derive with the current [Track 49 owner](../49-distributed-mpi-grpc-state-synchronization/handoff.md), preserving MPI and the historical Track 35/88 decisions.
+- [ ] Record actual command/artifact receipts and remaining blockers in the handoff, then review the #501/#504/#521 dispositions and refresh receiving-source acceptance evidence. No automatic phase relabelling, downstream pin advance or publication.

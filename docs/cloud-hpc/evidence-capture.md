@@ -11,6 +11,12 @@ record a pushed commit, raw artifact checksum, reviewer, no active waiver, and
 the real hardware, scheduler, filesystem, toolchain, and runtime command under
 test.
 
+For Python runtime qualification, also run the image's interpreter and record
+its actual version, executable and prefix. The `Cloud/HPC Smoke` workflow builds
+the image from the tested commit and checks Python 3.15.2 at `/work/.venv`;
+the CLI help command alone does not establish that runtime. A hosted container
+smoke is scaffold evidence, not a live Slurm or parallel-filesystem result.
+
 Example scaffold capture on a free GitHub-hosted runner:
 
 ```bash
@@ -37,9 +43,14 @@ node scripts/evidence/capture-hpc-evidence.mjs \
   --scheduler "Slurm <version>" \
   --filesystem "Lustre <mount and stripe config>" \
   --reviewer "<reviewer>" \
-  -- hpc/slurm/submit-experiment.sh --scenario scenarios/factory_bottleneck_v1.yaml --output /scratch/kairo-ecs-runs --partition gpu --nodes 1 \
-  -- hpc/slurm/submit-experiment.sh --scenario scenarios/factory_bottleneck_v1.yaml --output /scratch/kairo-ecs-runs --partition gpu --nodes 1
+  -- bash hpc/slurm/submit-experiment.sh \
+  --scenario examples/experiments/factory_bottleneck_v1.scenario.toml \
+  --seed-manifest examples/experiments/factory_bottleneck_v1.seeds.toml \
+  --output /scratch/kairo-ecs-runs --partition cpu --nodes 1
 ```
+
+The wrapper returns the submission ID. After the job finishes, retain the
+terminal accounting record, job stdout, and replay output checksums.
 
 After reviewing the generated JSON, move accepted live manifests into
 `conductor/hpc-evidence/manifests/` and run:

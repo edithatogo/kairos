@@ -2,13 +2,27 @@
 
 ## Overview
 
-High-throughput discrete-event simulation (DES) and agent-based modeling (ABM) workloads generate massive allocations and deallocations during the simulation lifecycle. To avoid memory fragmentation and lock contention on global allocators, KairoECS provides dedicated cache-local allocation primitives under the `numa` feature:
+KairoECS provides experimental reusable allocation primitives under the `numa` feature:
 1. `EventPool<T>`: Reusable object pool for event instances.
 2. `EventArena<T>`: Chunked lifecycle arena for bulk event creation and epoch reset.
 
-## Zero Global Lock Contention
+## Ownership and contention boundary
 
-Both `EventPool` and `EventArena` operate within thread-local or LP-local memory boundaries without acquiring global mutexes or synchronizing across distinct CPU cores.
+The primitives use owned vectors. The caller owns placement and
+synchronization.
+
+The production scheduler uses a reusable heap and a pending-event set.
+`Scheduler::with_capacity(peak)` reserves space up front when the
+expected queued-event peak is known. The pending set reserves extra
+storage for bucket reuse. Cancelled entries can remain in the heap
+until pruning or compaction, and the scheduler grows as needed above
+the initial reservation.
+
+The reserved path made zero system allocator calls after warm-up and
+retained zero requested bytes after drop in 320 measured serial and
+parallel scheduler samples on Linux and macOS. These samples describe
+independent schedulers at peaks of 256 and 2,048 queued entries.
+[Allocation protocol and measured storage](../../conductor/tracks/50-numa-topology-affinity-memory-lifecycle/evidence/native-qualification/README.md#scheduler-allocation).
 
 ```rust
 use kairo_ecs_core::{EventPool, EventArena};
@@ -32,10 +46,10 @@ assert!(!arena.metrics().uses_global_lock);
 
 Both allocators export structured telemetry for weak and strong scaling validation:
 - `EventPoolMetrics`:
-  - `created`: Total object allocations when pool capacity was exceeded.
-  - `reused`: Fast reuse hits from preallocated pool slots.
+  - `created`: New pooled event wrappers when the recycled free list is empty.
+  - `reused`: Checkouts served from the recycled free list.
   - `recycled`: Objects successfully returned to the free list.
-  - `uses_global_lock`: Constant `false`, verifying lock-free execution.
+  - `uses_global_lock`: Constant `false`; this is not a contention measurement.
 - `EventArenaMetrics`:
   - `allocated_items`: Total active items in the current epoch.
   - `chunk_count`: Number of memory chunks allocated.
