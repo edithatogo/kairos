@@ -1,6 +1,57 @@
 # Track 52 Handoff
 
-Last updated: 2026-10-22
+## Intel Vulkan and Apple Metal qualification
+
+An Intel ADL-N integrated GPU on the Linux NAS ran the resident WGSL kernels
+used by Metal. The probe required a hardware Vulkan adapter and used the
+Intel Mesa 23.2.1 driver. Across four ticks it updated 67 particles and
+applied 524 additive DES events. Its final integer values matched exactly
+and its maximum particle-position error was zero. The device buffers stayed
+resident across eight dispatches in one submission with one final readback.
+
+The M1 Max Metal suites passed after the shared shader extraction. With
+wgpu counters enabled, live buffers went from three to five at upload and
+held at five after 32 replacements. Independent review verified the shader
+bodies and device qualification scope. The earlier Windows RTX 4060 CUDA
+record remains bound to its tested revision. The configured Windows peer
+was offline during this pass.
+
+The Vulkan result qualifies these kernels on the observed driver and GPU.
+Native Vulkan integration through the generic backend and wider DX12 and
+browser qualification remain open.
+[Hardware, commands and hashes](evidence/gpu-shader-targets-20261125.json).
+
+## Windows CUDA particle and DES
+
+Chat `01a1fd18-51c7-7963-a3cc-d262d54582ba` owns the CUDA slice in the
+Kairos closeout worktree on `codex/native-cuda-model-20261123`. The Windows
+RTX 4060 ran the hardware-only particle and additive DES path with verified
+driver properties, explicit readback, and matched integer and motion outputs.
+The timed largest case used 65,536 particles and entities and eight batches
+of 65,536 events. CUDA finished first in all twelve pairs for that case.
+The CPU finished first in both smaller cases. Integrated scaling and other
+hardware configurations remain open.
+[API contract](../../../docs/adr/0024-native-cuda-mixed-model.md) ·
+[Native results](../../execution/scientific/s11-cuda-completion.md).
+
+## Apple Metal additive DES
+
+Chat `01a1fd18-51c7-7963-a3cc-d262d54582ba` owns this slice in the Kairos
+closeout worktree on `codex/native-metal-des-20261123`. The hardware-only
+constructor runs additive DES and particle updates using resident buffers.
+Native M1 Max readback matched the integer reference across repeated entity
+updates and both signed overflow boundaries. Native failure recovery and CPU
+snapshot isolation passed. The CPU was faster in all 36 matched local measurements.
+CUDA, browser execution and scaling qualification remain open.
+[API contract](../../../docs/adr/0023-native-metal-additive-des.md) ·
+[Commands, results and raw samples](../../execution/scientific/s11-completion.md).
+
+Independent review found that deferred device copies retained replaced buffers.
+State replacement now validates both shapes and completes the copies before
+publishing the handles. Native counters held at five live buffers after 32
+replacements. The next operation is hosted validation.
+
+## Historical handoff — 22 October 2026
 
 ## Summary
 

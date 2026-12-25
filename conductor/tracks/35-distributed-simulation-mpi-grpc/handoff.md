@@ -177,3 +177,18 @@ Archived as `Done` for the legacy dependency-free MPI/gRPC transport scaffold. F
 - Validation: `powershell -NoProfile -ExecutionPolicy Bypass -File conductor\tracks\35-distributed-simulation-mpi-grpc\validate-track35.ps1 -RunTests` passed on 2026-06-23 with 18 MPI tests, 20 gRPC tests, and doc-tests.
 - Deferred by scope: no real distributed MPI/gRPC runtime, real network transport, multi-node execution, migration runtime, distributed telemetry runtime aggregation, or fault-tolerance evidence is attached to Track 35. Public production distributed-runtime claims remain blocked until Tracks 49, 54, and 55 attach live evidence.
 - Next-phase decision: Track 35 is archived as `Done`; future production distributed runtime work must proceed through Tracks 49/54/55 rather than this legacy scaffold track.
+
+## Maintenance ownership reconciliation — 20 December 2026
+
+For [issue #531](https://github.com/edithatogo/kairos/issues/531), this track
+remains archived for its dependency-free scaffold. Current optional native MPI
+implementation and dependency maintenance belong to
+[Track 49](../49-distributed-mpi-grpc-state-synchronization/handoff.md), whose
+[3 November qualification](../49-distributed-mpi-grpc-state-synchronization/native-runtime-qualification-20261103.md)
+records the later bounded experimental acceptance. Track 54/55 infrastructure
+and scaling gates remain separate.
+
+The [Track 88 ADR](../88-mpi-robustness/adr-rsmpi-mpi-evaluation.md) retains its
+25 October historical NO-GO and now links the current maintenance decision and
+qualification requirements. This note neither reopens Track 35 nor turns its
+emulator receipts into native MPI proof.

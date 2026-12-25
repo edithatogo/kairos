@@ -1,0 +1,32 @@
+{
+  "track_id": "114-dependency-and-consumer-contracts",
+  "type": "refactor",
+  "status": "done",
+  "approved": true,
+  "repository": "kairos",
+  "created_at": "2026-11-07T00:00:00+10:00",
+  "updated_at": "2026-11-25T00:00:00+10:00",
+  "title": "Maintained dependencies and independent consumer contracts",
+  "spec_approved": true,
+  "implementation_started": true,
+  "accepted_phases": ["0", "1", "2", "3"],
+  "active_phase": null,
+  "coordinating_programme": "frontier-programme-20261107",
+  "depends_on": [
+    "01",
+    "02",
+    "04",
+    "25",
+    "70",
+    "108"
+  ],
+  "scope_amendment": "2026-11-07: accepted ecosystem boundaries, movement/usage contracts and bounded implementation workpack; runtime acceptance pending",
+  "bounded_task_catalog": "../../execution/maturity-tasks.json",
+  "coordinating_repositories": [
+    "careops-sim",
+    "innovate",
+    "UOGTO",
+    "new-drug-reimbursement-game",
+    "voiage"
+  ]
+}

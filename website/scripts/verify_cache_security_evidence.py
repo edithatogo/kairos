@@ -26,7 +26,7 @@ FIXTURE_SHA256 = "d75e1e6a11587954da5e2f0e2b5c4b397a16d28cc2f7bdf64e9027fc2fe593
 FIXTURE_SRI = "sha512-M5t5LlJpS1UHMjvwRQVdFHvPISGeLAxNcrWuJkeGh0KxsqCHZ1O3NXZU/8x7cD0BDcGW8kapxMKTvwlqrNkHkA=="
 
 REPO_HASHES = {
-    "website/package-lock.json": "5a00946fef1d12bce43f6e40285e973d1dee41f52bd435f5d6cd6ec39e36eabd",
+    "website/package-lock.json": "f71bb9e675fd6da0e94dc72640684ce7fdf1c0fed501c286724b76b175848b0e",
     "website/scripts/apply_http_cache_fix.py": "b999e9cb2e1bd2d292a1ca295a10c5149d9790311ae608ccb01b62f112153855",
     "scripts/bootstrap-node-tools/apply_http_cache_fix.py": LEGACY_HELPER_SHA256,
     "tests/http-cache-security-regression.mjs": REGRESSION_SHA256,

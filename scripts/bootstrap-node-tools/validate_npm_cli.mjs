@@ -24,10 +24,10 @@ const INDEX_SHA256 = 'ed6c1faabbe21f7bfef09ce258392cf181678149237a67ce492308a46c
 const LICENSE_SHA256 = 'ab868ad5a2ef5068560d9cd3b2180ec63c140bb4c5cae1ba779d300a0ac74fa3';
 const ARCHIVE_SHA256 = 'fbd36545bda6d9cd7da805cff6967f96ca2f7f9c59b45e79f97a3e129eec7485';
 const ARCHIVE_SRI = 'sha512-MtoYfkkiGt+8PL2ax7Gb7IQuIXfKIiR4Wde5aoC9h6BupT33oitaV4I+4DXVJqk1JLTVAQisOJrp9BVbQ5Ipsw==';
-const NPM_ARCHIVE_SHA256 = '98d27165e01199bbfd911e0f816ea44acb92024bfed91f1e79a0d9a880e1bd61';
-const NPM_PACKAGE_SHA256 = '829e78924774ccb80c8147b771592ae85284a6e0c23e2d3d3db2ba33c4cca5e1';
+const NPM_ARCHIVE_SHA256 = '507a8792d8d16046b59bacf05fa3f74449f389b3c00ce38bcd20f7757cf1d2aa';
+const NPM_PACKAGE_SHA256 = '1abde8f721b5dacae40cc980d52b26e5cc6c415f63d75a4a279a2f8e10adc32c';
 const NPM_CLI_SHA256 = '8e5f6f3429f8cdbe693cdc29904e9d5a7b127a494bd15c804bd54c7403bfcbe7';
-const LOCK_SHA256 = 'bda387a665fc76114e7ea5388fbe9f14743cbdda5d8d41fd15f0d7d87103bc05';
+const LOCK_SHA256 = 'aea4d08b166cc4d00101d978319081374d2d7fa8309149d0f9a9984ebf17a8c2';
 const POSTCSS_PARSER = 'postcss-selector-parser';
 const POSTCSS_PARSER_VERSION = '7.1.7';
 const POSTCSS_PARSER_SRI = 'sha512-wWBro/7hJ40ye6TPiXkUQoXKCw23xSsjriUvqd7Uls9Sso3oLiON1flc18cCdnjgCRXw4fBVqUJJeOdDTh3P3g==';
@@ -36,6 +36,14 @@ const MANIFEST_OVERRIDE = 'file:../../../../vendor/http-cache-semantics-kairos-p
 const LOCK_RESOLVED = 'file:../../vendor/http-cache-semantics-kairos-prototype-0.1.0.tgz';
 const scriptDirectory = dirname(fileURLToPath(import.meta.url));
 const repositoryRoot = resolve(scriptDirectory, '../..');
+const TAR8_MANIFEST_SHA256 = '914b5a26e437947fbfc199e1c7e8edb0a350cff722425033d5267cd845b98bea';
+const TAR8_PROVENANCE_SHA256 = '7af1e2e3f661c22b93bac91f1c472210069bf4aff76d34be000f74aa13cc8e56';
+const TAR8_CONSUMERS = [
+  ['npm', '12.2.3', '^8.1.6', 'npm/package.json'],
+  ['node-gyp', '13.2.0', '^8.0.2', 'node-gyp/package.json'],
+  ['pacote', '22.0.2', '^8.1.6', 'npm/node_modules/pacote/package.json'],
+  ['libnpmdiff', '9.0.5', '^8.1.6', 'npm/node_modules/libnpmdiff/package.json'],
+];
 
 function sha256(data) {
   return createHash('sha256').update(data).digest('hex');
@@ -158,8 +166,8 @@ function validateConsumers(root, npmPackagePath, mfhPackagePath) {
   const requireFromMfh = createRequire(mfhPackagePath);
   const glob = requireFromNpm('glob');
   const { minimatch } = requireFromNpm('minimatch');
-  assert.equal(requireFromNpm('glob/package.json').version, '14.0.3');
-  assert.equal(requireFromNpm('minimatch/package.json').version, '11.0.3');
+  assert.equal(requireFromNpm('glob/package.json').version, '14.0.9');
+  assert.equal(requireFromNpm('minimatch/package.json').version, '11.0.18');
   assert.deepEqual(glob.globSync('package.jso?', { cwd: dirname(npmPackagePath) }), ['package.json']);
   assert.equal(minimatch('lib/cli.js', 'lib/*.js'), true);
 
@@ -234,17 +242,101 @@ function validatePostcssParser(root, npmPackagePath, lock) {
     'npm query must resolve the parser through an exact non-bundled lock record');
 }
 
+function findTarInstances(nodeModules) {
+  const result = [];
+  const pending = [nodeModules];
+  while (pending.length) {
+    const directory = pending.pop();
+    for (const entry of readdirSync(directory)) {
+      const child = join(directory, entry);
+      const info = lstatSync(child);
+      if (info.isSymbolicLink()) {
+        const parent = dirname(child);
+        const packageLocation = basename(parent) === 'node_modules'
+          || (basename(parent).startsWith('@') && basename(dirname(parent)) === 'node_modules');
+        assert.ok(!packageLocation && basename(child) !== 'tar',
+          'bootstrap package directories must not be symlinks');
+      } else if (info.isDirectory()) {
+        pending.push(child);
+      } else if (entry === 'package.json' && info.isFile()) {
+        if (readJson(child).name === 'tar') result.push(directory);
+      }
+    }
+  }
+  return result.sort();
+}
+
+function validateTar8Consumers(root, npmPackagePath, lock) {
+  const nodeModules = join(root, 'scripts/bootstrap-node-tools/node_modules');
+  const sourceRoot = join(root, 'vendor/npm-tar8');
+  const manifestPath = join(sourceRoot, 'manifest.json');
+  assertNoSymlinkPath(root, manifestPath, 'file');
+  assert.equal(sha256(readFileSync(manifestPath)), TAR8_MANIFEST_SHA256,
+    'tar8 patch manifest differs from the reviewed sources');
+  const manifest = readJson(manifestPath);
+  assert.equal(manifest.patches.length, 10);
+  const npmDirectory = dirname(npmPackagePath);
+  for (const record of manifest.patches) {
+    const source = join(sourceRoot, record.asset);
+    const installed = join(npmDirectory, record.target);
+    assertNoSymlinkPath(root, source, 'file');
+    assertNoSymlinkPath(root, installed, 'file');
+    assert.equal(sha256(readFileSync(source)), record.after_sha256,
+      `reviewed tar8 source digest differs: ${record.asset}`);
+    assert.equal(sha256(readFileSync(installed)), record.after_sha256,
+      `installed tar8 consumer source differs: ${record.target}`);
+  }
+  const provenancePath = join(npmDirectory, 'KAIROS_SOURCE_PATCHES.json');
+  assertNoSymlinkPath(root, provenancePath, 'file');
+  assert.equal(sha256(readFileSync(provenancePath)), TAR8_PROVENANCE_SHA256,
+    'installed npm source provenance changed');
+  assert.deepEqual(readJson(provenancePath), manifest.archive_provenance,
+    'installed source provenance does not match the pinned manifest');
+  const tarDirectory = join(nodeModules, 'tar');
+  const tarPackagePath = join(tarDirectory, 'package.json');
+  assertNoSymlinkPath(root, tarPackagePath, 'file');
+  assert.deepEqual(findTarInstances(nodeModules), [tarDirectory],
+    'bootstrap must contain exactly one external tar package and no hidden copies');
+  const tar = readJson(tarPackagePath);
+  assert.deepEqual([tar.name, tar.version], ['tar', '8.1.10']);
+  const lockEntries = Object.entries(lock.packages).filter(([path, entry]) =>
+    path.split('node_modules/').pop() === 'tar' || entry.name === 'tar');
+  assert.equal(lockEntries.length, 1, 'lock must contain one tar identity');
+  const [tarLockPath, tarLock] = lockEntries[0];
+  assert.equal(tarLockPath, 'node_modules/tar');
+  assert.deepEqual([tarLock.version, tarLock.resolved, tarLock.integrity,
+    tarLock.link ?? false, tarLock.inBundle ?? false], [
+    '8.1.10', 'https://registry.npmjs.org/tar/-/tar-8.1.10.tgz',
+    'sha512-2IlAw0dLp0+kNuJYBrd8mqvIWu7TBJUY3+C0iJW2FvjIKGlzxwVVGN37xrdjvMzCmwxBgDSSYUjJa5LvAvw5Cg==',
+    false, false,
+  ], 'lock tar identity must be the reviewed external registry package');
+  for (const [name, version, range, path] of TAR8_CONSUMERS) {
+    const consumerPath = join(nodeModules, path);
+    assertNoSymlinkPath(root, consumerPath, 'file');
+    const consumer = readJson(consumerPath);
+    assert.deepEqual([consumer.name, consumer.version, consumer.dependencies.tar],
+      [name, version, range], `installed ${name} tar8 contract drifted`);
+    const record = lock.packages[`node_modules/${path.slice(0, -'/package.json'.length)}`];
+    assert.ok(record, `${name} is missing from the lock`);
+    assert.deepEqual([record.version, record.dependencies.tar], [version, range],
+      `locked ${name} tar8 contract drifted`);
+    assert.equal(createRequire(consumerPath).resolve('tar/package.json'), tarPackagePath,
+      `${name} must resolve the same regular external tar package`);
+  }
+}
+
 function validateInstalled(root) {
   const { toolsDirectory } = validateInstalledPrivateHcs(root);
   const lock = readJson(join(toolsDirectory, 'package-lock.json'));
   const npmPackagePath = join(toolsDirectory, 'node_modules/npm/package.json');
   assertNoSymlinkPath(root, npmPackagePath, 'file');
   assert.equal(sha256(readFileSync(npmPackagePath)), NPM_PACKAGE_SHA256,
-    'installed npm package manifest differs from the pinned npm 12.2.1 artifact');
+    'installed npm package manifest differs from the pinned npm 12.2.3 artifact');
   const requireFromNpm = createRequire(npmPackagePath);
   const npmPackage = requireFromNpm(npmPackagePath);
-  assert.equal(npmPackage.version, '12.2.1');
+  assert.equal(npmPackage.version, '12.2.3');
   validatePostcssParser(resolve(root), npmPackagePath, lock);
+  validateTar8Consumers(resolve(root), npmPackagePath, lock);
   const npmCliPath = join(toolsDirectory, 'node_modules/npm/bin/npm-cli.js');
   assertNoSymlinkPath(root, npmCliPath, 'file');
   assert.equal(sha256(readFileSync(npmCliPath)), NPM_CLI_SHA256, 'installed npm CLI digest mismatch');
@@ -257,7 +349,7 @@ function validateInstalled(root) {
   }
   const mfhPackagePath = requireFromNpm.resolve('make-fetch-happen/package.json');
   const mfhPackage = requireFromNpm(mfhPackagePath);
-  assert.equal(mfhPackage.version, '16.0.1');
+  assert.equal(mfhPackage.version, '16.0.2');
   validateConsumers(resolve(root), npmPackagePath, mfhPackagePath);
 
   const nodeGypPackagePath = requireFromNpm.resolve('node-gyp/package.json');
@@ -307,7 +399,7 @@ function postcssFixtureRoot() {
   mkdirSync(dirname(npmPackagePath), { recursive: true });
   mkdirSync(dirname(queryPackagePath), { recursive: true });
   mkdirSync(dirname(parserPackagePath), { recursive: true });
-  writeFileSync(npmPackagePath, JSON.stringify({ name: 'npm', version: '12.2.1' }));
+  writeFileSync(npmPackagePath, JSON.stringify({ name: 'npm', version: '12.2.3' }));
   writeFileSync(queryPackagePath, JSON.stringify({
     name: '@npmcli/query',
     version: '5.0.0',
@@ -376,6 +468,97 @@ function runPostcssSelfTests() {
   console.log('postcss-selector-parser query resolution: PASS (6 rejected cases)');
 }
 
+function tar8FixtureRoot() {
+  const root = mkdtempSync(join(tmpdir(), 'kairos-bootstrap-tar8-validator-'));
+  const nodeModules = join(root, 'scripts/bootstrap-node-tools/node_modules');
+  const sourceRoot = join(root, 'vendor/npm-tar8');
+  mkdirSync(sourceRoot, { recursive: true });
+  const originalSources = join(repositoryRoot, 'vendor/npm-tar8');
+  copyFileSync(join(originalSources, 'manifest.json'), join(sourceRoot, 'manifest.json'));
+  const manifest = readJson(join(sourceRoot, 'manifest.json'));
+  for (const record of manifest.patches) {
+    const source = join(sourceRoot, record.asset);
+    const installed = join(nodeModules, 'npm', record.target);
+    mkdirSync(dirname(source), { recursive: true });
+    mkdirSync(dirname(installed), { recursive: true });
+    copyFileSync(join(originalSources, record.asset), source);
+    copyFileSync(source, installed);
+  }
+  const provenancePath = join(nodeModules, 'npm/KAIROS_SOURCE_PATCHES.json');
+  writeFileSync(provenancePath, JSON.stringify(manifest.archive_provenance, null, 2) + '\n');
+  const tarPath = join(nodeModules, 'tar/package.json');
+  mkdirSync(dirname(tarPath), { recursive: true });
+  writeFileSync(tarPath, JSON.stringify({ name: 'tar', version: '8.1.10' }));
+  const lock = { packages: {
+    'node_modules/tar': {
+      version: '8.1.10', resolved: 'https://registry.npmjs.org/tar/-/tar-8.1.10.tgz',
+      integrity: 'sha512-2IlAw0dLp0+kNuJYBrd8mqvIWu7TBJUY3+C0iJW2FvjIKGlzxwVVGN37xrdjvMzCmwxBgDSSYUjJa5LvAvw5Cg==',
+    },
+  } };
+  for (const [name, version, range, path] of TAR8_CONSUMERS) {
+    const packagePath = join(nodeModules, path);
+    mkdirSync(dirname(packagePath), { recursive: true });
+    writeFileSync(packagePath, JSON.stringify({ name, version, dependencies: { tar: range } }));
+    lock.packages[`node_modules/${path.slice(0, -'/package.json'.length)}`] = {
+      version, dependencies: { tar: range },
+    };
+  }
+  return { root, nodeModules, lock, provenancePath, tarPath,
+    npmPackagePath: join(nodeModules, 'npm/package.json') };
+}
+
+function runTar8SelfTests() {
+  const fixture = tar8FixtureRoot();
+  try {
+    validateTar8Consumers(fixture.root, fixture.npmPackagePath, fixture.lock);
+  } finally {
+    rmSync(fixture.root, { recursive: true, force: true });
+  }
+  const cases = [
+    ['altered installed consumer source', f => {
+      writeFileSync(join(f.nodeModules, 'npm/lib/utils/tar.js'), 'unreviewed source');
+    }],
+    ['altered shipped provenance', f => {
+      writeFileSync(f.provenancePath, '{}');
+    }],
+    ['wrong installed consumer range', f => {
+      const value = readJson(f.npmPackagePath);
+      value.dependencies.tar = '^7.5.22';
+      writeFileSync(f.npmPackagePath, JSON.stringify(value));
+    }],
+    ['wrong locked consumer range', f => {
+      f.lock.packages['node_modules/npm/node_modules/pacote'].dependencies.tar = '^7.4.3';
+    }],
+    ['duplicate nested tar copy', f => {
+      const path = join(f.nodeModules, 'npm/node_modules/tar/package.json');
+      mkdirSync(dirname(path), { recursive: true });
+      writeFileSync(path, JSON.stringify({ name: 'tar', version: '7.5.22' }));
+    }],
+    ['hidden aliased tar copy', f => {
+      const path = join(f.nodeModules, 'another-tar/package.json');
+      mkdirSync(dirname(path), { recursive: true });
+      writeFileSync(path, JSON.stringify({ name: 'tar', version: '8.1.10' }));
+    }],
+    ['wrong installed tar version', f => {
+      writeFileSync(f.tarPath, JSON.stringify({ name: 'tar', version: '7.5.22' }));
+    }],
+    ['wrong locked registry identity', f => {
+      f.lock.packages['node_modules/tar'].integrity = 'sha512-unreviewed';
+    }],
+  ];
+  for (const [label, mutate] of cases) {
+    const current = tar8FixtureRoot();
+    try {
+      mutate(current);
+      assert.throws(() => validateTar8Consumers(current.root, current.npmPackagePath, current.lock),
+        undefined, `${label} must be rejected`);
+    } finally {
+      rmSync(current.root, { recursive: true, force: true });
+    }
+  }
+  console.log('tar8 consumer source and resolution: PASS (8 rejected cases)');
+}
+
 function expectRejected(label, mutate) {
   const fixture = fixtureRoot();
   try {
@@ -428,6 +611,7 @@ function runSelfTests() {
     writeFileSync(join(nested, 'index.js'), 'old');
   });
   runPostcssSelfTests();
+  runTar8SelfTests();
   console.log('bootstrap HCS validator negative canaries: PASS (7 rejected cases)');
 }
 
@@ -437,5 +621,5 @@ if (process.argv.length === 3 && process.argv[2] === '--self-test') {
   assert.equal(process.argv.length, 2, 'usage: node validate_npm_cli.mjs [--self-test]');
   const root = resolve(repositoryRoot);
   const { npmPackagePath, mfhPackagePath } = validateInstalled(root);
-  console.log(`npm 12.2.1 (${npmPackagePath}) and make-fetch-happen 16.0.1 (${mfhPackagePath}) resolve the private HCS archive payload`);
+  console.log(`npm 12.2.3 (${npmPackagePath}) and make-fetch-happen 16.0.2 (${mfhPackagePath}) resolve the private HCS archive payload`);
 }
