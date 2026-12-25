@@ -372,7 +372,7 @@ requireTerms('.github/workflows/conformance.yml', [
 ]);
 
 requireTerms('.github/workflows/secret-scan.yml', [
-  'gitleaks/gitleaks-action@',
+  'edithatogo/repository-standards/.github/actions/privacy-secrets@',
 ]);
 
 requireTerms('.github/workflows/codeql.yml', [
