@@ -1,0 +1,67 @@
+# Track 51 Plan: Parallel I/O, Arrow Record Batches & Checkpoint Export
+
+## Phase 0 - TDD baseline
+
+- [x] Task 0.1: Add failing Arrow record batch schema tests.
+- [x] Task 0.2: Add failing HDF5 and ADIOS2 checkpoint roundtrip tests.
+- [x] Task 0.3: Add failing restart parity tests from checkpoint artifacts.
+
+## Phase 1 - Arrow implementation
+
+- [x] Task 1.1: Add real Arrow dependencies behind a `parallel-io` or Arrow runtime feature boundary.
+- [x] Task 1.2: Build typed arrays and record batches for event logs, snapshots, and checkpoint metadata.
+- [x] Task 1.3: Preserve existing lightweight schema tests as compatibility guards.
+
+## Phase 2 - Checkpoint writers
+
+- [x] Task 2.1: Add HDF5 writer behind `hdf5`.
+- [x] Task 2.2: Add ADIOS2 writer behind `adios2`.
+- [x] Task 2.3: Add restart readers and checksum validation.
+
+## Phase 3 - Parallel filesystem behavior
+
+- [x] Task 3.1: Add contiguous block write benchmarks (`benches/parallel-io/README.md`).
+- [x] Task 3.2: Record Lustre/GPFS/MPI-I/O evidence when available (`conductor/hpc-evidence/manifests/track51-live-parallel-filesystem-template.json`).
+- [x] Task 3.3: Document local fallback behavior when no parallel filesystem is available (`docs/parallel-io/evidence-boundary.md`).
+
+## Phase 4 - Integration handoff
+
+- [x] Task 4.1: Handoff checkpoint output collection to Track 54.
+- [x] Task 4.2: Handoff restart and throughput metrics to Track 55.
+- [x] Task 4.3: Update docs and release claim boundaries.
+
+## Phase 5 - Closeout
+
+- [x] Task 5.1: Run Arrow, HDF5, ADIOS2, restart, and Conductor gates.
+- [x] Task 5.2: Run `$conductor-review` and apply accepted fixes.
+- [x] Task 5.3: Push and verify GitHub Actions.
+
+## Phase closeout gate
+
+Before any task or phase in this track is marked complete, and before the next
+phase begins:
+
+1. Run `$conductor-review` against this track and the current diff.
+2. Auto-apply accepted review fixes inside this track's owned paths.
+3. Record rejected, cross-track, or blocked-path fixes in `handoff.md`.
+4. Update `conductor/tracks.yaml`, `conductor/tracks.md`,
+   `conductor/phase-closeout.yaml`, `conductor/status.md`,
+   `conductor/implementation-readiness.md`, and `conductor/track-map.md` when
+   readiness, ownership, dependency, gate, or wave data changes.
+5. Run `pwsh -NoProfile -File scripts/validate_conductor_phase_gates.ps1`
+   plus the gates listed in `test-matrix.md`.
+6. Commit and push the cleaned slice, then record the commit SHA or blocker in
+   `handoff.md`.
+7. Run `pwsh -NoProfile -File scripts/validate_conductor_git_closeout.ps1 -RequireCleanWorkingTree`.
+8. Advance only after there is no in-scope unstaged or untracked work except
+   documented draft satellites.
+
+## Incorporated capability follow-up — 21 October 2026
+
+Repository scope: **kairos** and its **careops-sim** consumer (`/Users/doughnut/Documents/careops-sim`), not the separate **careops** repository. These are pending acceptance tasks authorized for planning incorporation; historical completed slices remain historical. Runtime dispatch, ownership changes and lifecycle transitions still require their existing gates.
+
+- [x] CAP-51.1: Reconcile careops-sim pin 44261eb real arrow-io with audited main before creating replacement IO; retain independent Arrow/Parquet reader, compression, corrupt-input and interrupted-checkpoint recovery oracles. HDF5/ADIOS2 wrapper success is not physical backend execution.
+
+Use the [capability reconciliation](../../capability-reconciliation-20261020.md) for the exact audited revisions, free local routes and evidence boundaries. Before dispatch, bind command/cwd, source/pin/features, toolchain, deterministic input/seed, host/backend, exit status and retained output checksums. A structural validator pass cannot close a runtime task.
+
+The [checkpoint recovery and interoperability handoff](handoff.md#checkpoint-recovery-and-interoperability--1-november-2026) records the bounded reconciliation. Physical storage gates remain open.
