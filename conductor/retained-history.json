@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "purpose": "Retained merged PR history for deleted branches; original phase-closeout ledger identities are unchanged.",
+  "sources": [
+    {
+      "pull_request": 29,
+      "source_url": "https://github.com/edithatogo/kairos/pull/29",
+      "original_ref": "origin/codex/kairos-hpc-parity-wave",
+      "remote_ref": "refs/pull/29/head",
+      "local_ref": "refs/remotes/origin/conductor-history/pr-29",
+      "expected_head_sha": "f4bc5eaf2b0f9096ed8427ab409ec14c8f670560",
+      "ledger_entries": [
+        {
+          "track_id": "32",
+          "commit_sha": "e2fa23dee20611ea7f6206a7302535fb43f971d6"
+        },
+        {
+          "track_id": "33",
+          "commit_sha": "66e91d71b24aab5ca59d34e187b7a026e5ccdc01"
+        },
+        {
+          "track_id": "34",
+          "commit_sha": "190758d27ad9e38c9e3404c969ce817237dd2491"
+        },
+        {
+          "track_id": "35",
+          "commit_sha": "aaf9646b447d6f3d55582919ddb73f07ff9155c3"
+        },
+        {
+          "track_id": "39",
+          "commit_sha": "9238d682902fa90a52d32bdb209574927f816d97"
+        },
+        {
+          "track_id": "45",
+          "commit_sha": "c1ae99b516db2c7375508ff0b02d5536f385ecff"
+        },
+        {
+          "track_id": "44",
+          "commit_sha": "9478a9a0e88842800a30fd4233ca7a337f87bf84"
+        },
+        {
+          "track_id": "46",
+          "commit_sha": "1c26a05af951ba8492a059aecb7e40fcdeb9bd6a"
+        },
+        {
+          "track_id": "42",
+          "commit_sha": "b6012d86056076c269d27e7df8111a5b5c7890fb"
+        },
+        {
+          "track_id": "43",
+          "commit_sha": "5c007d1499503bb17e46c9ca869c9d3d621e756a"
+        },
+        {
+          "track_id": "54",
+          "commit_sha": "e969bbef99836253d361bfb4c7546f583c74d002"
+        },
+        {
+          "track_id": "56",
+          "commit_sha": "0238fc11ef7a179bbb2f2bf8090a1747f803e915"
+        },
+        {
+          "track_id": "57",
+          "commit_sha": "0238fc11ef7a179bbb2f2bf8090a1747f803e915"
+        }
+      ]
+    },
+    {
+      "pull_request": 193,
+      "source_url": "https://github.com/edithatogo/kairos/pull/193",
+      "original_ref": "origin/codex/kairos-implementation-programme",
+      "remote_ref": "refs/pull/193/head",
+      "local_ref": "refs/remotes/origin/conductor-history/pr-193",
+      "expected_head_sha": "3f6efb8bc5d4e7ec1c54872356e167bede53b1f9",
+      "ledger_entries": [
+        {
+          "track_id": "47",
+          "commit_sha": "8a6bf6673e6f4a8226408550b4c7ec11b32fb347"
+        }
+      ]
+    }
+  ]
+}

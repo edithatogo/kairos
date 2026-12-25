@@ -274,3 +274,7 @@ Polars inventory leads; sha2/tempfile/proptest are separate tracks with gates on
 
 ---
 - [x] **Track 108: Scientific ecosystem alignment** — installed CareOps and Innovate checks passed against the selected provider candidate. [Evidence](tracks/108-scientific-ecosystem-alignment/handoff.md#installed-consumer-qualification--23-november-2026) · [Issue #336](https://github.com/edithatogo/kairos/issues/336).
+
+---
+- [ ] **Scientific ecosystem alignment (kairos)**
+  [Track](tracks/scientific_ecosystem_alignment_20261029/index.md) — linked delivery; native acceptance pending.
