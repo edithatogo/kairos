@@ -391,3 +391,150 @@ with old duplicate warnings retained. No dependency exemption or Arrow unsafe
 policy change. See the bounded packet for exact profile/reuse/failure distinctions.
 Final frozen review/commit, clean Git/current-head hosted proof and parent source
 promotion remain pending; historical Track70 phase status is not relabelled.
+
+## Inbox follow-through — 17 December 2026
+
+PR #505 was restored from an old local branch after the Phase 2 implementation
+had already reached main. Reconcile it with main `5562bbfc2da9a0149c94de60ace847809ebc103a`
+and retain the current implementation and accepted phase history. This bounded
+follow-through changes the consumer regression tests, not the runtime or ABI.
+
+The two review findings are addressed: default-feature tests now inspect actual
+empty typed children and co-null entity-ID validity bitmaps instead of always
+panicking; unavailable streams must return the exact unsupported-feature status.
+Array and schema consumers invoke a live release callback and then verify its
+invalidation. The lifetime case destroys the engine before releasing exported
+storage, and checks the current producer's storage/child/buffer cleanup.
+Native-data independent-reader and multi-batch acceptance tests remain in place.
+
+The selected Python 3.15.2 environment was verified and an advisory path claim
+was acquired. Independent review confirmed the live-callback change and requested
+the equivalent schema correction. Rust 1.99.1 was installed for focused native
+validation. Local Cargo execution was interrupted by executor disconnections;
+a subsequent attempt hit shared-workspace disk exhaustion. Only this task's
+disposable toolchain/cache was moved to temporary storage. These interrupted
+runs are not passing tests. Fresh default and native-data hosted checks remain
+required before merge; no track completion or release acceptance is claimed.
+
+## Maintenance-warning reconciliation — 20 December 2026
+
+Scope is [issue #531](https://github.com/edithatogo/kairos/issues/531)'s five
+transitive Rust maintenance warnings. The JavaScript holds were resolved
+separately by PR #492. The original phases and dated receipts above are preserved;
+the unchecked maintenance follow-up lives in the existing [plan](plan.md), with
+the evidence-backed decisions and native gates in the existing
+[dependency ADR](adr-polars-dependency-qualification.md#maintenance-decision--20-december-2026-issue-531).
+
+The receiving source starts with reconstructed local merge
+`9ab930706de0efc2a8e0d074e1d77b2c35642198`: existing #505 head
+`da2ad0ea5a92eef33b86f0337185da28ac6a45ad` reconciled normally with current main
+`838c3db84339c9afdec866abc2aa785f360ceecc`. Only the Track 13 handoff needed
+conflict resolution, preserving current main. Its retained-history validator,
+tests and CI changes were already on main, so receiving them again is not a new
+fix. The useful #505 delta is the FFI consumer regression repair and its dated
+handoff/changelog note. This documentation slice also corrects the stale test
+comment: default builds do export populated arrays; only the mixed cancellation
+fixture requires `native-data`. No runtime or ABI change follows from that
+comment correction.
+
+The executor filesystem was replaced after the first reviewed documentation
+slice and an integration-owner dependency resolution/audit run. Those audit
+results are historical evidence from the earlier disposable candidate, not
+qualification of the reconstructed source or locks. The coordinator rebuilt
+the receiving merge and authorized a fresh reconstruction claim; no inaccessible
+old lease was recovered or treated as permission. Current-candidate Cargo
+resolution, audit and native qualification remain pending fresh receipts.
+
+#501 and #504's useful completion and inventory-first decisions are already on
+current main; avoid replaying their stale unrelated status changes. #521's old
+vendor-based Polars/Arrow 0.45 proposal does not qualify the current source pin.
+The coordinator should disposition these existing PRs after review, using #505
+as the receiving branch. These are recommendations, not remote merge/closure
+receipts, and no second integration branch is requested.
+
+The immediate supported candidate is object_store 0.14.3 in both active locks,
+without changing the Polars/Arrow pair or its six admitted features. This can
+remove the humantime package while retaining upstream-attributed compatibility
+code; do not describe it as a Jiff migration. Qualifying it independently on
+reviewed current main is valid: #505-first sequencing is a coordination choice,
+not a Cargo prerequisite. Bincode, Chrono and chrono-tz retain the existing
+disposition pending supported upstream changes. Static feature review found
+that simply pruning temporal flags or query streaming cannot remove both time
+crates, while removing streaming would break current default lazy collection.
+Any narrower eager-IO/lazy-type experiment requires separate contract review and
+real graph/native proof. [Track 49](../49-distributed-mpi-grpc-state-synchronization/handoff.md)
+owns current custom_derive/MPI maintenance and actual two-rank/four-rank native
+qualification. Track 35 remains the archived scaffold, and Track 88's historical
+NO-GO remains scoped to its earlier evaluation; neither owns this later native
+implementation.
+
+The earlier #505 Arrow Ubuntu success checked synthetic merge
+`c3803fbb78180d6a1701592a118622fb137ef23e`, not this receiving source or the new
+locks ([historical job](https://github.com/edithatogo/kairos/actions/runs/50313409523/job/155197193207)).
+It remains useful historical evidence only. This documentation/comment slice
+does not run Cargo or claim native acceptance. The integration owner must record
+the actual resolved graph, unchanged-policy audit/deny, current-source native
+Linux/macOS/Windows, independent-reader, cohort and full milestone evidence.
+Missing or failed checks stay visible; existing advisory, coverage, protected
+branch and publication controls remain unchanged.
+
+
+## Retained native fixtures and independent readers — 20 December 2026
+
+The issue #531 receiving follow-up extends the existing Arrow platform workflow
+and its two fixture-producing integration tests. Their normal tests/assertions
+remain; explicit fixture hooks additionally retain typed empty IPC/Parquet,
+event ticks at zero and u128::MAX, and a stream with distinct one-row/two-row
+batches. The multi-batch fixture uses the existing upstream Polars Arrow writer
+with the current Kairos event schema, without adding a public streaming API.
+The original two durable event parts and actual metadata/receipt checks remain.
+
+`tests/interop/arrow_readers.py` runs the unchanged archived Track 51 PyArrow
+oracle, then requires independent PyArrow 26.0.1 and Python Polars 2.2.0 reads
+of thirteen current Rust-produced files on selected CPython 3.15.2/Linux x86_64.
+It checks exact logical schemas and values, nulls, Unicode, unsigned bounds,
+u128 limbs, empty tables, distinct batches, nested checkpoint blocks, declared
+metadata, Zstd Parquet, manifest part order and malformed-file rejection. Both
+readers open the original files; no PyArrow-to-Polars conversion qualifies the
+Polars reader. Native C Data release/lifetime and multi-batch ownership remain
+covered by the separate existing Rust tests, not this Python file profile.
+
+The complete three-package reader lock and the existing runtime guard are
+fail-closed. Source/tree, PR head, Rust/Cargo and reader versions, both Rust lock
+hashes, Cargo-emitted producer executable hashes, script/oracle hashes and all
+fixture hashes are retained with success or failure logs. The Linux artifact
+contains the fresh files needed for independent readback. Existing three-OS
+native qualification, default FFI, cohort, coverage, advisory and repository
+protections stay required.
+
+Previously passing checks and populated IPC readback at
+`8a7f3e50df2c09806802037e356d6592a3792be4` do not qualify this new source or
+its additional fixtures. Local Parquet-producer links were terminated before
+emission. The full current-source workflow, including the independent readers,
+remains pending fresh hosted execution; this prepared extension does not close
+the maintenance follow-up, declare native acceptance or change the migration
+choices in the existing dependency ADR. Current MPI maintenance/native acceptance
+continues with [Track 49](../49-distributed-mpi-grpc-state-synchronization/handoff.md);
+Track 35 and Track 88 retain their historical scopes described above.
+
+## Reader bootstrap gate follow-through — 20 December 2026
+
+Current receiving head `884cfff299e2e95c64cc9d6bce7f20063de245a6`
+failed the macOS Agent harness runtime-order check in job `156043660064`.
+The new reader job placed its bootstrap inside the fixture-preparation block,
+after an earlier Python invocation; the existing guard requires the explicit
+repository-local bootstrap step. The same failure reproduced in the selected
+Python 3.15.2 environment before this repair.
+
+Under the coordinator's bounded CI handoff, the existing Arrow workflow now
+creates its mode-0700 evidence directory, runs the explicit guarded bootstrap
+with its runtime log, and only then runs fixture preparation. Matrix conditions,
+reader lock, native commands, artifact retention and all acceptance gates are
+preserved. No test, runtime policy, dependency or historical ledger is changed.
+
+All 13 existing local runtime tests pass. Actionlint 1.7.12 passes, and the exact
+three workflow preparation steps execute successfully with the selected local
+interpreter: the runtime receipt, source identity, private directory and fixture
+environment are checked. These are focused local results; final-head hosted
+Linux readers, three-platform Arrow/FFI, core/MPI/coverage, installed native and
+repository policy qualification remain required. Issue #531 stays open.

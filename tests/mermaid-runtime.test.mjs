@@ -34,7 +34,7 @@ test('an aliased output cannot overwrite a foreign marker', { skip: process.plat
 });
 
 test('actual patched core bundle is repeatable and uses both installed fixed libraries', () => {
-  assert.equal(receipt.versions.dompurify, '3.4.17');
+  assert.equal(receipt.versions.dompurify, '3.5.1');
   assert.equal(receipt.versions.katex, '0.19.1');
   assert.deepEqual(receipt.externalImports, []);
   assert.equal(prepareMermaidRuntime().runtimeSha256, receipt.runtimeSha256);

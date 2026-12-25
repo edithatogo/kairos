@@ -1,0 +1,261 @@
+{
+  "schema_version": 1,
+  "scope": "Private source-qualified npm tar8 adaptation; upstream proposals are not released tar8 consumers",
+  "base_repacked_npm_sha256": "9dfbd44c3166aad275949fd46f2deb177b03ee721ac3d6fcf53d72fe41bf6e78",
+  "npm_source": {
+    "version": "12.2.3",
+    "url": "https://registry.npmjs.org/npm/-/npm-12.2.3.tgz",
+    "sha256": "fa0711dd513fa1386bbad3962a292cb813461cb57dedf07d6eb7efe76dffe897"
+  },
+  "pacote_source": {
+    "version": "22.0.2",
+    "url": "https://registry.npmjs.org/pacote/-/pacote-22.0.2.tgz",
+    "sha256": "49a5551a074b2c2757e8d40c1b8898768ea2889c7d2a8eb3f850d5aed7cab22b",
+    "integrity": "sha512-1iux+HMQZg2nG8NREm9b4jAd6jvdBw9L2cOxvWZf/zhiLsm+YtI2KrTY/TDnLMLhLTHuKQ9ZRND8cJSpauL3pA==",
+    "archive": "pacote-22.0.2.tgz"
+  },
+  "patches": [
+    {
+      "asset": "pacote/lib/dir.js",
+      "target": "node_modules/pacote/lib/dir.js",
+      "before_sha256": "8ac1c50bdb3a74d6c3e3730185b681fe3f474b3e907cc0614b905338c3b55339",
+      "after_sha256": "6b7bcd7e9664cc06c6c753b90588df9160ccd7e16d5e53675a3635635576c74d",
+      "upstream_repository": "npm/pacote",
+      "upstream_commit": "b38a5220a17314701be05f2f10590aa82911f9ea",
+      "upstream_path": "lib/dir.js",
+      "url": "https://raw.githubusercontent.com/npm/pacote/b38a5220a17314701be05f2f10590aa82911f9ea/lib/dir.js"
+    },
+    {
+      "asset": "pacote/lib/fetcher.js",
+      "target": "node_modules/pacote/lib/fetcher.js",
+      "before_sha256": "b7d5a642322323017f778d113729a87dd340d4155bab90c44089b8b0ffced486",
+      "after_sha256": "1d121a492c0216f8f6eb88416ade2ccd613a59d4d9e29952b37c38c52d09ed0f",
+      "upstream_repository": "npm/pacote",
+      "upstream_commit": "b38a5220a17314701be05f2f10590aa82911f9ea",
+      "upstream_path": "lib/fetcher.js",
+      "url": "https://raw.githubusercontent.com/npm/pacote/b38a5220a17314701be05f2f10590aa82911f9ea/lib/fetcher.js"
+    },
+    {
+      "asset": "pacote/lib/file.js",
+      "target": "node_modules/pacote/lib/file.js",
+      "before_sha256": "e56e384ee34175b52b960bbb52e0f4127978cca1df3d5e7b1edaff5a24d1fba4",
+      "after_sha256": "ab386e9abe5b6ff5ec4250ddbf54984f4742077c9bf7d97068becae9e26a417f",
+      "upstream_repository": "npm/pacote",
+      "upstream_commit": "b38a5220a17314701be05f2f10590aa82911f9ea",
+      "upstream_path": "lib/file.js",
+      "url": "https://raw.githubusercontent.com/npm/pacote/b38a5220a17314701be05f2f10590aa82911f9ea/lib/file.js"
+    },
+    {
+      "asset": "pacote/lib/remote.js",
+      "target": "node_modules/pacote/lib/remote.js",
+      "before_sha256": "d4843de4eec468b75632de2f431eb769a333dbd345b1b294f57a4a9eb077192c",
+      "after_sha256": "0814833ee3271c9042d964eacc9e97604f7a952221a00c4880ad466d15d3689a",
+      "upstream_repository": "npm/pacote",
+      "upstream_commit": "b38a5220a17314701be05f2f10590aa82911f9ea",
+      "upstream_path": "lib/remote.js",
+      "url": "https://raw.githubusercontent.com/npm/pacote/b38a5220a17314701be05f2f10590aa82911f9ea/lib/remote.js"
+    },
+    {
+      "asset": "pacote/lib/util/protected.js",
+      "target": "node_modules/pacote/lib/util/protected.js",
+      "before_sha256": "3b47c89f7d003a89f4fb9e20cc8f8cb479ea25acb302948e44d4fc49e5ac73eb",
+      "after_sha256": "bf8b64cb8f7a4340fca96de5bbdf79653869704905bf016e734a3c13739d4afd",
+      "upstream_repository": "npm/pacote",
+      "upstream_commit": "b38a5220a17314701be05f2f10590aa82911f9ea",
+      "upstream_path": "lib/util/protected.js",
+      "url": "https://raw.githubusercontent.com/npm/pacote/b38a5220a17314701be05f2f10590aa82911f9ea/lib/util/protected.js"
+    },
+    {
+      "asset": "pacote/lib/util/tar-create-options.js",
+      "target": "node_modules/pacote/lib/util/tar-create-options.js",
+      "before_sha256": "87c387d44fea5d1aaef41decd6896e19c45a8a8dfd560334777db2f2cf02a840",
+      "after_sha256": "65c67a5522e72c79c537378f537b2da8d5fe37b82ebaa9dac66e6fb93e7d025a",
+      "upstream_repository": "npm/pacote",
+      "upstream_commit": "b38a5220a17314701be05f2f10590aa82911f9ea",
+      "upstream_path": "lib/util/tar-create-options.js",
+      "url": "https://raw.githubusercontent.com/npm/pacote/b38a5220a17314701be05f2f10590aa82911f9ea/lib/util/tar-create-options.js"
+    },
+    {
+      "asset": "cli/lib/utils/tar.js",
+      "target": "lib/utils/tar.js",
+      "before_sha256": "4e2b3f4dd2d35e3eb31fe27c91ca89798e832aa813db946c8773fffab50ceae6",
+      "after_sha256": "e616c61795442ca0afc66c8792822c21c0fbac9b9cc4e75de231d64c542f5116",
+      "upstream_repository": "fabenejr/cli",
+      "upstream_commit": "37ea4301ec684c531363f013af1e1ecb686361c9",
+      "upstream_path": "lib/utils/tar.js",
+      "url": "https://raw.githubusercontent.com/fabenejr/cli/37ea4301ec684c531363f013af1e1ecb686361c9/lib/utils/tar.js"
+    },
+    {
+      "asset": "cli/lib/commands/stage/download.js",
+      "target": "lib/commands/stage/download.js",
+      "before_sha256": "2db24308b3221cb1a0260c654961727c648c4490d8910c0c10c1f4c24e0546c5",
+      "after_sha256": "919b41c34bc3fa74c69c22b1377976f91e754be06d3b51631bfb8a2b50e764f4",
+      "upstream_repository": "fabenejr/cli",
+      "upstream_commit": "37ea4301ec684c531363f013af1e1ecb686361c9",
+      "upstream_path": "lib/commands/stage/download.js",
+      "url": "https://raw.githubusercontent.com/fabenejr/cli/37ea4301ec684c531363f013af1e1ecb686361c9/lib/commands/stage/download.js"
+    },
+    {
+      "asset": "cli/workspaces/libnpmdiff/lib/tarball.js",
+      "target": "node_modules/libnpmdiff/lib/tarball.js",
+      "before_sha256": "fb5db8efd2c8c708ab556ceeaa808083032b6ef6a4f86e843c9aef3e55e0a2a7",
+      "after_sha256": "465192ea3872cd26510a5e4c556f31978d496177e0a6db5af2a780204a7bb180",
+      "upstream_repository": "fabenejr/cli",
+      "upstream_commit": "37ea4301ec684c531363f013af1e1ecb686361c9",
+      "upstream_path": "workspaces/libnpmdiff/lib/tarball.js",
+      "url": "https://raw.githubusercontent.com/fabenejr/cli/37ea4301ec684c531363f013af1e1ecb686361c9/workspaces/libnpmdiff/lib/tarball.js"
+    },
+    {
+      "asset": "cli/workspaces/libnpmdiff/lib/untar.js",
+      "target": "node_modules/libnpmdiff/lib/untar.js",
+      "before_sha256": "945beeab5e36f3f0097570fb52767e51b1dd0fb5b214c32ac3028f71ea37a9f2",
+      "after_sha256": "c938eb22b159a5c7f4914002811dcea494b0f577b2e48d1cf5f52b2621e87cc4",
+      "upstream_repository": "fabenejr/cli",
+      "upstream_commit": "37ea4301ec684c531363f013af1e1ecb686361c9",
+      "upstream_path": "workspaces/libnpmdiff/lib/untar.js",
+      "url": "https://raw.githubusercontent.com/fabenejr/cli/37ea4301ec684c531363f013af1e1ecb686361c9/workspaces/libnpmdiff/lib/untar.js"
+    }
+  ],
+  "pacote_manifest_sha256": "071b7711bf7b9a692cb96faa2219904be5c2c34acc3f4840ca3de2ebe5025a5d",
+  "licenses": {
+    "npm-LICENSE": "7610d223851f421d315df5e77974f1c68a04b97e02060e5bbbcf13d95e3ca257",
+    "pacote-LICENSE": "36ec394cd0f976603cfec687c19175a703c1c0d9db717a76915391e756522c8e"
+  },
+  "archive_provenance": {
+    "schema_version": 1,
+    "scope": "Local source modification; no package publication or security acceptance implied",
+    "npm_registry_sha256": "fa0711dd513fa1386bbad3962a292cb813461cb57dedf07d6eb7efe76dffe897",
+    "pacote_registry_sha256": "49a5551a074b2c2757e8d40c1b8898768ea2889c7d2a8eb3f850d5aed7cab22b",
+    "upstream_files": [
+      {
+        "repo": "npm/pacote",
+        "commit": "b38a5220a17314701be05f2f10590aa82911f9ea",
+        "path": "lib/dir.js",
+        "url": "https://raw.githubusercontent.com/npm/pacote/b38a5220a17314701be05f2f10590aa82911f9ea/lib/dir.js",
+        "sha256": "6b7bcd7e9664cc06c6c753b90588df9160ccd7e16d5e53675a3635635576c74d",
+        "size": 5050
+      },
+      {
+        "repo": "npm/pacote",
+        "commit": "b38a5220a17314701be05f2f10590aa82911f9ea",
+        "path": "lib/fetcher.js",
+        "url": "https://raw.githubusercontent.com/npm/pacote/b38a5220a17314701be05f2f10590aa82911f9ea/lib/fetcher.js",
+        "sha256": "1d121a492c0216f8f6eb88416ade2ccd613a59d4d9e29952b37c38c52d09ed0f",
+        "size": 26416
+      },
+      {
+        "repo": "npm/pacote",
+        "commit": "b38a5220a17314701be05f2f10590aa82911f9ea",
+        "path": "lib/file.js",
+        "url": "https://raw.githubusercontent.com/npm/pacote/b38a5220a17314701be05f2f10590aa82911f9ea/lib/file.js",
+        "sha256": "ab386e9abe5b6ff5ec4250ddbf54984f4742077c9bf7d97068becae9e26a417f",
+        "size": 2695
+      },
+      {
+        "repo": "npm/pacote",
+        "commit": "b38a5220a17314701be05f2f10590aa82911f9ea",
+        "path": "lib/remote.js",
+        "url": "https://raw.githubusercontent.com/npm/pacote/b38a5220a17314701be05f2f10590aa82911f9ea/lib/remote.js",
+        "sha256": "0814833ee3271c9042d964eacc9e97604f7a952221a00c4880ad466d15d3689a",
+        "size": 5359
+      },
+      {
+        "repo": "npm/pacote",
+        "commit": "b38a5220a17314701be05f2f10590aa82911f9ea",
+        "path": "lib/util/protected.js",
+        "url": "https://raw.githubusercontent.com/npm/pacote/b38a5220a17314701be05f2f10590aa82911f9ea/lib/util/protected.js",
+        "sha256": "bf8b64cb8f7a4340fca96de5bbdf79653869704905bf016e734a3c13739d4afd",
+        "size": 282
+      },
+      {
+        "repo": "npm/pacote",
+        "commit": "b38a5220a17314701be05f2f10590aa82911f9ea",
+        "path": "lib/util/tar-create-options.js",
+        "url": "https://raw.githubusercontent.com/npm/pacote/b38a5220a17314701be05f2f10590aa82911f9ea/lib/util/tar-create-options.js",
+        "sha256": "65c67a5522e72c79c537378f537b2da8d5fe37b82ebaa9dac66e6fb93e7d025a",
+        "size": 1249
+      },
+      {
+        "repo": "npm/pacote",
+        "commit": "b38a5220a17314701be05f2f10590aa82911f9ea",
+        "path": "package.json",
+        "url": "https://raw.githubusercontent.com/npm/pacote/b38a5220a17314701be05f2f10590aa82911f9ea/package.json",
+        "sha256": "071b7711bf7b9a692cb96faa2219904be5c2c34acc3f4840ca3de2ebe5025a5d",
+        "size": 1995
+      },
+      {
+        "repo": "npm/pacote",
+        "commit": "b38a5220a17314701be05f2f10590aa82911f9ea",
+        "path": "LICENSE",
+        "url": "https://raw.githubusercontent.com/npm/pacote/b38a5220a17314701be05f2f10590aa82911f9ea/LICENSE",
+        "sha256": "36ec394cd0f976603cfec687c19175a703c1c0d9db717a76915391e756522c8e",
+        "size": 791
+      },
+      {
+        "repo": "fabenejr/cli",
+        "commit": "37ea4301ec684c531363f013af1e1ecb686361c9",
+        "path": "lib/commands/stage/download.js",
+        "url": "https://raw.githubusercontent.com/fabenejr/cli/37ea4301ec684c531363f013af1e1ecb686361c9/lib/commands/stage/download.js",
+        "sha256": "919b41c34bc3fa74c69c22b1377976f91e754be06d3b51631bfb8a2b50e764f4",
+        "size": 2079
+      },
+      {
+        "repo": "fabenejr/cli",
+        "commit": "37ea4301ec684c531363f013af1e1ecb686361c9",
+        "path": "lib/utils/tar.js",
+        "url": "https://raw.githubusercontent.com/fabenejr/cli/37ea4301ec684c531363f013af1e1ecb686361c9/lib/utils/tar.js",
+        "sha256": "e616c61795442ca0afc66c8792822c21c0fbac9b9cc4e75de231d64c542f5116",
+        "size": 3579
+      },
+      {
+        "repo": "fabenejr/cli",
+        "commit": "37ea4301ec684c531363f013af1e1ecb686361c9",
+        "path": "workspaces/libnpmdiff/lib/tarball.js",
+        "url": "https://raw.githubusercontent.com/fabenejr/cli/37ea4301ec684c531363f013af1e1ecb686361c9/workspaces/libnpmdiff/lib/tarball.js",
+        "sha256": "465192ea3872cd26510a5e4c556f31978d496177e0a6db5af2a780204a7bb180",
+        "size": 1724
+      },
+      {
+        "repo": "fabenejr/cli",
+        "commit": "37ea4301ec684c531363f013af1e1ecb686361c9",
+        "path": "workspaces/libnpmdiff/lib/untar.js",
+        "url": "https://raw.githubusercontent.com/fabenejr/cli/37ea4301ec684c531363f013af1e1ecb686361c9/workspaces/libnpmdiff/lib/untar.js",
+        "sha256": "c938eb22b159a5c7f4914002811dcea494b0f577b2e48d1cf5f52b2621e87cc4",
+        "size": 1858
+      },
+      {
+        "repo": "fabenejr/cli",
+        "commit": "37ea4301ec684c531363f013af1e1ecb686361c9",
+        "path": "package.json",
+        "url": "https://raw.githubusercontent.com/fabenejr/cli/37ea4301ec684c531363f013af1e1ecb686361c9/package.json",
+        "sha256": "d535c09a9650e5e4f3df98f15ba1412a1fae31225016bdc06c973c53c2be9440",
+        "size": 6859
+      },
+      {
+        "repo": "fabenejr/cli",
+        "commit": "37ea4301ec684c531363f013af1e1ecb686361c9",
+        "path": "workspaces/libnpmdiff/package.json",
+        "url": "https://raw.githubusercontent.com/fabenejr/cli/37ea4301ec684c531363f013af1e1ecb686361c9/workspaces/libnpmdiff/package.json",
+        "sha256": "6848b86bbddd6f0bf7da4efc9949d87ad7d7bdcb5a240313569be3b6911ff855",
+        "size": 1626
+      },
+      {
+        "repo": "fabenejr/cli",
+        "commit": "37ea4301ec684c531363f013af1e1ecb686361c9",
+        "path": "LICENSE",
+        "url": "https://raw.githubusercontent.com/fabenejr/cli/37ea4301ec684c531363f013af1e1ecb686361c9/LICENSE",
+        "sha256": "7610d223851f421d315df5e77974f1c68a04b97e02060e5bbbcf13d95e3ca257",
+        "size": 9742
+      }
+    ],
+    "unbundled_dependencies": {
+      "@npmcli/package-json": "^8.0.1",
+      "@npmcli/run-script": "^11.0.1",
+      "cacache": "^21.0.2",
+      "npm-packlist": "^11.3.2",
+      "npm-registry-fetch": "^20.0.2",
+      "tar": "^8.1.6",
+      "node-gyp": "^13.2.0"
+    }
+  }
+}

@@ -274,10 +274,25 @@ fn durable_receipts_attest_actual_metadata_and_explicit_independent_fixture() {
         builder
             .create(root)
             .expect("fresh explicit owned fixture directory");
-        let mut file = std::fs::File::create(root.join("table.parquet")).unwrap();
-        io::write_parquet_zstd_with_metadata(&mut frame(), &mut file, &metadata()).unwrap();
-        let mut file = std::fs::File::create(root.join("table.arrow")).unwrap();
-        io::write_ipc_stream_with_metadata(&mut frame(), &mut file, &metadata()).unwrap();
+        let mut extremes = records();
+        extremes[0].time_ticks = 0;
+        extremes[1].time_ticks = u128::MAX;
+        let mut event_metadata = metadata();
+        event_metadata.insert("careops.schema".into(), "kairo_ecs.event_log.v2".into());
+        for (name, mut table, declared) in [
+            ("table", frame(), metadata()),
+            ("empty-table", frame().clear(), metadata()),
+            (
+                "extreme-events",
+                io::records_to_dataframe(&extremes).unwrap(),
+                event_metadata,
+            ),
+        ] {
+            let mut file = std::fs::File::create_new(root.join(format!("{name}.parquet"))).unwrap();
+            io::write_parquet_zstd_with_metadata(&mut table, &mut file, &declared).unwrap();
+            let mut file = std::fs::File::create_new(root.join(format!("{name}.arrow"))).unwrap();
+            io::write_ipc_stream_with_metadata(&mut table, &mut file, &declared).unwrap();
+        }
     }
     let mut output = RunOutput::create(config(), root).unwrap();
     let mut declared = metadata();

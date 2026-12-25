@@ -1,0 +1,186 @@
+{
+  "candidate": {
+    "artifacts_sha256": {
+      "kairo_ecs-0.4.0b1-py3-none-any.whl": "5c9ac69fcfba97bdd5096e608830309bc3e04c891b86387850de7bda4bc22e6c",
+      "kairos-c-abi-0.4.0-beta.1-aarch64-apple-darwin.tar.gz": "74dae4ceb73e44f98a8bcd90b81f815a10c4284e0d3660c0179753886d8ddedb",
+      "kairos-rust-sdk-0.4.0-beta.1.tar.gz": "ede012640c3e3fb0f5ace4fe6c99525aef60565be8246f8d138d198b95a383ee"
+    },
+    "header_sha256": "140d1e9d2860f2cc16a9ee39b235c9476a5add9a87913eed27244da663d69a89",
+    "library_sha256": "75a6bfecad6c857fad7598a86c960905fc8992a6a67075846cf549fbbe662857",
+    "manifest_sha256": "d13868c0f021e9f137e97201c4974664d46f715d770459689cc56c447534adf0",
+    "native_source_commit": "2f6ce9b0a9c944c0e019f789bd66bd0a69cd35cb",
+    "previous_independent_receipt_sha256": "7b098ebdc98f89af4c56079b1d843342461b13a6714d73819b0bcc562ee2e3a0",
+    "producer_receipt_sha256": "9ec0d754719f3c54f59e6526fbf1a575641546de25c7f0c5e3457617c2ca247e",
+    "release": "0.4.0-beta.1",
+    "reused_byte_identical_archives": [
+      "kairos-c-abi-0.4.0-beta.1-aarch64-apple-darwin.tar.gz",
+      "kairos-rust-sdk-0.4.0-beta.1.tar.gz"
+    ],
+    "reused_c_and_rust_traces": [
+      {
+        "path": "/Volumes/PortableSSD/kairos-beta-phase1.Mm7HWc/independent/evidence/c-trace.csv",
+        "sha256": "6565d436ac5f46091b6271390efeb63d5e41ee99ed059f06a27d5a11776d7c0d"
+      },
+      {
+        "path": "/Volumes/PortableSSD/kairos-beta-phase1.Mm7HWc/independent/evidence/rust-trace-1.csv",
+        "sha256": "e63c9616d9ebc8e2e4a57a95581d88951dc1b0eef735412819751b7f204445ff"
+      },
+      {
+        "path": "/Volumes/PortableSSD/kairos-beta-phase1.Mm7HWc/independent/evidence/rust-trace-2.csv",
+        "sha256": "e63c9616d9ebc8e2e4a57a95581d88951dc1b0eef735412819751b7f204445ff"
+      }
+    ],
+    "scope": "native-core-v1",
+    "superseded_wheel_sha256": "410463ffcc79b6a1fbd79bd0fe7d1f89c39015be1ebceff0a549d9f70782b810",
+    "wheel_source_commit": "88d6556bacb3953e9b1b7c93be9baf87dcb02903"
+  },
+  "cold_upgrade": {
+    "all_three_surfaces_checked_each_transition": true,
+    "baseline_active_after_rollback": true,
+    "receipt": {
+      "path": "/Volumes/PortableSSD/kairos-beta-phase1.Mm7HWc/independent/recheck-88d6556.EdtKre/cold/upgrade-receipt.json",
+      "sha256": "820f2737a9e2292c914a7ced5b280151fea5f05058dd6aaa33eb76ea60922c1f"
+    },
+    "stats": {
+      "cancelled_events": 1,
+      "current_time_ticks": 9,
+      "dispatched_events": 2,
+      "pending_events": 0,
+      "scheduled_events": 3
+    },
+    "trace": [
+      6,
+      9
+    ],
+    "truncated_abi_archive_bytes": 32,
+    "truncated_archive_rejected_before_install": true,
+    "verified_wheel_sha256": "5c9ac69fcfba97bdd5096e608830309bc3e04c891b86387850de7bda4bc22e6c",
+    "versions_checked": [
+      "0.1.0",
+      "0.4.0b1",
+      "0.1.0"
+    ]
+  },
+  "commands": {
+    "cold-recheck": {
+      "exit": 0,
+      "transcript": {
+        "path": "/Volumes/PortableSSD/kairos-beta-phase1.Mm7HWc/independent/recheck-88d6556.EdtKre/evidence/cold-recheck.log",
+        "sha256": "d57022e3c48dc7a3b208e0cca3d1549d1b2608f1d723de128fb5370afc0e99fe"
+      }
+    },
+    "default-control": {
+      "exit": 0,
+      "transcript": {
+        "path": "/Volumes/PortableSSD/kairos-beta-phase1.Mm7HWc/independent/recheck-88d6556.EdtKre/evidence/default-control.log",
+        "sha256": "4a3a27e3fa4b69ad7ff7b394c9e3ef71c32625e4265387b398a7b363ce080e7d"
+      }
+    },
+    "ingress": {
+      "exit": 0,
+      "transcript": {
+        "path": "/Volumes/PortableSSD/kairos-beta-phase1.Mm7HWc/independent/recheck-88d6556.EdtKre/evidence/ingress.log",
+        "sha256": "77abe031021af23eaa2598dedc4914911949e48344d7698a88ca5522ab3c01f8"
+      }
+    },
+    "python-recheck": {
+      "exit": 0,
+      "transcript": {
+        "path": "/Volumes/PortableSSD/kairos-beta-phase1.Mm7HWc/independent/recheck-88d6556.EdtKre/evidence/python-recheck.log",
+        "sha256": "dce4e61ddf67b753a8022193f6a6c3ddd027099624c4c7ba88e073a789873b8e"
+      }
+    }
+  },
+  "decision": "Accept the Python version correction for these exact macOS arm64 candidate bytes. Phase 1 remains open.",
+  "host": {
+    "build": "26B131",
+    "hardware": "Apple M1 Max",
+    "os": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+    "pip": "26.2.2",
+    "python": "CPython 3.15.2 final",
+    "same_physical_host_as_producer": true,
+    "target": "aarch64-apple-darwin",
+    "working_directory": "/Volumes/PortableSSD/kairos-beta-phase1.Mm7HWc/independent/recheck-88d6556.EdtKre"
+  },
+  "open_phase_gates": [
+    "Documented beta-use period and complete reproducible consumer workflow evidence.",
+    "Full candidate platform and feature matrix, including release-tier hosted evidence.",
+    "Remaining supported save/restore, interruption recovery and bounded-memory evidence required by the release gates.",
+    "Final candidate security and provenance checks.",
+    "Separate maintainer publication decision."
+  ],
+  "phase": 1,
+  "python": {
+    "dispatch_order": [
+      "front",
+      "lead",
+      "tie-b",
+      "tie-a",
+      "late-priority",
+      "tail"
+    ],
+    "frozen_model_manifest": {
+      "path": "/Volumes/PortableSSD/kairos-beta-phase1.Mm7HWc/independent/evidence/frozen-model.sha256",
+      "sha256": "742a48744ab9adcfb4a07d412da26e7bbd2a079d137f0356a1ed81b2cda15895"
+    },
+    "frozen_probe": {
+      "path": "/Volumes/PortableSSD/kairos-beta-phase1.Mm7HWc/independent/model/python_probe.py",
+      "sha256": "ff383774d62c11ccbf7958ecb7418928eda871cda7ca0a09634ba81a6c742645"
+    },
+    "installed_version_readback": {
+      "path": "/Volumes/PortableSSD/kairos-beta-phase1.Mm7HWc/independent/recheck-88d6556.EdtKre/evidence/corrected-versions.json",
+      "sha256": "00ce27ca5327cc9b5b61e01980107666444dfd4f0033c4a5119249a46ff9ea51"
+    },
+    "installed_version_values": {
+      "distribution": "0.4.0b1",
+      "module": "0.4.0b1",
+      "self_check": "0.4.0b1"
+    },
+    "native_abi": 1,
+    "negative_control": {
+      "expected_exit": 1,
+      "readback": {
+        "path": "/Volumes/PortableSSD/kairos-beta-phase1.Mm7HWc/independent/recheck-88d6556.EdtKre/evidence/superseded-wheel-version.json",
+        "sha256": "84abb21fae9c5e2a79acdcbfd8544b33f09b105dcea3a6ea84efeaecd081263b"
+      }
+    },
+    "oracle": {
+      "path": "/Volumes/PortableSSD/kairos-beta-phase1.Mm7HWc/independent/model/abi-expected.csv",
+      "sha256": "6565d436ac5f46091b6271390efeb63d5e41ee99ed059f06a27d5a11776d7c0d"
+    },
+    "rebuilt_unversioned_default_control": {
+      "native_smoke_tick": 7,
+      "readback": {
+        "path": "/Volumes/PortableSSD/kairos-beta-phase1.Mm7HWc/independent/recheck-88d6556.EdtKre/evidence/default-versions.json",
+        "sha256": "7421d1e8209b7cfaf73bb1c8d524e0c4920949d7a3e4996fb11ce6c55565c12f"
+      },
+      "values": {
+        "distribution": "0.1.0",
+        "module": "0.1.0",
+        "self_check": "0.1.0"
+      },
+      "wheel": {
+        "path": "/Volumes/PortableSSD/kairos-beta-phase1.Mm7HWc/independent/recheck-88d6556.EdtKre/legacy/kairo_ecs-0.1.0-py3-none-any.whl",
+        "sha256": "b152cea2b392a29dbcb8f2629fcdc579b329fcdd49798f4817c54f0dadb0df47"
+      }
+    },
+    "trace": {
+      "path": "/Volumes/PortableSSD/kairos-beta-phase1.Mm7HWc/independent/recheck-88d6556.EdtKre/evidence/python-trace.csv",
+      "sha256": "6565d436ac5f46091b6271390efeb63d5e41ee99ed059f06a27d5a11776d7c0d"
+    }
+  },
+  "recorded_at": "2026-11-27T01:56:37+10:00",
+  "reused": {
+    "evidence": "C and Rust held-out evidence retained after archive hashes and bytes matched.",
+    "original_independent_receipt": {
+      "path": "/Volumes/PortableSSD/kairos-beta-phase1.Mm7HWc/independent/evidence/independent-receipt.json",
+      "sha256": "7b098ebdc98f89af4c56079b1d843342461b13a6714d73819b0bcc562ee2e3a0"
+    }
+  },
+  "sources": {
+    "path": "/Volumes/PortableSSD/kairos-beta-phase1.Mm7HWc/independent/recheck-88d6556.EdtKre/evidence/recheck-source.sha256",
+    "sha256": "c3cf1802736baea3b1a41f305d109079161bace889c4d475d4e04f7c377d4010"
+  },
+  "status": "pass",
+  "track": 113
+}

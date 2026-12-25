@@ -14,7 +14,7 @@ kairo-ecs-types = { path = "../kairo-ecs-types", version = "0.0.0" }
 kairo-ecs-rng = { path = "../kairo-ecs-rng", version = "0.0.0", optional = true }
 sha2 = { version = "0.11.1", default-features = false }
 tempfile = "3.27.0"
-hdf5-metno = { version = "=0.15.1", optional = true }
+hdf5-metno = { version = "=0.15.5", optional = true }
 
 # Track 62 Phase 0: the official Arrow logical-type crate, admitted default-off
 # behind `arrow-native`. Phase 0 only needs schema types; see the handoff for
@@ -27,7 +27,7 @@ polars = { git = "https://github.com/pola-rs/polars.git", rev = "96439685eb2f951
 
 # Track 70 Phase 2: same pinned polars-arrow version, named edge only for the
 # Arrow C Data Interface FFI layer (`polars_arrow::ffi`). No new transitive
-# dependencies: polars already pulls polars-arrow 0.55.2.
+# dependencies: polars already pulls polars-arrow 0.55.1 at the same Git revision.
 polars-arrow = { git = "https://github.com/pola-rs/polars.git", rev = "96439685eb2f95108f51087d2b76091917f2593c", version = "0.55.1", default-features = false, optional = true }
 
 # Track 70 Phase 3 Task 3.2: run-output manifest (de)serialization behind
