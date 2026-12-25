@@ -3,6 +3,7 @@
 use std::fs;
 use std::io::{self, Cursor, Write};
 use std::path::PathBuf;
+use std::sync::Arc;
 
 use kairo_ecs_arrow::native_ipc::NativeIpcBatch;
 use kairo_ecs_arrow::{
@@ -10,8 +11,11 @@ use kairo_ecs_arrow::{
     EventLogRecord, EventStatus, ParallelIoRecordBatch,
 };
 use kairo_ecs_types::{DispatchedEvent, EntityId, EventId, EventKind, SimTime};
+use polars_arrow::datatypes::Metadata;
 use polars_arrow::io::ipc::read::{read_stream_metadata, StreamReader};
-use polars_arrow::io::ipc::write::{default_ipc_fields, schema_to_bytes};
+use polars_arrow::io::ipc::write::{
+    default_ipc_fields, schema_to_bytes, StreamWriter, WriteOptions,
+};
 
 #[test]
 fn named_outputs_round_trip_and_match_physical_receipts() -> Result<(), Box<dyn std::error::Error>>
@@ -37,8 +41,9 @@ fn named_outputs_round_trip_and_match_physical_receipts() -> Result<(), Box<dyn 
     let events = ParallelIoRecordBatch::from_records(vec![first, second, third])?;
     let mut checkpoint = CheckpointManifest::from_batch("cp-1", CheckpointFormat::Hdf5, &events)?;
     let fixture_dir = tempfile::tempdir()?;
-    let path = std::env::var_os("KAIROS_NATIVE_IPC_DIR")
-        .map_or_else(|| fixture_dir.path().to_path_buf(), PathBuf::from);
+    let supplied = std::env::var_os("KAIROS_NATIVE_IPC_DIR");
+    let retain_fixtures = supplied.is_some();
+    let path = supplied.map_or_else(|| fixture_dir.path().to_path_buf(), PathBuf::from);
     checkpoint.write_contract_file(path.join("checkpoint.contract"))?;
     let total_bytes = checkpoint.blocks[0].byte_len;
     checkpoint.blocks = vec![
@@ -126,6 +131,27 @@ fn named_outputs_round_trip_and_match_physical_receipts() -> Result<(), Box<dyn 
         ));
     }
 
+    if retain_fixtures {
+        // Use the existing upstream IPC writer with distinct, schema-matched
+        // batches. This adds no Kairos streaming API or alternative encoding.
+        let first = ParallelIoRecordBatch::from_records(events.records()[..1].to_vec())?;
+        let rest = ParallelIoRecordBatch::from_records(events.records()[1..].to_vec())?;
+        let batches = [
+            NativeIpcBatch::from_event_log(&first)?,
+            NativeIpcBatch::from_event_log(&rest)?,
+        ];
+        let file = fs::File::create_new(path.join("events-multibatch.arrows"))?;
+        let mut writer = StreamWriter::new(file, WriteOptions { compression: None });
+        let metadata =
+            Metadata::from_iter([("kairo.stream".into(), "kairo_ecs.event_log.v2".into())]);
+        writer.set_custom_schema_metadata(Arc::new(metadata));
+        writer.start(batches[0].record_batch().schema(), None)?;
+        for batch in &batches {
+            writer.write(batch.record_batch(), None)?;
+        }
+        writer.finish()?;
+    }
+
     checkpoint.row_count += 1;
     assert!(matches!(
         NativeIpcBatch::from_checkpoint_metadata(&checkpoint),
@@ -143,6 +169,10 @@ fn empty_event_stream_has_schema_without_row_blocks() -> Result<(), Box<dyn std:
     assert_eq!(manifest.row_count, 0);
     assert!(manifest.blocks.is_empty());
     assert_eq!(manifest.encoded_len, bytes.len());
+    if let Some(directory) = std::env::var_os("KAIROS_NATIVE_IPC_DIR") {
+        fs::File::create_new(PathBuf::from(directory).join("empty-events.arrows"))?
+            .write_all(&bytes)?;
+    }
     let mut cursor = Cursor::new(bytes);
     let metadata = read_stream_metadata(&mut cursor)?;
     assert_eq!(metadata.schema.len(), 14);

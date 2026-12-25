@@ -474,3 +474,137 @@ builds were added for this workflow-only follow-through. Fresh hosted workflow
 checks remain required, and the review thread is resolved only after the fix is
 published. The preceding head's 49 successful and two skipped checks do not
 qualify this new candidate.
+
+
+## Retained closeout history recovery — 17 December 2026
+
+PR #505's fresh Conductor jobs failed for 14 original closeout ledger entries.
+The workflow already used `fetch-depth: 0`; both named source branches had been
+deleted, and their original commits were not ancestors of main. The missing
+history remains available through the retained heads of merged PRs:
+
+- [PR #29](https://github.com/edithatogo/kairos/pull/29), original branch
+  `codex/kairos-hpc-parity-wave`, retained head
+  `f4bc5eaf2b0f9096ed8427ab409ec14c8f670560` (13 ledger entries).
+- [PR #193](https://github.com/edithatogo/kairos/pull/193), original branch
+  `codex/kairos-implementation-programme`, retained head
+  `3f6efb8bc5d4e7ec1c54872356e167bede53b1f9` (Track 47).
+
+`conductor/retained-history.json` records those immutable head pins and every
+original ledger SHA. The acquisition command explicitly fetches the PR refs,
+checks their exact heads and every original commit's ancestry, then creates
+only dedicated `refs/remotes/origin/conductor-history/` proof refs. It never
+recreates deleted branch names. The existing closeout validator uses a verified
+proof only when the original pushed ref is absent, and still independently
+checks the original commit's ancestry. Unknown entries, changed pins, changed
+ledger identities, missing history and unrelated commits fail closed.
+`conductor/phase-closeout.yaml` remains byte-for-byte unchanged.
+
+Validation on selected repository-local Python 3.15.2: ten real-Git regression
+cases passed, including changed remote/local heads, missing history, unchanged
+ledger bytes, multiline legacy SHA parsing, and a present but unrelated commit.
+The live acquisition and read-only revalidation verified all 14 original ledger
+entries against the two exact retained heads. Local PowerShell execution was
+unavailable; the unchanged Linux/Windows hosted validation matrix must pass for
+the final SHA before this CI repair is accepted. No track status is advanced.
+
+For a fresh checkout, acquire and verify the historical proof before running
+closeout validation:
+
+```sh
+python scripts/validation/validate_conductor_retained_history.py --fetch
+pwsh -NoProfile -File scripts/validate_conductor_git_closeout.ps1
+```
+
+The website and bootstrap npm advisory gates remain separate open failures.
+This history repair does not change dependency pins, security exceptions or
+release acceptance requirements.
+
+## Documentation renderer dependency maintenance — 19 December 2026
+
+This bounded Track 13/41 maintenance leaf starts from reviewed PR #529 head
+`b90d4c1f82444f8ee4c9ea0714ecfee5509b7406`. Receive it on the actual main commit
+only after verifying that the received #529 tree matches this starting tree.
+It does not advance a Conductor phase.
+
+The docs-quality lock updates exactly two package records: DOMPurify 3.4.17 to
+3.5.1 and ws 8.22.0 to 8.23.4. These current supported registry releases satisfy
+Mermaid 12.2.0's `dompurify ^3.4.12`, ZenUML 3.50.1's `dompurify ^3.3.1`, and
+Puppeteer Core 25.16.0's `ws ^8.22.0` ranges. Mermaid CLI 12.0.0, the existing
+KaTeX 0.19.1 override, all parent/peer records, and the root manifest are unchanged.
+The updated identities address [DOMPurify's high-severity advisory](https://github.com/advisories/GHSA-hrxw-jjj6-2g2j),
+[its moderate-severity advisory](https://github.com/advisories/GHSA-qm7q-q8h9-jg8q),
+and [the ws advisory](https://github.com/advisories/GHSA-37g9-w4hg-h9qr).
+
+The existing runtime test now expects the installed DOMPurify 3.5.1 bundle. The
+shared dependency contract checks the exact version, registry URL and integrity
+of every DOMPurify and ws copy, including its existing stale/nested/tampered
+negative fixtures. Separate website and binding pins and all six docs-workflow
+input assertions remain intact. No workflow, policy, override or runtime-helper
+change is required.
+
+Local validation on Python 3.15.2, Node 24.24.0 and npm 11.21.3:
+
+- Actual baseline docs-tool audit: two high-severity affected package records
+  covering three advisory IDs; exit 1. Clean candidate installation and its
+  moderate-level audit: zero vulnerabilities; exit 0.
+- Both clean installs passed, and `npm ls` verified the installed Mermaid,
+  ZenUML and Puppeteer dependency chains without a new override.
+- Shared dependency/trigger contracts: 5/5 passed. Existing Mermaid runtime
+  tests: 5/5 passed, including repeatable source-bundle provenance, an aliased
+  output guard, bounded Zod behavior, and real browser SVG/MathML rendering.
+- The installed Chrome Headless Shell 156.0.8078.47 rendered all 15 tracked
+  Mermaid diagrams successfully. The runtime uses DOMPurify 3.5.1 and KaTeX
+  0.19.1 with no external imports; the lock/runtime/browser hashes and raw
+  command outputs are retained under `artifacts/issue57-docs-tools` and
+  `artifacts/mermaid-runtime`.
+
+Fresh final-head required GitHub checks and receiving evidence remain required.
+Website and bootstrap sources stay byte-for-byte at this receiving baseline;
+their existing advisory failures and the held PR #492 remain separate work.
+Those failures can stop the current Docs/Docs Quality jobs before their Mermaid
+step. This local qualification does not claim successful hosted docs pipelines,
+a clean repository-wide audit, release readiness, or closure of
+[repository-standards#57](https://github.com/edithatogo/repository-standards/issues/57).
+
+
+## Issue #531 native reader qualification extension — 20 December 2026
+
+The existing Arrow platform workflow now includes default-feature FFI tests on
+Linux, macOS and Windows, alongside its unchanged native-data consumers, trusted
+import boundary, durable publication, cohort, lint and clean-source checks. The
+Linux job additionally retains fresh IPC/Parquet fixtures from the two existing
+Rust integration tests and reads them with independent PyArrow and Python Polars
+engines. No second workflow, allowed failure, advisory exception, coverage change
+or protected-branch change is introduced.
+
+The reader profile is isolated from application dependencies: selected regular
+CPython 3.15.2, PyArrow 26.0.1, Polars 2.2.0 and its mandatory runtime-32 2.2.0
+wheel. The complete Linux x86_64 lock in `tests/interop/requirements-linux.lock`
+uses exact official wheel SHA-256 values and requires binary-only, hash-checked
+installation. The existing repository runtime helper verifies the actual Python
+version and checkout-local environment. Missing readers, changed versions,
+missing fixtures and failed assertions stop the job; no skip or fallback applies.
+
+The unmodified archived Track 51 PyArrow oracle fixes the original IPC goldens.
+The bounded new reader adds independent Polars reads, typed empty IPC/Parquet,
+distinct one-row/two-row IPC batches, null float/string values, Unicode, maximum
+unsigned IDs, complete u128 tick limbs, metadata, Zstd Parquet and two durable
+manifest parts. Native C Data release/lifetime and multi-batch tests remain the
+separate Rust qualification; this file-reader profile does not claim Python
+Polars C Data coverage.
+
+The retained Linux artifact binds fixtures and reader results to the actual
+checked-out Git commit/tree, PR head, both Rust lock hashes, reader source/lock,
+actual toolchain versions and both producer executables identified by Cargo's
+compiler-artifact output. Fresh private fixture directories refuse reuse. The
+existing pinned artifact action retains source receipts, files and failure logs
+with an always condition, without changing workflow write permissions.
+
+Source `8a7f3e50df2c09806802037e356d6592a3792be4` had passing hosted native
+Arrow jobs and independently read populated IPC files, but no retained fresh
+Parquet fixture or complete reader-profile receipt. Local metadata/standalone
+producer linking was terminated; these were not passes. This extension requires
+new current-source hosted results, including default FFI and all thirteen file
+cases, before the issue #531 native acceptance claim. Earlier results remain
+historical evidence, and no Conductor track status or release state is advanced.
