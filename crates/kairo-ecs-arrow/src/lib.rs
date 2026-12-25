@@ -14,12 +14,32 @@ pub mod native_schema;
 #[cfg(feature = "polars-native")]
 pub mod polars_interop;
 
+/// Native Arrow IPC batches and atomic publication for parallel-I/O outputs.
+#[cfg(all(feature = "parallel-io", feature = "polars-native"))]
+pub mod native_ipc;
+
 /// Track 70 Phase 2: owned Arrow C Data Interface exports (populated arrays
 /// and bounded multi-batch streams) for Schema v2 event logs. Same Polars
 /// isolation as `polars_interop`: default-off, absent from minimal-core and
 /// browser/Wasm dependency graphs.
 #[cfg(feature = "polars-native")]
 pub mod arrow_c_data;
+
+/// Typed cohort trajectory and spatial exposure tables for native interchange.
+#[cfg(feature = "cohort-native")]
+pub mod cohort;
+
+#[cfg(all(feature = "adios2", any(target_os = "linux", target_os = "macos")))]
+mod adios2_checkpoint;
+#[cfg(any(
+    feature = "hdf5",
+    all(feature = "adios2", any(target_os = "linux", target_os = "macos"))
+))]
+mod checkpoint_data;
+#[cfg(feature = "engine-checkpoint")]
+pub mod engine_checkpoint;
+#[cfg(feature = "hdf5")]
+mod hdf5_checkpoint;
 
 /// Track 70 Phase 3: durable run-output publication — unique run directories,
 /// bounded per-replication parts staged beside their destination and renamed
@@ -437,6 +457,12 @@ impl Display for ArrowError {
 
 impl Error for ArrowError {}
 
+impl From<std::io::Error> for ArrowError {
+    fn from(error: std::io::Error) -> Self {
+        Self::Io(error.to_string())
+    }
+}
+
 #[cfg(feature = "parallel-io")]
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct ContiguousBlock {
@@ -497,12 +523,15 @@ impl ParallelIoRecordBatch {
         })
     }
 
+    /// Encode the legacy event-log text contract used by v1 checkpoint manifests.
+    /// The native IPC writer is available with `polars-native` and `parallel-io`.
     pub fn to_record_batch_bytes(&self) -> Vec<u8> {
         EventLogBatch::new(self.records.clone())
             .expect("parallel I/O records are validated at construction")
             .to_smoke_bytes()
     }
 
+    /// Write the legacy text contract with a contiguous byte-range receipt.
     pub fn write_contiguous_blocks<W: std::io::Write>(
         &self,
         mut writer: W,
@@ -523,6 +552,7 @@ impl ParallelIoRecordBatch {
         })
     }
 
+    /// Atomically publish the legacy text contract.
     pub fn write_contiguous_blocks_to_path(
         &self,
         path: impl AsRef<std::path::Path>,
@@ -662,10 +692,14 @@ pub trait CheckpointAdapter {
 
 #[cfg(feature = "parallel-io")]
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+/// Native HDF5 checkpoint records. Use `CheckpointManifest::read_contract_file`
+/// to migrate historical text checkpoints.
 pub struct Hdf5CheckpointAdapter;
 
 #[cfg(feature = "parallel-io")]
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+/// Serial ADIOS2 BP5 checkpoint directories on Linux and macOS.
+/// Use `CheckpointManifest::read_contract_file` for historical text files.
 pub struct Adios2CheckpointAdapter;
 
 #[cfg(feature = "parallel-io")]
@@ -931,7 +965,16 @@ impl CheckpointAdapter for Hdf5CheckpointAdapter {
     ) -> Result<CheckpointAdapterReceipt, ArrowError> {
         #[cfg(feature = "hdf5")]
         {
-            write_adapter_contract(path, manifest, CheckpointFormat::Hdf5)
+            let path = path.as_ref();
+            require_checkpoint_format(manifest, CheckpointFormat::Hdf5)?;
+            hdf5_checkpoint::write(path, manifest, None)?;
+            Ok(CheckpointAdapterReceipt {
+                format: CheckpointFormat::Hdf5,
+                path: path.display().to_string(),
+                row_count: manifest.row_count,
+                checksum: manifest.checksum,
+                contract_only: false,
+            })
         }
         #[cfg(not(feature = "hdf5"))]
         {
@@ -946,7 +989,7 @@ impl CheckpointAdapter for Hdf5CheckpointAdapter {
     ) -> Result<RestoredCheckpoint, ArrowError> {
         #[cfg(feature = "hdf5")]
         {
-            restore_adapter_contract(path, CheckpointFormat::Hdf5)
+            hdf5_checkpoint::read(path.as_ref(), false)?.0.restore()
         }
         #[cfg(not(feature = "hdf5"))]
         {
@@ -967,11 +1010,20 @@ impl CheckpointAdapter for Adios2CheckpointAdapter {
         path: impl AsRef<std::path::Path>,
         manifest: &CheckpointManifest,
     ) -> Result<CheckpointAdapterReceipt, ArrowError> {
-        #[cfg(feature = "adios2")]
+        #[cfg(all(feature = "adios2", any(target_os = "linux", target_os = "macos")))]
         {
-            write_adapter_contract(path, manifest, CheckpointFormat::Adios2)
+            let path = path.as_ref();
+            require_checkpoint_format(manifest, CheckpointFormat::Adios2)?;
+            adios2_checkpoint::write(path, manifest, None)?;
+            Ok(CheckpointAdapterReceipt {
+                format: CheckpointFormat::Adios2,
+                path: path.display().to_string(),
+                row_count: manifest.row_count,
+                checksum: manifest.checksum,
+                contract_only: false,
+            })
         }
-        #[cfg(not(feature = "adios2"))]
+        #[cfg(not(all(feature = "adios2", any(target_os = "linux", target_os = "macos"))))]
         {
             let _ = (path, manifest);
             Err(ArrowError::AdapterDisabled("adios2"))
@@ -982,11 +1034,11 @@ impl CheckpointAdapter for Adios2CheckpointAdapter {
         &self,
         path: impl AsRef<std::path::Path>,
     ) -> Result<RestoredCheckpoint, ArrowError> {
-        #[cfg(feature = "adios2")]
+        #[cfg(all(feature = "adios2", any(target_os = "linux", target_os = "macos")))]
         {
-            restore_adapter_contract(path, CheckpointFormat::Adios2)
+            adios2_checkpoint::read(path.as_ref(), false)?.0.restore()
         }
-        #[cfg(not(feature = "adios2"))]
+        #[cfg(not(all(feature = "adios2", any(target_os = "linux", target_os = "macos"))))]
         {
             let _ = path;
             Err(ArrowError::AdapterDisabled("adios2"))
@@ -994,34 +1046,10 @@ impl CheckpointAdapter for Adios2CheckpointAdapter {
     }
 }
 
-#[cfg(all(feature = "parallel-io", any(feature = "hdf5", feature = "adios2")))]
-fn write_adapter_contract(
-    path: impl AsRef<std::path::Path>,
-    manifest: &CheckpointManifest,
-    expected_format: CheckpointFormat,
-) -> Result<CheckpointAdapterReceipt, ArrowError> {
-    require_checkpoint_format(manifest, expected_format)?;
-    manifest.write_contract_file(path.as_ref())?;
-    Ok(CheckpointAdapterReceipt {
-        format: expected_format,
-        path: path.as_ref().display().to_string(),
-        row_count: manifest.row_count,
-        checksum: manifest.checksum,
-        contract_only: true,
-    })
-}
-
-#[cfg(all(feature = "parallel-io", any(feature = "hdf5", feature = "adios2")))]
-fn restore_adapter_contract(
-    path: impl AsRef<std::path::Path>,
-    expected_format: CheckpointFormat,
-) -> Result<RestoredCheckpoint, ArrowError> {
-    let manifest = CheckpointManifest::read_contract_file(path.as_ref())?;
-    require_checkpoint_format(&manifest, expected_format)?;
-    manifest.restore()
-}
-
-#[cfg(all(feature = "parallel-io", any(feature = "hdf5", feature = "adios2")))]
+#[cfg(any(
+    feature = "hdf5",
+    all(feature = "adios2", any(target_os = "linux", target_os = "macos"))
+))]
 fn require_checkpoint_format(
     manifest: &CheckpointManifest,
     expected_format: CheckpointFormat,
@@ -1126,7 +1154,13 @@ fn stable_hash(value: &str) -> u64 {
 /// (FNV-1a 64), shared with the run-output publication module's file
 /// attestation. Cryptographic digests are Track 93's qualification scope.
 pub(crate) fn stable_hash_bytes(bytes: &[u8]) -> u64 {
-    bytes.iter().fold(0xcbf29ce484222325, |hash, byte| {
+    extend_stable_hash(FNV_OFFSET_BASIS, bytes)
+}
+
+const FNV_OFFSET_BASIS: u64 = 0xcbf29ce484222325;
+
+fn extend_stable_hash(initial: u64, bytes: &[u8]) -> u64 {
+    bytes.iter().fold(initial, |hash, byte| {
         (hash ^ u64::from(*byte)).wrapping_mul(0x100000001b3)
     })
 }
@@ -2143,8 +2177,10 @@ pub fn atomic_write_file(
     use std::io::Write;
     let dest = destination.as_ref();
     std::fs::create_dir_all(publication_parent(dest)).map_err(|e| ArrowError::Io(e.to_string()))?;
-    publish_staged(dest, allow_overwrite, |file| {
-        file.write_all(data)
+    publish_staged(dest, allow_overwrite, |staged| {
+        staged
+            .as_file_mut()
+            .write_all(data)
             .map_err(|e| ArrowError::Io(format!("Failed to write to staging file: {e}")))
     })
 }
@@ -2159,6 +2195,14 @@ fn publication_parent(dest: &std::path::Path) -> &std::path::Path {
 fn publish_checkpoint<T>(
     dest: &std::path::Path,
     write: impl FnOnce(&mut std::fs::File) -> Result<T, ArrowError>,
+) -> Result<T, ArrowError> {
+    publish_checkpoint_staged(dest, |staged| write(staged.as_file_mut()))
+}
+
+#[cfg(feature = "parallel-io")]
+fn publish_checkpoint_staged<T>(
+    dest: &std::path::Path,
+    write: impl FnOnce(&mut tempfile::NamedTempFile) -> Result<T, ArrowError>,
 ) -> Result<T, ArrowError> {
     let existing = match std::fs::symlink_metadata(dest) {
         Ok(meta) if meta.is_file() => Some(
@@ -2175,8 +2219,12 @@ fn publish_checkpoint<T>(
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => None,
         Err(e) => return Err(ArrowError::Io(e.to_string())),
     };
-    publish_staged(dest, true, |file| {
-        let result = write(file)?;
+    let allow_overwrite = existing.is_some();
+    // Windows replacement requires closing the destination handle first.
+    #[cfg(not(unix))]
+    drop(existing);
+    publish_staged(dest, allow_overwrite, |staged| {
+        let result = write(staged)?;
         #[cfg(unix)]
         if let Some(original) = existing {
             use std::os::unix::fs::{MetadataExt, PermissionsExt};
@@ -2190,6 +2238,7 @@ fn publish_checkpoint<T>(
                     "checkpoint target changed while staging",
                 ));
             }
+            let file = staged.as_file();
             let stage = file.metadata().map_err(|e| ArrowError::Io(e.to_string()))?;
             if stage.uid() != meta.uid() || stage.gid() != meta.gid() {
                 return Err(ArrowError::InvalidArgument(
@@ -2199,8 +2248,6 @@ fn publish_checkpoint<T>(
             file.set_permissions(std::fs::Permissions::from_mode(meta.mode() & 0o777))
                 .map_err(|e| ArrowError::Io(e.to_string()))?;
         }
-        #[cfg(not(unix))]
-        let _ = existing;
         Ok(result)
     })
 }
@@ -2208,12 +2255,12 @@ fn publish_checkpoint<T>(
 fn publish_staged<T>(
     dest: &std::path::Path,
     allow_overwrite: bool,
-    write: impl FnOnce(&mut std::fs::File) -> Result<T, ArrowError>,
+    write: impl FnOnce(&mut tempfile::NamedTempFile) -> Result<T, ArrowError>,
 ) -> Result<T, ArrowError> {
     let parent = publication_parent(dest);
     let mut staged = tempfile::NamedTempFile::new_in(parent)
         .map_err(|e| ArrowError::Io(format!("Failed to create temporary staging file: {e}")))?;
-    let result = write(staged.as_file_mut())?;
+    let result = write(&mut staged)?;
     staged
         .as_file()
         .sync_all()

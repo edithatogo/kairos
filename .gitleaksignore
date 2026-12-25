@@ -5,3 +5,6 @@ ffb788b9107ae2c9a6b0bdc2d767faebdde1ac80:conductor/tracks/49-distributed-mpi-grp
 
 # Verified SHA256 of the public secret-scan workflow source; exact historical receipt only.
 b8e7c9fa9a5db328ba52a4cfdc779ab4780f000e:conductor/tracks/105-python315-runtime-qualification/local-runtime-evidence/receipt.json:generic-api-key:40
+
+# Benign MPI CLI flags in Track49 test matrix documentation (generic-api-key false positive).
+8d6255847a7f671c2ed3b8fb619296e7be8fdcdc:conductor/tracks/49-distributed-mpi-grpc-state-synchronization/test-matrix.md:generic-api-key:7

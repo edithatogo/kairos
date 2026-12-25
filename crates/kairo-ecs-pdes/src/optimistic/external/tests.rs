@@ -2,6 +2,31 @@
 use super::*;
 use std::sync::atomic::{AtomicU64, Ordering};
 static NEXT: AtomicU64 = AtomicU64::new(0);
+
+#[test]
+fn image_unit_digest_matches_legacy_json_tuple_bytes() {
+    for revision in [0, 1, u64::MAX] {
+        for length in [0, 1, 256, 4096, MAX_IMAGE / 2] {
+            let raw = (0..length).map(|i| (i % 256) as u8).collect::<Vec<_>>();
+            let legacy = serde_json::to_vec(&(revision, &raw)).unwrap();
+            assert_eq!(image_unit_digest(revision, &raw).unwrap(), digest(&legacy));
+        }
+    }
+}
+
+#[test]
+fn image_unit_digest_preserves_raw_image_limit() {
+    let mut raw = vec![255; MAX_IMAGE];
+    let legacy = serde_json::to_vec(&(u64::MAX, &raw)).unwrap();
+    assert_eq!(legacy.len(), 4 * MAX_IMAGE + 24);
+    assert_eq!(image_unit_digest(u64::MAX, &raw).unwrap(), digest(&legacy));
+    raw.push(255);
+    assert_eq!(
+        image_unit_digest(u64::MAX, &raw),
+        Err(reject("image bound"))
+    );
+}
+
 struct Temp(std::path::PathBuf);
 impl Temp {
     fn new() -> Self {
@@ -194,6 +219,92 @@ fn standby_complete_join_exact_admission_and_stale_tls_fail_closed() {
 }
 #[test]
 fn actual_old30_new25_waits_for_descendant_retirement_and_survives_restart() {
+    late_delivery_and_restart(false);
+}
+
+#[test]
+fn in_flight_cut_caps_the_floor_and_preserves_rollback_across_restart() {
+    late_delivery_and_restart(true);
+}
+
+#[test]
+fn in_flight_delivery_at_the_floor_survives_restart() {
+    let _serial = super::super::external_store::FIXTURE_SERIAL.lock().unwrap();
+    let da = Temp::new();
+    let db = Temp::new();
+    let mut a = open(&da, 0);
+    let mut b = open(&db, 1);
+    activate(&mut a, &mut b);
+    a.schedule_initial(
+        0,
+        RemoteEvent {
+            source_lp: LpId(0),
+            dest_lp: LpId(1),
+            tick: Tick::from_ticks(40),
+            event_payload: vec![9],
+        },
+    )
+    .unwrap();
+    let delivery = a.pending_packets().unwrap().pop().unwrap();
+    a.close_initial_inputs().unwrap();
+    b.close_initial_inputs().unwrap();
+    let pause = a.pause_cut_with_in_flight().unwrap();
+    let pa = a.prepare_cut(100).unwrap();
+    let revision = a.revision().unwrap();
+    drop(a);
+    drop(b);
+
+    let mut a = open(&da, 0);
+    let mut b = open(&db, 1);
+    assert!(!a.is_active());
+    assert_eq!(a.retained_pause(), Some(pause.as_slice()));
+    assert_eq!(a.prepare_cut(100).unwrap(), pa);
+    assert_eq!(a.revision().unwrap(), revision);
+    assert_eq!(
+        b.receive_from([1; 32], &delivery),
+        Err(ExternalError::Standby)
+    );
+    b.receive_from([1; 32], a.retained_pause().unwrap())
+        .unwrap();
+    assert!(!b.is_active());
+    let pb = b.prepare_cut(100).unwrap();
+    let prepared_revision = b.revision().unwrap();
+    drop(b);
+    let mut b = open(&db, 1);
+    assert_eq!(b.prepare_cut(100).unwrap(), pb);
+    assert_eq!(b.revision().unwrap(), prepared_revision);
+    let cut = a.commit_cut(vec![pa, pb]).unwrap();
+    assert_eq!(
+        b.receive_from([2; 32], &cut),
+        Err(reject("TLS/signing member mismatch"))
+    );
+    assert_eq!(b.revision().unwrap(), prepared_revision);
+    assert_eq!(b.gvt(), 0);
+    assert!(b.receive_from([1; 32], &cut).unwrap().is_empty());
+    assert_eq!((a.gvt(), b.gvt()), (40, 40));
+    assert!(!b.is_active());
+    let applied_revision = b.revision().unwrap();
+    assert!(b.receive_from([1; 32], &cut).unwrap().is_empty());
+    assert_eq!(b.revision().unwrap(), applied_revision);
+    assert_eq!(b.retained_cut_decision(), Some(cut.as_slice()));
+    assert_eq!(a.retained_pause(), None);
+    assert_eq!(b.retained_pause(), None);
+    activate(&mut a, &mut b);
+    assert_eq!(a.pending_packets().unwrap(), vec![delivery.clone()]);
+    let replies = b.receive_from([1; 32], &delivery).unwrap();
+    let revision = b.revision().unwrap();
+    assert_eq!(b.receive_from([1; 32], &delivery).unwrap(), replies);
+    assert_eq!(b.revision().unwrap(), revision);
+    for reply in replies {
+        a.receive_packet(&reply).unwrap();
+    }
+    assert!(a.pending_packets().unwrap().is_empty());
+    assert_eq!(b.run_until_with_budget(100, 2).unwrap(), 1);
+    let model: Model = serde_json::from_slice(b.model_bytes(1).unwrap()).unwrap();
+    assert_eq!(model.trace, vec![(40, vec![9])]);
+}
+
+fn late_delivery_and_restart(capture_in_flight: bool) {
     let _serial = super::super::external_store::FIXTURE_SERIAL.lock().unwrap();
     let da = Temp::new();
     let db = Temp::new();
@@ -213,7 +324,12 @@ fn actual_old30_new25_waits_for_descendant_retirement_and_survives_restart() {
     deliver(&mut a, &mut b, &old);
     b.run_until_with_budget(100, 1).unwrap();
     let child = b.pending_packets().unwrap()[0].clone();
-    deliver(&mut b, &mut a, &child);
+    if capture_in_flight {
+        // The child runs, but its durable admission never reaches B.
+        assert_eq!(a.receive_packet(&child).unwrap().len(), 1);
+    } else {
+        deliver(&mut b, &mut a, &child);
+    }
     a.run_until_with_budget(100, 1).unwrap();
     self_deliver(&mut a, &p10);
     a.run_until_with_budget(100, 3).unwrap();
@@ -235,6 +351,32 @@ fn actual_old30_new25_waits_for_descendant_retirement_and_survives_restart() {
         .reversals
         .iter()
         .any(|r| r.applied && r.receipt.is_none()));
+    let decision = if capture_in_flight {
+        let descendant = b.pending_packets().unwrap()[0].clone();
+        let pause = a.pause_cut_with_in_flight().unwrap();
+        b.receive_packet(&pause).unwrap();
+        assert_eq!(a.receive_packet(&descendant), Err(ExternalError::Paused));
+        let pa = a.prepare_cut(100).unwrap();
+        let pb = b.prepare_cut(100).unwrap();
+
+        let mut inconsistent = b.auth(&pb).unwrap();
+        let Body::Prepare { received, .. } = &mut inconsistent.body else {
+            unreachable!()
+        };
+        received.push((0, [0x99; 32]));
+        received.sort_unstable();
+        let inconsistent = protocol::sign(&inconsistent, &b.key).unwrap();
+        let revision = a.revision().unwrap();
+        assert!(a.commit_cut(vec![pa.clone()]).is_err());
+        assert!(a.commit_cut(vec![pa.clone(), inconsistent]).is_err());
+        assert_eq!(a.revision().unwrap(), revision);
+        let decision = a.commit_cut(vec![pa, pb.clone()]).unwrap();
+        assert_eq!(a.gvt(), 25);
+        assert_eq!(b.prepare_cut(100).unwrap(), pb);
+        Some(decision)
+    } else {
+        None
+    };
     let saved = b.checkpoint().unwrap();
     drop(b);
     let mut b = open(&db, 1);
@@ -242,6 +384,14 @@ fn actual_old30_new25_waits_for_descendant_retirement_and_survives_restart() {
         b.image.processes,
         serde_json::from_slice::<Image>(&saved).unwrap().processes
     );
+    if let Some(decision) = &decision {
+        b.recover_cut(decision).unwrap();
+        assert_eq!(b.gvt(), 25);
+        assert!(!b.is_active());
+        let revision = b.revision().unwrap();
+        b.recover_cut(decision).unwrap();
+        assert_eq!(b.revision().unwrap(), revision);
+    }
     activate(&mut a, &mut b);
     let descendant = b
         .pending_packets()
@@ -331,6 +481,19 @@ fn actual_old30_new25_waits_for_descendant_retirement_and_survives_restart() {
 
     assert_eq!(&ma, serial.process_at(LpId(0)).unwrap());
     assert_eq!(&mb, serial.process_at(LpId(1)).unwrap());
+    if capture_in_flight {
+        assert!(b.image.outgoing.iter().any(|outgoing| {
+            outgoing.message.tick == 35 && outgoing.suppressed && !outgoing.admitted
+        }));
+        assert_eq!(b.minimum(), u128::MAX);
+        let pause = a.pause_cut_with_in_flight().unwrap();
+        b.receive_packet(&pause).unwrap();
+        let pa = a.prepare_cut(100).unwrap();
+        let pb = b.prepare_cut(100).unwrap();
+        let decision = a.commit_cut(vec![pa, pb]).unwrap();
+        b.receive_packet(&decision).unwrap();
+        assert_eq!((a.gvt(), b.gvt()), (100, 100));
+    }
 }
 
 #[test]
@@ -656,4 +819,42 @@ fn committed_image_cannot_use_candidate_future_receipt_reservations() {
         BTreeMap::from([(0, Model::new())])
     )
     .is_err());
+}
+
+#[test]
+fn validation_batches_multiple_proofs_and_rejects_resigned_fact_mismatch() {
+    let _serial = super::super::external_store::FIXTURE_SERIAL.lock().unwrap();
+    let da = Temp::new();
+    let db = Temp::new();
+    let mut a = open(&da, 0);
+    let mut b = open(&db, 1);
+    activate(&mut a, &mut b);
+    for seq in 0..3 {
+        let packet = root(&mut a, seq, 20 + seq as u128, 2);
+        a.receive_packet(&packet).unwrap();
+    }
+    assert!(a.image.proofs.len() >= 3);
+    a.validate(&a.image, ImageValidation::Committed).unwrap();
+    a.validate(&a.image, ImageValidation::Candidate).unwrap();
+    let packet = a.image.proofs[0].clone();
+    let mut record = a.auth(&packet).unwrap();
+    record.body.durable_mut().unwrap().state = [9; 32];
+    let forged = protocol::sign(&record, &a.key).unwrap();
+    let mut image = a.image.clone();
+    image.proofs[0] = forged.clone();
+    for fact in &mut image.facts {
+        for response in &mut fact.responses {
+            if *response == packet {
+                *response = forged.clone();
+            }
+        }
+    }
+    assert_eq!(
+        a.validate(&image, ImageValidation::Committed),
+        Err(reject("durable fact linkage"))
+    );
+    // A failed batch releases its read transaction; another operation can commit.
+    let packet = root(&mut a, 4, 30, 2);
+    a.receive_packet(&packet).unwrap();
+    a.validate(&a.image, ImageValidation::Committed).unwrap();
 }

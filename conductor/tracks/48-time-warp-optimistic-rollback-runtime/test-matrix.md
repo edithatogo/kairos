@@ -1,8 +1,19 @@
+## Current selected runtime and amendment — 3 November 2026
+
+Use actual repo-local Python3.15.2 and Rust1.99.1. Historical1.98/1.76 commands
+below describe their dated receipts, not current dispatch. The validated-read
+amendment passes208 all-feature PDES tests, corruption/proof/CAS/crash regression
+and strict Clippy. Track49's fresh MPI2/4 and two-host3-case matrices bind its
+new source; original CAP48 sixteen-case receipts remain immutable baseline.
+See [current qualification](../49-distributed-mpi-grpc-state-synchronization/native-runtime-qualification-20261103.md).
+
 # Track 48 Test Matrix
 
 | Gate | Command | Required for |
 |---|---|---|
 | Time Warp tests | `cargo test -p kairo-ecs-pdes --features time-warp` | Implementation |
+| In-flight cuts | `cargo test --locked -p kairo-ecs-pdes --all-features --lib in_flight_` | Coordinator and participant restart, rollback parity and delivery at the floor |
+| Three-member cut recovery | With Rust 1.99.1 on PATH and an isolated `CARGO_TARGET_DIR`, run `.venv/bin/python docs/distributed/qualify_cap48.py --cases three-member-cut --output PRIVATE_OUTPUT`. Add `--ssh-args PRIVATE_JSON --remote-repo REMOTE_REPO` to use a provisioned pinned SSH route for the two peers. | Incomplete cut rejection, both partial-commit orders, exact decision replay and serial rollback parity |
 | Conservative regression | `cargo test -p kairo-ecs-pdes --features pdes` | Review |
 | Benchmark compile | `cargo check --benches -p kairo-ecs-pdes --features pdes,time-warp` | Review |
 | Local Time Warp evidence manifest | `node scripts/validation/validate-hpc-parity-evidence.mjs` | Evidence boundary |

@@ -24,6 +24,10 @@ on:
           - typescript
           - csharp
           - go
+      rust_package:
+        description: Exact Rust workspace package (required for rust or all)
+        required: false
+        type: string
       publish:
         description: Actually write to registries
         required: true
@@ -50,13 +54,31 @@ jobs:
         run: python scripts/python_runtime.py --github
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: '26.13.0'
+          node-version: '26.13.1'
           package-manager-cache: false
+      - name: Verify Rust publication scope
+        run: node --test tests/test_publish_registry_rust.mjs
       - name: Validate publication gates
         run: |
           node scripts/validation/validate-code-health.mjs
           node scripts/validation/validate-publication-readiness.mjs
           python packaging/scripts/build_release_manifest.py --check
+      - name: Inventory exact locked Rust dependencies
+        uses: edithatogo/repository-standards/.github/actions/cargo-lock-sbom@bc76f1fbe0fa87a1371eadc06b08f54b48c623f7
+        with:
+          lockfile: Cargo.lock
+          output: .grype/kairos.dependencies.cdx.json
+          name: kairos
+          source-sha: ${{ github.sha }}
+      - name: Scan resolved Rust dependencies with Grype
+        uses: edithatogo/repository-standards/.github/actions/grype-scan@bc76f1fbe0fa87a1371eadc06b08f54b48c623f7
+        with:
+          sbom: .grype/kairos.dependencies.cdx.json
+          mode: enforce
+          severity-cutoff: critical
+          artifact-name: grype-kairos-registry
+          output-directory: .grype/registry-report
+          source-sha: ${{ github.sha }}
       - id: mode
         name: Record publish mode
         env:
@@ -78,20 +100,20 @@ jobs:
         run: python scripts/python_runtime.py --github
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: '26.13.0'
+          node-version: '26.13.1'
           package-manager-cache: false
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:
-          go-version: '1.27.3'
+          go-version: '1.27.4'
           cache: false
-      - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: |
             10.0.x
             11.0.x
       - uses: julia-actions/setup-julia@da908477b5db94c10ffce8cfea9f2b3b9d5db687 # v3.0.3
         with:
-          version: 'v1.13.3'
+          version: 'v1.13.4'
       - name: Ensure R is available
         run: |
           if ! command -v Rscript >/dev/null 2>&1; then
@@ -103,10 +125,11 @@ jobs:
         env:
           KAIROS_ECOSYSTEM: ${{ github.event.inputs.ecosystem }}
           KAIROS_VERSION: ${{ github.event.inputs.version }}
+          KAIROS_RUST_PACKAGE: ${{ github.event.inputs.rust_package }}
         run: |
           python packaging/scripts/build_release_manifest.py --version "$KAIROS_VERSION" --dry-run true
           python packaging/scripts/build_release_manifest.py --verify-existing
-          node scripts/release/publish-registry.mjs --mode dry-run --ecosystem "$KAIROS_ECOSYSTEM" --version "$KAIROS_VERSION"
+          node scripts/release/publish-registry.mjs --mode dry-run --ecosystem "$KAIROS_ECOSYSTEM" --version "$KAIROS_VERSION" --rust-package "$KAIROS_RUST_PACKAGE"
 
   publish:
     name: protected registry publication
@@ -128,20 +151,20 @@ jobs:
         run: python scripts/python_runtime.py --github
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: '26.13.0'
+          node-version: '26.13.1'
           package-manager-cache: false
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:
-          go-version: '1.27.3'
+          go-version: '1.27.4'
           cache: false
-      - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: |
             10.0.x
             11.0.x
       - uses: julia-actions/setup-julia@da908477b5db94c10ffce8cfea9f2b3b9d5db687 # v3.0.3
         with:
-          version: 'v1.13.3'
+          version: 'v1.13.4'
       - name: Ensure R is available
         run: |
           if ! command -v Rscript >/dev/null 2>&1; then
@@ -158,10 +181,11 @@ jobs:
           CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
           KAIROS_ECOSYSTEM: ${{ github.event.inputs.ecosystem }}
           KAIROS_VERSION: ${{ github.event.inputs.version }}
+          KAIROS_RUST_PACKAGE: ${{ github.event.inputs.rust_package }}
           NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          node scripts/release/publish-registry.mjs --mode publish --ecosystem "$KAIROS_ECOSYSTEM" --version "$KAIROS_VERSION"
+          node scripts/release/publish-registry.mjs --mode publish --ecosystem "$KAIROS_ECOSYSTEM" --version "$KAIROS_VERSION" --rust-package "$KAIROS_RUST_PACKAGE"
       - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # release/v1
         if: ${{ github.event.inputs.ecosystem == 'all' || github.event.inputs.ecosystem == 'python' }}
         with:
