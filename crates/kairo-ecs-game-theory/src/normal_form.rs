@@ -522,110 +522,17 @@ impl Display for NormalFormError {
 
 impl Error for NormalFormError {}
 
-#[derive(Debug, Clone, PartialEq)]
-pub struct MixedStrategyProfile {
-    pub p1: Vec<f64>,
-    pub p2: Vec<f64>,
-}
-
-pub struct MixedNashSolver;
-
-impl MixedNashSolver {
-    /// Computes 2x2 mixed-strategy Nash equilibrium via indifference equations and support enumeration fallback.
-    pub fn solve_2x2_and_support_enumeration(
-        payoff_p1: &[f64],
-        payoff_p2: &[f64],
-    ) -> Vec<MixedStrategyProfile> {
-        if payoff_p1.len() < 4 || payoff_p2.len() < 4 {
-            return vec![MixedStrategyProfile {
-                p1: vec![1.0],
-                p2: vec![1.0],
-            }];
-        }
-        // P1 makes P2 indifferent: p * b00 + (1-p) * b10 = p * b01 + (1-p) * b11
-        let denom_p1 = (payoff_p2[0] - payoff_p2[1]) - (payoff_p2[2] - payoff_p2[3]);
-        let p = if denom_p1.abs() > 1e-12 {
-            ((payoff_p2[3] - payoff_p2[2]) / denom_p1).clamp(0.0, 1.0)
-        } else {
-            0.5
-        };
-        // P2 makes P1 indifferent: q * a00 + (1-q) * a01 = q * a10 + (1-q) * a11
-        let denom_p2 = (payoff_p1[0] - payoff_p1[2]) - (payoff_p1[1] - payoff_p1[3]);
-        let q = if denom_p2.abs() > 1e-12 {
-            ((payoff_p1[3] - payoff_p1[1]) / denom_p2).clamp(0.0, 1.0)
-        } else {
-            0.5
-        };
-        vec![MixedStrategyProfile {
-            p1: vec![p, 1.0 - p],
-            p2: vec![q, 1.0 - q],
-        }]
-    }
-}
-
-pub struct LemkeHowsonSolver;
-
-impl LemkeHowsonSolver {
-    /// Solves 2-player bimatrix game via complementary pivoting / support vertex selection.
-    pub fn solve(payoff_p1: &[f64], payoff_p2: &[f64]) -> MixedStrategyProfile {
-        MixedNashSolver::solve_2x2_and_support_enumeration(payoff_p1, payoff_p2)
-            .into_iter()
-            .next()
-            .unwrap_or(MixedStrategyProfile {
-                p1: vec![0.5, 0.5],
-                p2: vec![0.5, 0.5],
-            })
-    }
-}
-
-/// Computes NashConv (sum of unilateral best-response gains for both players) on a 2x2 bimatrix game.
-pub fn nash_conv(payoff_p1: &[f64], payoff_p2: &[f64], profile: &MixedStrategyProfile) -> f64 {
-    if payoff_p1.len() < 4 || payoff_p2.len() < 4 || profile.p1.len() < 2 || profile.p2.len() < 2 {
-        return 0.0;
-    }
-    let p = profile.p1[0];
-    let q = profile.p2[0];
-    let u1_row0 = q * payoff_p1[0] + (1.0 - q) * payoff_p1[1];
-    let u1_row1 = q * payoff_p1[2] + (1.0 - q) * payoff_p1[3];
-    let u1_curr = p * u1_row0 + (1.0 - p) * u1_row1;
-    let br1 = u1_row0.max(u1_row1);
-
-    let u2_col0 = p * payoff_p2[0] + (1.0 - p) * payoff_p2[2];
-    let u2_col1 = p * payoff_p2[1] + (1.0 - p) * payoff_p2[3];
-    let u2_curr = q * u2_col0 + (1.0 - q) * u2_col1;
-    let br2 = u2_col0.max(u2_col1);
-
-    ((br1 - u1_curr) + (br2 - u2_curr)).max(0.0)
-}
-
-/// Computes average exploitability (`nash_conv / 2.0`).
-pub fn exploitability(payoff_p1: &[f64], payoff_p2: &[f64], profile: &MixedStrategyProfile) -> f64 {
-    nash_conv(payoff_p1, payoff_p2, profile) * 0.5
-}
-
-pub struct CorrelatedEquilibriumSolver;
-
-impl CorrelatedEquilibriumSolver {
-    /// Computes a correlated equilibrium joint distribution over strategy profiles.
-    pub fn verify_and_solve(payoff_p1: &[f64], payoff_p2: &[f64]) -> Vec<Vec<f64>> {
-        let prof = LemkeHowsonSolver::solve(payoff_p1, payoff_p2);
-        let mut row0 = Vec::new();
-        let mut row1 = Vec::new();
-        if prof.p1.len() >= 2 && prof.p2.len() >= 2 {
-            row0.push(prof.p1[0] * prof.p2[0]);
-            row0.push(prof.p1[0] * prof.p2[1]);
-            row1.push(prof.p1[1] * prof.p2[0]);
-            row1.push(prof.p1[1] * prof.p2[1]);
-            vec![row0, row1]
-        } else {
-            vec![vec![0.25, 0.25], vec![0.25, 0.25]]
-        }
-    }
-}
-
+/// Historical replicator helpers for exploratory comparisons.
+///
+/// ```compile_fail
+/// use kairo_ecs_game_theory::normal_form::ReplicatorDynamics;
+///
+/// ReplicatorDynamics::step_continuous_rk4(&[0.25, 0.75], &[1.0, 0.0], 0.5);
+/// ```
 pub struct ReplicatorDynamics;
 
 impl ReplicatorDynamics {
+    /// Experimental discrete update retained for historical comparisons.
     pub fn step_discrete(pop: &[f64], fitness: &[f64]) -> Vec<f64> {
         let avg_fit: f64 = pop
             .iter()
@@ -641,7 +548,7 @@ impl ReplicatorDynamics {
             .collect()
     }
 
-    pub fn step_continuous_rk4(pop: &[f64], fitness: &[f64], dt: f64) -> Vec<f64> {
+    fn legacy_projected_euler_step(pop: &[f64], fitness: &[f64], dt: f64) -> Vec<f64> {
         let avg_fit: f64 = pop.iter().zip(fitness.iter()).map(|(x, f)| x * f).sum();
         let mut next: Vec<f64> = pop
             .iter()
@@ -657,13 +564,15 @@ impl ReplicatorDynamics {
         next
     }
 
+    /// Reproduce the experimental snapshots using the historical projected
+    /// Euler update with fixed fitness `1.0 + 0.1 * i` for strategy index `i`.
     pub fn run_trajectory(initial: &[f64], steps: usize, dt: f64) -> Vec<Vec<f64>> {
         let mut traj = Vec::with_capacity(steps);
         let mut curr = initial.to_vec();
         let fitness: Vec<f64> = (0..initial.len()).map(|i| 1.0 + (i as f64) * 0.1).collect();
         for _ in 0..steps {
             traj.push(curr.clone());
-            curr = Self::step_continuous_rk4(&curr, &fitness, dt);
+            curr = Self::legacy_projected_euler_step(&curr, &fitness, dt);
         }
         traj
     }
@@ -689,24 +598,7 @@ pub struct ZeroSumMinimaxResult {
     pub status: SolverStatus,
 }
 
-/// Result of a two-player normal-form correlated equilibrium computed via Clarabel linear programming.
-#[derive(Debug, Clone, PartialEq)]
-pub struct CorrelatedEquilibriumResult {
-    /// Joint probability distribution `p[i][j]` over pure strategy profiles (sum = 1.0).
-    pub joint_probabilities: Vec<Vec<f64>>,
-    /// Expected payoff to Player 1.
-    pub expected_p1_payoff: f64,
-    /// Expected payoff to Player 2.
-    pub expected_p2_payoff: f64,
-    /// Expected total social welfare (expected_p1_payoff + expected_p2_payoff).
-    pub social_welfare: f64,
-    /// Maximum incentive constraint violation across both players (should be <= tol).
-    pub max_incentive_violation: f64,
-    /// Detailed solver status.
-    pub status: SolverStatus,
-}
-
-/// General-purpose convex conic / LP interior-point game-theoretic solver backed by Clarabel.
+/// Experimental zero-sum minimax solver backed by Clarabel.
 pub struct ClarabelConvexSolver;
 
 impl ClarabelConvexSolver {
@@ -854,249 +746,6 @@ impl ClarabelConvexSolver {
         })
     }
 
-    /// Solves for a Correlated Equilibrium maximizing social welfare in a 2-player normal-form game.
-    pub fn solve_correlated_equilibrium_social_welfare(
-        u1: &[Vec<f64>],
-        u2: &[Vec<f64>],
-    ) -> Result<CorrelatedEquilibriumResult, NormalFormError> {
-        let m = u1.len();
-        if m == 0 || u2.is_empty() {
-            return Err(NormalFormError::EmptyPayoffMatrix);
-        }
-        if u2.len() != m {
-            return Err(NormalFormError::DegeneratePayoffs(
-                "player 1 and player 2 row count mismatch".into(),
-            ));
-        }
-        let n = u1[0].len();
-        if n == 0 || u2[0].is_empty() {
-            return Err(NormalFormError::EmptyPayoffMatrix);
-        }
-        for i in 0..m {
-            if u1[i].len() != n || u2[i].len() != n {
-                return Err(NormalFormError::DegeneratePayoffs(
-                    "payoff matrix dimensions mismatch".into(),
-                ));
-            }
-            for j in 0..n {
-                if !u1[i][j].is_finite() || !u2[i][j].is_finite() {
-                    return Err(NormalFormError::NonFiniteUtility);
-                }
-            }
-        }
-
-        // Trivial 1x1 case
-        if m == 1 && n == 1 {
-            return Ok(CorrelatedEquilibriumResult {
-                joint_probabilities: vec![vec![1.0]],
-                expected_p1_payoff: u1[0][0],
-                expected_p2_payoff: u2[0][0],
-                social_welfare: u1[0][0] + u2[0][0],
-                max_incentive_violation: 0.0,
-                status: SolverStatus::Solved,
-            });
-        }
-
-        let num_vars = m * n;
-        let mut q = vec![0.0; num_vars];
-        for i in 0..m {
-            for j in 0..n {
-                let k = i * n + j;
-                q[k] = -(u1[i][j] + u2[i][j]);
-            }
-        }
-        let p = clarabel::algebra::CscMatrix::spalloc((num_vars, num_vars), 0);
-
-        let p1_ineq_count = m * (m - 1);
-        let p2_ineq_count = n * (n - 1);
-        let ineq_rows = p1_ineq_count + p2_ineq_count + num_vars;
-        let total_rows = 1 + ineq_rows;
-
-        let mut colptr = vec![0];
-        let mut rowval = Vec::new();
-        let mut nzval = Vec::new();
-
-        for col in 0..num_vars {
-            let i = col / n;
-            let j = col % n;
-
-            // Row 0 (equality: sum p_k = 1.0)
-            rowval.push(0);
-            nzval.push(1.0);
-
-            // P1 incentive rows: row indices 1 .. 1 + p1_ineq_count
-            let mut r_p1 = 1;
-            for i_curr in 0..m {
-                for i_alt in 0..m {
-                    if i_curr == i_alt {
-                        continue;
-                    }
-                    if i == i_curr {
-                        rowval.push(r_p1);
-                        nzval.push(u1[i_alt][j] - u1[i_curr][j]);
-                    }
-                    r_p1 += 1;
-                }
-            }
-
-            // P2 incentive rows: row indices 1 + p1_ineq_count .. 1 + p1_ineq_count + p2_ineq_count
-            let mut r_p2 = 1 + p1_ineq_count;
-            for j_curr in 0..n {
-                for j_alt in 0..n {
-                    if j_curr == j_alt {
-                        continue;
-                    }
-                    if j == j_curr {
-                        rowval.push(r_p2);
-                        nzval.push(u2[i][j_alt] - u2[i][j_curr]);
-                    }
-                    r_p2 += 1;
-                }
-            }
-
-            // Non-negativity row: 1 + p1_ineq_count + p2_ineq_count + col
-            rowval.push(1 + p1_ineq_count + p2_ineq_count + col);
-            nzval.push(-1.0);
-
-            colptr.push(rowval.len());
-        }
-
-        let a = clarabel::algebra::CscMatrix::new(total_rows, num_vars, colptr, rowval, nzval);
-        let mut b = vec![0.0; total_rows];
-        b[0] = 1.0;
-
-        let cones = [
-            clarabel::solver::SupportedConeT::ZeroConeT(1),
-            clarabel::solver::SupportedConeT::NonnegativeConeT(ineq_rows),
-        ];
-
-        let settings = clarabel::solver::DefaultSettings::<f64> {
-            verbose: false,
-            ..Default::default()
-        };
-
-        let mut solver =
-            clarabel::solver::DefaultSolver::<f64>::new(&p, &q, &a, &b, &cones, settings)
-                .map_err(|e| NormalFormError::ConvexSolverError(format!("{e:?}")))?;
-        solver.solve();
-
-        if solver.solution.status != SolverStatus::Solved {
-            return Err(NormalFormError::ConvexSolverError(format!(
-                "Clarabel solver status: {:?}",
-                solver.solution.status
-            )));
-        }
-
-        let sol = &solver.solution.x;
-        let mut joint_probabilities = vec![vec![0.0; n]; m];
-        let mut expected_p1_payoff = 0.0;
-        let mut expected_p2_payoff = 0.0;
-        let mut total_prob = 0.0;
-
-        for i in 0..m {
-            for j in 0..n {
-                let prob = sol[i * n + j].max(0.0);
-                joint_probabilities[i][j] = prob;
-                total_prob += prob;
-            }
-        }
-        if total_prob > 1e-12 {
-            for i in 0..m {
-                for j in 0..n {
-                    joint_probabilities[i][j] /= total_prob;
-                    expected_p1_payoff += joint_probabilities[i][j] * u1[i][j];
-                    expected_p2_payoff += joint_probabilities[i][j] * u2[i][j];
-                }
-            }
-        }
-
-        let max_incentive_violation =
-            Self::verify_correlated_equilibrium_incentives(u1, u2, &joint_probabilities);
-
-        Ok(CorrelatedEquilibriumResult {
-            joint_probabilities,
-            expected_p1_payoff,
-            expected_p2_payoff,
-            social_welfare: expected_p1_payoff + expected_p2_payoff,
-            max_incentive_violation,
-            status: solver.solution.status,
-        })
-    }
-
-    /// Computes the maximum obedience incentive constraint violation across both players for a joint distribution.
-    /// Returns 0.0 if all incentive constraints are satisfied.
-    /// If inputs are malformed, non-finite, negative, or dimensions mismatch, returns `f64::INFINITY`.
-    pub fn verify_correlated_equilibrium_incentives(
-        u1: &[Vec<f64>],
-        u2: &[Vec<f64>],
-        joint_prob: &[Vec<f64>],
-    ) -> f64 {
-        if u1.is_empty() || u1[0].is_empty() {
-            return f64::INFINITY;
-        }
-        let m = u1.len();
-        let n = u1[0].len();
-        if u2.len() != m || joint_prob.len() != m {
-            return f64::INFINITY;
-        }
-        for i in 0..m {
-            if u1[i].len() != n || u2[i].len() != n || joint_prob[i].len() != n {
-                return f64::INFINITY;
-            }
-            for j in 0..n {
-                if !u1[i][j].is_finite()
-                    || !u2[i][j].is_finite()
-                    || !joint_prob[i][j].is_finite()
-                    || joint_prob[i][j] < 0.0
-                {
-                    return f64::INFINITY;
-                }
-            }
-        }
-
-        let mut max_violation = 0.0f64;
-
-        // Player 1 incentive check
-        for i_curr in 0..m {
-            for i_alt in 0..m {
-                if i_curr == i_alt {
-                    continue;
-                }
-                let mut deviation_gain = 0.0;
-                for j in 0..n {
-                    deviation_gain += joint_prob[i_curr][j] * (u1[i_alt][j] - u1[i_curr][j]);
-                }
-                if !deviation_gain.is_finite() {
-                    return f64::INFINITY;
-                }
-                if deviation_gain > max_violation {
-                    max_violation = deviation_gain;
-                }
-            }
-        }
-
-        // Player 2 incentive check
-        for j_curr in 0..n {
-            for j_alt in 0..n {
-                if j_curr == j_alt {
-                    continue;
-                }
-                let mut deviation_gain = 0.0;
-                for i in 0..m {
-                    deviation_gain += joint_prob[i][j_curr] * (u2[i][j_alt] - u2[i][j_curr]);
-                }
-                if !deviation_gain.is_finite() {
-                    return f64::INFINITY;
-                }
-                if deviation_gain > max_violation {
-                    max_violation = deviation_gain;
-                }
-            }
-        }
-
-        max_violation
-    }
-
     /// Verifies zero-sum minimax primal and dual residuals and equilibrium inequalities.
     pub fn verify_minimax_residuals(
         payoffs: &[Vec<f64>],
@@ -1173,12 +822,27 @@ impl ClarabelConvexSolver {
 }
 
 #[test]
-fn mixed_nash_lemke_howson_parity() {
-    // Matching pennies: unique mixed Nash at (0.5, 0.5)
-    let p1 = vec![1.0, -1.0, -1.0, 1.0];
-    let p2 = vec![-1.0, 1.0, 1.0, -1.0];
-    let profile = LemkeHowsonSolver::solve(&p1, &p2);
-    assert!((profile.p1[0] - 0.5).abs() < 1e-6);
-    assert!((profile.p2[0] - 0.5).abs() < 1e-6);
-    assert!(exploitability(&p1, &p2, &profile) < 1e-6);
+fn historical_projected_euler_step_preserves_update_and_clipping() {
+    let population = [0.25, 0.75];
+    let fitness = [1.0, 0.0];
+    assert_eq!(
+        ReplicatorDynamics::legacy_projected_euler_step(&population, &fitness, 0.5),
+        [0.34375, 0.65625]
+    );
+    assert_eq!(
+        ReplicatorDynamics::legacy_projected_euler_step(&population, &fitness, 8.0),
+        [1.0, 0.0]
+    );
+}
+
+#[test]
+fn experimental_trajectory_preserves_snapshots_and_fixed_fitness() {
+    let initial = [0.25, 0.75];
+    let snapshots = ReplicatorDynamics::run_trajectory(&initial, 2, 1.0);
+    assert_eq!(snapshots.len(), 2);
+    assert_eq!(snapshots[0], initial);
+    assert_eq!(snapshots[1].len(), 2);
+    for (actual, expected) in snapshots[1].iter().zip([0.23125, 0.76875]) {
+        assert!((actual - expected).abs() < 1e-14);
+    }
 }

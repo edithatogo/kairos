@@ -1,3 +1,20 @@
+## Local cluster recovery — 26 November 2026
+
+The CAP-48 reference and both durable-admission restart cases passed on two
+Apple Container guests on one Mac at `c538ba3a`. Both restart cases
+reproduced the uninterrupted run's retained state and matched the native
+serial oracle. Track 48 retains its accepted scope in the registry.
+[Run evidence](../50-numa-topology-affinity-memory-lifecycle/evidence/local-simulations-20261126.md#two-worker-rollback-and-restart)
+
+## Track49 native amendment accepted — 3 November 2026
+
+[Track49 qualification](../49-distributed-mpi-grpc-state-synchronization/native-runtime-qualification-20261103.md)
+adds actual MPI2/4 and Mac/Colab entity/rollback/restart acceptance. The private
+operation-scoped validated-read amendment passes208 PDES tests and fresh9 native
+cases. The original CAP48 sixteen-case acceptance remains baseline evidence;
+it is not relabelled as execution on the amended source. Root alone owns final
+hosted/global closeout; other historical assignments below remain history.
+
 # Track 48 Handoff
 
 Last updated: 2026-10-03
@@ -602,3 +619,72 @@ port-zero listener while starting A; all50 assertions/deadlines stay. Seven
 affected tests and strict Clippy pass. Independent review accepts unchanged
 production/native evidence. Root owns final-head hosted readback only; no native
 operation or Colab session is active. The failure and focused success are archived.
+
+## In-flight cut qualification — 23 November 2026
+
+Chat `01a1fd18-51c7-7963-a3cc-d262d54582ba` owns this change in
+`/Users/doughnut/.codex/worktrees/kairos-ci-closeout/kairos`. Its scope is the
+PDES external runtime, protocol, regression fixtures and this track's evidence.
+The isolated Mac and NAS qualification workers and SSH tunnel have exited.
+
+The new signed pause freezes the current membership and retains unfinished
+deliveries. Reopening either participant permits control-plane cut recovery
+while model execution awaits complete activation. Both participants restarted
+before the NAS received the pause in the first mTLS case. The original
+delivery ran once at the common tick-40 floor. In the second case, the NAS
+restarted with a prepared cut and an outstanding descendant anti-message.
+The floor advanced from 25 to 100 after replay, with exact serial model parity.
+
+The fixture built the reviewed runtime on macOS ARM64 and Linux x86-64 with
+Rust 1.99.1, using the existing native worker with two test command selectors.
+The result and event log SHA-256 digests were
+`5f71d1cff5a8ea631d55a9acee00ab8ac994c947f866a84b77d81be02628ec21` and
+`faf2e600dc44f4f58da1d3815cb60ae6e0dd1ff2f2adc89d6c8fd7545a39912b`.
+All 212 PDES tests and strict Clippy passed. Independent review identified both
+restart cases and accepted their fixes. Hosted integration is the next gate.
+The [cut decision](adr-external-engine-20261103.md#cuts-with-retained-in-flight-work)
+defines the fixed-membership boundary.
+
+## Three-member cut recovery
+
+Chat `01a1fd18-51c7-7963-a3cc-d262d54582ba` owned this patch in the
+`kairos-ci-closeout` worktree. It covered the prepared standby ingress,
+its Rust regression, the native qualification worker's routes and the
+three-member scenario. This work merged in PR #447.
+
+Rust 1.99.1 built a macOS ARM64 coordinator and two Linux x86-64 NAS workers.
+The native driver provisions separate SQLite stores and TLS identities, then
+calls `recover_group_in_flight` in
+[`qualify_cap48.py`](../../../docs/distributed/qualify_cap48.py).
+Each inter-host exchange uses real Tonic mTLS.
+
+The coordinator rejected a cut with two prepares and left its revision and
+floor intact. The coordinator and third worker restarted before delivery of the
+pause. The third worker then persisted its prepare and restarted again before
+receiving the decision over mTLS. Each floor became 10. The duplicate decision
+preserved the reopened worker's revision. A complete activation restored live
+execution, the tick-10 delivery replayed once, and the coordinator and first
+worker each rolled back once. Their model, RNG and trace bytes matched the
+serial reference. The next cut advanced all three floors to 100.
+
+## Partial-commit recovery
+
+Chat `01a1fd18-51c7-7963-a3cc-d262d54582ba` owns the qualification runner and
+evidence on `codex/three-member-cut-recovery-20261124` in the
+`kairos-ci-closeout` worktree. The next operation is protected PR integration.
+
+The `three-member-cut` selector runs the original case and both partial
+commit orders. Each new case kills the coordinator after one peer applies
+the decision. The coordinator reopens its store and recovers the exact signed
+decision, and the waiting peer recovers its original prepare. Resending the
+decision advances the waiting peer to tick 10 and preserves the revision of the
+peer that already applied it. After successor activation, final model, RNG,
+and trace bytes match the serial reference. The next cut reaches tick 100
+on all three workers.
+
+The integrated command passed all three cases with a macOS ARM64 coordinator
+and two Linux x86-64 workers using Rust 1.99.1 and Python 3.15.2. It exercised
+11 process deaths across the three cases. On Linux, fault injection opens a
+pidfd and verifies the executable and settings before signalling a worker. The
+same controller passed all three local cases and all 16 existing two-worker
+cases. [Native receipt](evidence/three-member-partial-commit-20261124.json).

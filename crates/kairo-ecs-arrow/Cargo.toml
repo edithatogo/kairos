@@ -9,9 +9,12 @@ publish = false # Git Polars closure: crates.io publication awaits a separately 
 description = "Arrow telemetry and event log serialization for KairoECS"
 
 [dependencies]
+kairo-ecs-core = { path = "../kairo-ecs-core", version = "0.0.0", features = ["checkpoint-json"], optional = true }
 kairo-ecs-types = { path = "../kairo-ecs-types", version = "0.0.0" }
+kairo-ecs-rng = { path = "../kairo-ecs-rng", version = "0.0.0", optional = true }
 sha2 = { version = "0.11.1", default-features = false }
 tempfile = "3.27.0"
+hdf5-metno = { version = "=0.15.5", optional = true }
 
 # Track 62 Phase 0: the official Arrow logical-type crate, admitted default-off
 # behind `arrow-native`. Phase 0 only needs schema types; see the handoff for
@@ -24,7 +27,7 @@ polars = { git = "https://github.com/pola-rs/polars.git", rev = "96439685eb2f951
 
 # Track 70 Phase 2: same pinned polars-arrow version, named edge only for the
 # Arrow C Data Interface FFI layer (`polars_arrow::ffi`). No new transitive
-# dependencies: polars already pulls polars-arrow 0.55.2.
+# dependencies: polars already pulls polars-arrow 0.55.1 at the same Git revision.
 polars-arrow = { git = "https://github.com/pola-rs/polars.git", rev = "96439685eb2f95108f51087d2b76091917f2593c", version = "0.55.1", default-features = false, optional = true }
 
 # Track 70 Phase 3 Task 3.2: run-output manifest (de)serialization behind
@@ -38,6 +41,10 @@ cap-fs-ext = { version = "4.0.3", default-features = false, optional = true }
 same-file = { version = "1.0.6", optional = true }
 kairo-ecs-fs-guard = { path = "../kairo-ecs-fs-guard", version = "0.1.0", optional = true }
 
+[target.'cfg(any(target_os = "linux", target_os = "macos"))'.dependencies]
+kairo-ecs-adios2 = { path = "../kairo-ecs-adios2", version = "0.1.0", features = ["native"], optional = true }
+rustix = { version = "1.1.6", features = ["fs"], optional = true }
+
 [features]
 default = []
 # Real from Phase 0: official arrow_schema::Schema parity for EVENT_LOG_FIELDS.
@@ -49,15 +56,20 @@ arrow-native = ["dep:arrow-schema"]
 # Tracks 93/94/96 sequencing gate recorded in the track handoff.
 serde-runtime = ["dep:serde", "dep:serde_json"]
 polars-native = ["dep:polars", "dep:polars-arrow", "dep:cap-primitives", "dep:cap-fs-ext", "dep:same-file", "dep:kairo-ecs-fs-guard", "serde-runtime"]
+cohort-native = ["polars-native", "dep:kairo-ecs-rng"]
 # Still a stub, as registered in #261. Admitting parquet pulls arrow-array,
 # which transitively pulls tiny-keccak (CC0-1.0); that licence decision belongs
 # to Track 29/20 and is deliberately not taken here.
 parquet-native = []
 parallel-io = []
-hdf5 = ["parallel-io"]
-adios2 = ["parallel-io"]
+engine-checkpoint = ["parallel-io", "dep:kairo-ecs-core"]
+hdf5 = ["parallel-io", "dep:hdf5-metno"]
+adios2 = ["parallel-io", "dep:kairo-ecs-adios2", "dep:rustix"]
 
 [dev-dependencies]
+kairo-ecs-rng = { path = "../kairo-ecs-rng", version = "0.0.0" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
 # Track 70 Phase 3 Task 3.3: run-output publication benchmarks. Criterion is
 # already a workspace dependency via kairo-ecs-bench (no new transitive tree);
 # the bench target is polars-native-only so default builds never compile it.

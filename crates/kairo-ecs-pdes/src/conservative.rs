@@ -10,6 +10,8 @@ use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::thread;
 
 use kairo_ecs_types::{SimDuration, SimTime};
+#[cfg(feature = "pdes-worker-pool")]
+use rayon::{prelude::*, ThreadPool, ThreadPoolBuilder};
 
 use super::{LpId, PartitionPlan, RemoteEvent, Tick};
 
@@ -107,12 +109,12 @@ pub struct RuntimeReport {
     pub rounds: u64,
     /// Monotonic global virtual time snapshots, beginning at zero.
     pub gvt_history: Vec<Tick>,
-    /// Maximum spawned LP worker cohort in one execution round.
-    /// This does not measure simultaneous CPU execution.
+    /// Maximum number of LPs with eligible work in one execution round.
     pub worker_count: usize,
 }
 
 type QueueKey = (Tick, LpId, u64);
+type RoundBatches = BTreeMap<LpId, Vec<RemoteEvent>>;
 
 /// A production in-process conservative runtime. Each logical process has one
 /// owned state value and one timestamp-ordered input queue.
@@ -131,6 +133,28 @@ pub struct ConservativeRuntime<P: ConservativeProcess> {
     gvt: Tick,
     report: RuntimeReport,
     last_requested_horizon: Option<Tick>,
+    #[cfg(feature = "pdes-worker-pool")]
+    workers: Option<ThreadPool>,
+}
+
+fn run_batch<P: ConservativeProcess>(
+    lp_id: LpId,
+    process: &mut P,
+    batch: &[RemoteEvent],
+) -> Result<Vec<(Tick, RemoteEvent)>, RuntimeError> {
+    let mut outbound = Vec::new();
+    for event in batch {
+        let emitted =
+            catch_unwind(AssertUnwindSafe(|| process.on_event(event))).map_err(|payload| {
+                // Even cleanup of a user-defined panic payload can unwind.
+                if let Err(cleanup_panic) = catch_unwind(AssertUnwindSafe(|| drop(payload))) {
+                    std::mem::forget(cleanup_panic);
+                }
+                RuntimeError::HandlerPanicked(lp_id)
+            })?;
+        outbound.extend(emitted.into_iter().map(|out| (event.tick, out)));
+    }
+    Ok(outbound)
 }
 
 impl<P: ConservativeProcess> ConservativeRuntime<P> {
@@ -225,6 +249,8 @@ impl<P: ConservativeProcess> ConservativeRuntime<P> {
                 worker_count: 0,
             },
             last_requested_horizon: None,
+            #[cfg(feature = "pdes-worker-pool")]
+            workers: None,
         })
     }
 
@@ -279,17 +305,71 @@ impl<P: ConservativeProcess> ConservativeRuntime<P> {
             .ok_or(RuntimeError::HorizonOverflow(inclusive_horizon))?;
         self.initial_events_open = false;
         self.last_requested_horizon = Some(inclusive_horizon);
+        let safe = self
+            .processes
+            .keys()
+            .map(|&lp_id| (lp_id, exclusive_horizon))
+            .collect();
+        self.run_rounds(
+            inclusive_horizon,
+            exclusive_horizon,
+            event_budget,
+            safe,
+            &mut Vec::new(),
+            #[cfg(feature = "pdes-worker-pool")]
+            None,
+        )
+    }
+
+    fn run_rounds(
+        &mut self,
+        inclusive_horizon: Tick,
+        exclusive_horizon: Tick,
+        event_budget: usize,
+        mut safe: BTreeMap<LpId, Tick>,
+        staged: &mut Vec<RemoteEvent>,
+        #[cfg(feature = "pdes-worker-pool")] mut first_round: Option<RoundBatches>,
+    ) -> Result<RuntimeReport, RuntimeError> {
+        #[cfg(feature = "pdes-worker-pool")]
+        let in_pool = first_round.is_some();
         let mut events_this_call = 0usize;
 
         loop {
-            let safe = self.compute_safe_frontiers(exclusive_horizon);
+            self.update_safe_frontiers(exclusive_horizon, &mut safe);
             let remaining = event_budget.saturating_sub(events_this_call);
+            #[cfg(not(feature = "pdes-worker-pool"))]
             let batches = self.take_eligible_batches(&safe, remaining);
+            #[cfg(feature = "pdes-worker-pool")]
+            let batches = first_round
+                .take()
+                .unwrap_or_else(|| self.take_eligible_batches(&safe, remaining));
             let has_work = batches.values().any(|batch| !batch.is_empty());
             let mut advanced = false;
             if has_work {
+                #[cfg(feature = "pdes-worker-pool")]
+                if !in_pool {
+                    let first_lp = batches
+                        .iter()
+                        .find_map(|(&lp_id, batch)| (!batch.is_empty()).then_some(lp_id))
+                        .expect("only nonempty rounds execute");
+                    let workers = self.take_workers(first_lp)?;
+                    // Enter the pool at the first eligible round. Each later round
+                    // still selects inputs afresh after the previous commit.
+                    let report = workers.install(|| {
+                        self.run_rounds(
+                            inclusive_horizon,
+                            exclusive_horizon,
+                            event_budget,
+                            safe,
+                            staged,
+                            Some(batches),
+                        )
+                    });
+                    self.workers = Some(workers);
+                    return report;
+                }
                 let count = batches.values().map(Vec::len).sum::<usize>();
-                self.execute_round(batches)?;
+                self.execute_round(batches, staged)?;
                 events_this_call += count;
                 self.report.rounds = self.report.rounds.saturating_add(1);
             }
@@ -367,28 +447,17 @@ impl<P: ConservativeProcess> ConservativeRuntime<P> {
         Ok(())
     }
 
-    fn compute_safe_frontiers(&self, horizon: Tick) -> BTreeMap<LpId, Tick> {
-        self.processes
-            .keys()
-            .copied()
-            .map(|destination| {
-                let inbound = self
-                    .outbound_bounds
-                    .iter()
-                    .filter(|((_, target), _)| *target == destination)
-                    .map(|(_, bound)| *bound)
-                    .min()
-                    .unwrap_or(horizon);
-                (destination, inbound.min(horizon))
-            })
-            .collect()
+    fn update_safe_frontiers(&self, horizon: Tick, safe: &mut BTreeMap<LpId, Tick>) {
+        for frontier in safe.values_mut() {
+            *frontier = horizon;
+        }
+        for (&(_, destination), &bound) in &self.outbound_bounds {
+            let frontier = safe.get_mut(&destination).expect("validated destination");
+            *frontier = (*frontier).min(bound);
+        }
     }
 
-    fn take_eligible_batches(
-        &mut self,
-        safe: &BTreeMap<LpId, Tick>,
-        limit: usize,
-    ) -> BTreeMap<LpId, Vec<RemoteEvent>> {
+    fn take_eligible_batches(&mut self, safe: &BTreeMap<LpId, Tick>, limit: usize) -> RoundBatches {
         let mut batches = BTreeMap::new();
         let mut remaining = limit;
         for (&lp_id, queue) in &mut self.queues {
@@ -420,9 +489,11 @@ impl<P: ConservativeProcess> ConservativeRuntime<P> {
 
     fn execute_round(
         &mut self,
-        batches: BTreeMap<LpId, Vec<RemoteEvent>>,
+        batches: RoundBatches,
+        staged: &mut Vec<RemoteEvent>,
     ) -> Result<(), RuntimeError> {
         let lookahead = self.partition.lookahead();
+        #[cfg(not(feature = "pdes-worker-pool"))]
         let (outcomes, spawn_error) = thread::scope(|scope| {
             let mut handles = Vec::new();
             let mut spawn_error = None;
@@ -433,16 +504,7 @@ impl<P: ConservativeProcess> ConservativeRuntime<P> {
                 }
                 let spawn = thread::Builder::new()
                     .name(format!("pdes-lp-{}", lp_id.0))
-                    .spawn_scoped(scope, move || {
-                        let mut outbound = Vec::new();
-                        for event in &batch {
-                            let emitted =
-                                catch_unwind(AssertUnwindSafe(|| process.on_event(event)))
-                                    .map_err(|_| RuntimeError::HandlerPanicked(lp_id))?;
-                            outbound.extend(emitted.into_iter().map(|out| (event.tick, out)));
-                        }
-                        Ok::<_, RuntimeError>(outbound)
-                    });
+                    .spawn_scoped(scope, move || run_batch(lp_id, process, &batch));
                 match spawn {
                     Ok(handle) => handles.push((lp_id, handle)),
                     Err(_) => spawn_error = Some(RuntimeError::SpawnFailed(lp_id)),
@@ -460,12 +522,29 @@ impl<P: ConservativeProcess> ConservativeRuntime<P> {
             (outcomes, spawn_error)
         });
 
+        #[cfg(not(feature = "pdes-worker-pool"))]
         if let Some(error) = spawn_error {
             self.poisoned = true;
             return Err(error);
         }
 
-        let mut staged = Vec::new();
+        #[cfg(feature = "pdes-worker-pool")]
+        let outcomes = {
+            let jobs = self
+                .processes
+                .iter_mut()
+                .filter_map(|(&lp_id, process)| {
+                    let batch = batches.get(&lp_id).filter(|batch| !batch.is_empty())?;
+                    Some((lp_id, process, batch.clone()))
+                })
+                .collect::<Vec<_>>();
+            // Indexed collection preserves the ascending LP order used to
+            // validate and commit the complete round.
+            jobs.into_par_iter()
+                .map(|(lp_id, process, batch)| (lp_id, run_batch(lp_id, process, &batch)))
+                .collect::<Vec<_>>()
+        };
+
         for (lp_id, result) in outcomes {
             let outbound = match result {
                 Ok(outbound) => outbound,
@@ -541,7 +620,7 @@ impl<P: ConservativeProcess> ConservativeRuntime<P> {
             self.poisoned = true;
             return Err(RuntimeError::EventSequenceOverflow);
         }
-        for event in staged {
+        for event in staged.drain(..) {
             if let Err(error) = self.enqueue(event) {
                 self.poisoned = true;
                 return Err(error);
@@ -560,6 +639,22 @@ impl<P: ConservativeProcess> ConservativeRuntime<P> {
             .worker_count
             .max(batches.values().filter(|batch| !batch.is_empty()).count());
         Ok(())
+    }
+
+    #[cfg(feature = "pdes-worker-pool")]
+    fn take_workers(&mut self, first_lp: LpId) -> Result<ThreadPool, RuntimeError> {
+        if let Some(workers) = self.workers.take() {
+            return Ok(workers);
+        }
+        let width = thread::available_parallelism().map_or(1, |count| count.get());
+        ThreadPoolBuilder::new()
+            .num_threads(width.min(self.processes.len()))
+            .thread_name(|index| format!("pdes-worker-{index}"))
+            .build()
+            .map_err(|_| {
+                self.poisoned = true;
+                RuntimeError::SpawnFailed(first_lp)
+            })
     }
 
     fn advance_bounds(&mut self, safe: &BTreeMap<LpId, Tick>, horizon: Tick) -> bool {

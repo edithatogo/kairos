@@ -435,15 +435,15 @@ Every gate listed in `conductor/tracks.yaml` must appear here as a bold gate ID.
 
 **soa-column-query-simd-parity**: validates that `kairo-ecs-state` stores component columns in 64-byte cache-aligned Structure-of-Arrays (SoA) buffers and supports deterministic multi-component queries (`Query<(&A, &mut B)>`).
 
-**des-resource-preemption-reneging-simpy-parity**: validates that `kairo-ecs-des` implements `CapacityResource`, `PreemptiveResource`, `Container`, `Store`, wait conditions, balking, and reneging with trace parity against SimPy reference fixtures (`tests/conformance/queue_simpy_v1.py`).
+**des-resource-preemption-reneging-simpy-parity** retains the historical gate name. The installed native beta SDK has an independent fixed trace for `PreemptiveResource` admission and interruption and `PriorityResource` release order. External trace parity for the full resource, container, store, wait, balking and reneging suite remains unverified. [Candidate resource trace](tracks/113-beta-and-stable-release/evidence/preemption-e287538.json).
 
 **abm-spatial-grid-continuous-network-parity**: validates that `kairo-ecs-abm` implements `GridSpace2D/3D`, `ContinuousSpace2D/3D` (spatial hash / k-d tree neighbor queries), and `GraphSpace` (CSR + `graph-relations`) with deterministic neighbor iteration.
 
 **hybrid-des-abm-100k-benchmark**: validates that the upgraded SoA ECS + DES resource + ABM spatial kernel meets or beats the 100k-event hybrid benchmark threshold.
 
-**mixed-nash-lemke-howson-parity**: validates 2-player Mixed-Strategy Nash Equilibrium (support enumeration and Lemke-Howson), Correlated Equilibrium, and Replicator Dynamics solvers against canonical game-theory fixtures.
+**mixed-nash-lemke-howson-parity** is the historical matching-pennies control before the mixed-strategy API withdrawal. Paignia checks the same analytical witness, strict dominance and typed malformed-input handling in its [bounded mixed-Nash target](https://github.com/edithatogo/paignia/blob/f363954fe17e2648942d1ac944280b485f865757/crates/paignia-solve/tests/mixed_nash.rs).
 
-**cfr-plus-extensive-form-convergence**: validates tabular `CFR` and `CFR+` exploitability convergence over extensive-form Graph-ECS games with chance nodes (e.g., Kuhn and Leduc Poker fixtures).
+**cfr-plus-extensive-form-convergence** preserves the historical Kairos Kuhn fixture in test-only source. Paignia owns bounded CFR and CFR+ on admitted information sets, with independent [Kuhn and Leduc controls](https://github.com/edithatogo/paignia/blob/b8f21da9088fd3d6071121e165ff10973bec527e/docs/validation/cfr.md).
 
 **rayon-vecenv-1024-worlds-throughput**: validates that `kairo-ecs-ml` steps 1,024+ parallel simulation worlds via `rayon` into contiguous observation/reward tensors deterministically.
 
@@ -459,15 +459,11 @@ Every gate listed in `conductor/tracks.yaml` must appear here as a bold gate ID.
 
 ### Tracks 36-40 streaming, ML, FMI, cloud/HPC, and debugging gates
 
-**kafka-smoke**: `cargo test -p kairo-ecs-streaming --features kafka` - validates the dependency-free Kafka feature surface and adapter type alias exposed by the Track 36 R2 scaffold. It does not prove a live Kafka broker connection until a broker-backed integration harness is added.
-
-**arrow-flight-smoke**: `cargo test -p kairo-ecs-streaming --features arrow-flight` - validates the Arrow Flight feature surface and event-log stream contract exposed by the Track 36 R2 scaffold. It does not prove an Arrow Flight server/client runtime.
-
-**realtime-wallclock-check**: `cargo test -p kairo-ecs-streaming --no-default-features` - validates event-log message shape, wall-clock pacing contracts, and no-adapter operation for the Track 36 R2 scaffold. It does not claim production latency or broker throughput.
+**realtime-wallclock-check**: `cargo test --locked -p kairo-ecs-streaming` - validates event-log round trips, ordering, snapshot filtering and wall-clock pacing logic in process. It does not establish live broker execution or latency.
 
 **onnx-inference-smoke**: `cargo test -p kairo-ecs-ml --features onnx` and `cargo check --manifest-path examples/ml-surrogate/de-surrogate/Cargo.toml --features onnx` - validates model metadata, tensor shape checks, deterministic passthrough inference, and the ONNX feature alias in the Track 37 R2 scaffold. It does not prove ONNX Runtime execution or model accuracy.
 
-**gymnasium-env-smoke**: `cargo test -p kairo-ecs-ml --features gymnasium` plus the local `python/kairo_gym` tests when Python test dependencies are available - validates Rust-side action/space contracts and the Python environment contract scaffold. It does not prove RL training-loop performance.
+**gymnasium-env-smoke**: `cargo test -p kairo-ecs-ml --features gymnasium` plus the local `python/kairo_gym` tests when Python test dependencies are available - validates Rust-side action/space contracts and explicit rejection of the retired Python host environment. Current `kairo_gym` is unavailable for simulation; these negative tests do not qualify a functional Gymnasium environment. Actual installed-Rust reset/step/close and Gymnasium check_env qualification are required by Tracks 109/110 before support is restored.
 
 **fmi-import-smoke**: `cargo check --manifest-path crates/kairo-ecs-fmi/Cargo.toml --features fmi2 --tests` and `cargo check --manifest-path examples/fmi-co-simulation/basic-import/Cargo.toml` - validates unpacked FMU layout and FMI 2 import contract compilation for Track 38 R2. It does not prove shared-library FMU execution.
 
@@ -871,3 +867,11 @@ Cancellation-safe connection lifecycle, bounded queues/backpressure, shutdown/re
 **dependency-107-api-review**: keep `StagedResourceRuntime` experimental and purpose-named; do not claim broad `FlowRuntime` compatibility. Require an agent/subagent API and acceptance assessment on the exact candidate, an ADR, compatibility inventory and matrix alignment, and explicit beta/R10.3 holds in [the API review](tracks/107-careops-staged-flow-compatibility/api-review.md).
 
 **dependency-107-consumer-conformance**: migrate the CareOps R10.3 consumer and run its locked reference tests, ED compatibility suite, CLI, and seeded replay/RNG comparison against the retained parent pin. Update the parent pin only after these consumer acceptance checks pass; upstream Track107 tests and hosted CI alone do not satisfy this gate.
+
+## Current capability and release qualification — 7 November 2026
+
+**frontier-evidence-check**: `node --test tests/conformance/frontier-evidence-check.mjs` and `node scripts/validation/validate-frontier-evidence.mjs` validate the capability registry, evidence identity, generated documentation and rejection of synthetic/native and unsupported/qualified promotion. This is a structural claim-integrity gate; it does not execute or independently prove the algorithms.
+
+**native-binding-execution**: ci-bindings builds the Rust C ABI library and real Wasm module and runs the Python, C# and TypeScript native suites. Missing artefacts fail. Host retirement tests are separate negative evidence. New platform/package support requires installed artefact checks under [release gates](release-gates.md), not source builds alone.
+
+The [current release gates](release-gates.md) govern advertised capability scope. Legacy all-feature beta rows remain requirements for those capabilities when offered; they do not force experimental ML/GPU/FMI features into a minimal stable core. [Scientific completion](scientific-completion.md) defines the independent methods and acceptance obligations that remain open.
