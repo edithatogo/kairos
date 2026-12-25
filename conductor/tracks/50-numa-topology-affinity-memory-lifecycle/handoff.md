@@ -1,5 +1,69 @@
 # Track 50 Handoff
 
+## Scheduler page placement calibration — 26 November 2026
+
+The CAP-50.5 probe verified 37,886 resident scheduler pages on node 0
+through reservation, warmup and timing on physical Linux and Apple
+Container. Both hosts rejected the two-node comparison. Colab's
+high-memory CPU profile also exposed one node. The G4, V6E1 and A100
+requests ended during provisioning. Colab reported zero active
+sessions after the probes.
+[Capture and paired-run instructions](evidence/numa-locality/README.md).
+
+Chat `01a1fd18-51c7-7963-a3cc-d262d54582ba` owns this Track 50
+evidence slice in
+`/Users/doughnut/.codex/worktrees/kairos-scientific-evidence-closeout/kairos`
+on `codex/cap-50-5-locality-probe-20261126`. The native scope covers the
+placement calibration and the isolated Colab probes. The next operation
+is the paired comparison on two allowed Linux memory nodes.
+
+## Reviewed native implementation — 25 November 2026
+
+`HwlocTopology::discover` reads the output of an explicitly selected hwloc
+2.x executable. On Linux, it agreed with sysfs on every observed CPU mask,
+node, core group and cache record. It also ran against the installed macOS
+tool. The Linux affinity mask changed from 0–7 to 0 and restored to 0–7.
+
+`Scheduler::with_capacity` reserves event and cancellation storage for
+known queue peaks. All 320 reserved workers met the zero-call and
+zero-retention budgets on Linux and macOS. The C stream and PyArrow
+consumers agreed on the exported tick values and verified release after
+dropping their original owners. [Native evidence](evidence/native-qualification/README.md).
+
+Chat `01a1fd18-51c7-7963-a3cc-d262d54582ba` owns this packet in
+`/Users/doughnut/.codex/worktrees/kairos-scientific-evidence-closeout/kairos`
+on `codex/track50-native-qualification-20261125`. Source scope is
+`kairo-ecs-core`, the locked dependency edge and Track 50 evidence.
+Native scope covers the physical Linux NAS, macOS, Apple Container and one
+isolated Colab CPU session. The session has been released. The three
+Linux routes report one NUMA node. The next operation is the matched
+placement comparison on a Linux host exposing multiple memory nodes.
+
+## Native topology and allocation lifetime
+
+On Linux x86-64 the Intel i3-N300 NAS exposed one NUMA node. The installed
+hwloc 2.7 library reported eight cores, eight processing units, eight L1
+data and eight L1 instruction caches, two L2 caches and one L3 cache. Its
+CPUs and memory total matched the kernel and Kairos node readback. The
+native thread affinity test changed the allowed mask from 0–7 to 0 and
+restored 0–7. The independent C probe and Rust readback passed on the NAS.
+
+On Apple Silicon, the scheduler replayed after dropping its source and
+checkpoint owners. Its allocator reported 6,357,000 bytes of requested live
+storage after draining the 65,536-event case and zero bytes above baseline
+after dropping the restored scheduler. The three sizes used the production
+scheduler and its ordinary allocator.
+
+The C Data array's copied UInt64 allocation remained readable after engine
+destruction. Its root release reclaimed the 24-byte allocation. The Polars
+domain case preserved a single UInt64 chunk's address through C Data import
+after clearing and dropping the source frame. Both targeted FFI suites passed.
+
+Independent review accepted the native readbacks and the bounded allocation
+claims. Kairos integration of hwloc cache and locality details, scheduler
+arena and contention evidence, and multi-node placement remain open.
+[Commands, source hashes and measurements](evidence/numa-and-lifetimes-20261125.json).
+
 Last updated: 2026-06-19
 
 ## Summary
@@ -146,3 +210,30 @@ empty affinity masks. Discovery deliberately rejects a failed directory
 enumeration: an unread entry could be a real node. Restoration deliberately
 retains the saved mask on an unconfirmed rollback so the owning thread can
 recover. A live thread cannot have its Linux TID simultaneously reassigned.
+
+## Current acceptance reconciliation — 3 November 2026
+
+Chat `01a19bed-7060-7910-af22-38cb31f51446` owns this bounded record and
+performance-documentation correction in
+`/Users/doughnut/.codex/worktrees/kairos-track50-qualification/kairos`, branch
+`codex/track50-qualification-20261103`, based on `d7bdcd3`. No runtime, native
+object or shared registry is changed. The previous Linux packet merged as
+`855e918` in PR #351; its instruction to integrate is historical.
+
+Independent reviewer `runtime_review` verified the earlier single-node receipt
+and found that sysfs node/CPU/memory data does not implement the specified
+hwloc/core/cache model. The allocator primitives are not wired into the
+scheduler, their thread tests use separate instances, and their constant metric
+does not measure contention or locality. The FFI layout validator checks
+declared metadata, not actual allocation ownership or lifetime. The current
+plan, historical review and performance guidance now state these boundaries.
+Multi-node locality and performance, actual binding lifetimes and the remaining
+acceptance gates are open; Track 50 remains In Progress.
+
+At `d7bdcd3`, a macOS arm64 run of `cargo test --locked -p kairo-ecs-core
+-p kairo-ecs-state -p kairo-ecs-ffi --features numa` exited zero using
+Homebrew Rust 1.99.1 and a separate external target directory. Linux-only tests
+executed zero cases on this host. A subsequent attempt to retain a fresh log
+failed with `No space left on device`; no success is claimed for that repeat.
+This host run does not replace the separately retained NAS receipt or establish
+multi-node acceptance.

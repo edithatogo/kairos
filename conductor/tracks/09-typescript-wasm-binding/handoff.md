@@ -133,3 +133,55 @@ The binding manifest and lock root now declare `^4.1.11`, matching the already r
 Refreshed against accepted main `10e67d8e2c44eabed2e5b001547afd6ce772a132` after PR203 merged. The obsolete PR195 audit exception, policy changes and scope test have been removed; the accepted strict private-tree audit and dependency controls are retained byte-for-byte. This change grants no release or publication authority.
 
 Earlier local build, typecheck and eight binding tests on Node26.10.0 passed but are corroboration only, because declared support is Node >=22 <25. Final committed-source local receipts and exact-head hosted supported-node checks are required before merge and are retained in the closeout evidence.
+
+## Active binding Vite maintenance — 2026-12-19
+
+This bounded maintenance leaf is prepared on received main
+`af34d1286baa212a3ff40db502835f8cf63ce112` for repository-standards issue #57.
+It reuses the exact reviewed TypeScript lock and template bytes from candidate
+`3d5fdba83ebfba8dbeecac09541b0fb9f44d1fd0`, bringing the active binding from
+Vite 8.3.5 to 8.4.4 and aligning the template from 8.3.7 to 8.4.4. The old binding
+version was in [GHSA-p4f5-76q4-ffq7](https://github.com/advisories/GHSA-p4f5-76q4-ffq7)'s
+`>=8.3.0 <8.3.7` range; the template's old version was already outside that range.
+
+Vitest and its mocker remain 5.0.5 and support Vite 8. The binding follows the
+normal Vite 8.4.4 dependency chain through Rolldown 1.5.1 and PostCSS 8.5.35;
+PostCSS requires source-map-js `^1.3.0`, resolved to 1.3.0. The binding root
+manifest, TypeScript 7.0.2, Playwright 1.64.1, and all public/Rust contracts are
+unchanged. No override or unsupported peer range is added.
+
+The cross-track template and shared dependency-test edits are coordinated with
+Track 13. The test qualifies the binding's Vite/source-map identities separately
+and retains received main's complete website/bootstrap identities, exact URLs,
+SRI checks, nested-copy checks and negative cases. All six docs trigger assertions
+remain unchanged. Website/bootstrap repairs and their audit holds remain in
+PR #492; this leaf does not carry those source or lock changes.
+
+Fresh local checks on this leaf used repo-local Python 3.15.2, Node 24.24.0 and
+npm 11.21.3:
+
+| Check | Result |
+| --- | --- |
+| Shared dependency-pin/trigger suite | 5 passed |
+| Clean binding `npm ci`, including prepare/build | Pass |
+| Binding typecheck | Pass |
+| Vitest 5.0.5 fixture and loader contracts | 8 passed |
+| Runtime-policy check, including build | Pass; no local native execution claim |
+| Current moderate-threshold binding audit | Exit 0; zero reported vulnerabilities |
+
+The reused source had successful real Rust/Wasm receiving in
+[CI Bindings run 50443182211](https://github.com/edithatogo/kairos/actions/runs/50443182211),
+on Node 26.13.1, Rust 1.99.1 and wasm-bindgen 0.2.130. The native artifact source
+was GitHub's PR merge `4a8fb291506b00319f3055eed12bd2331f8ea35d`, whose tree equals
+reviewed candidate tree `37a6589148118401addd4d00d50d667809ae8aa1`. Its generated
+module passed the actual scheduling/reset smoke. Current binding, Rust, Cargo,
+fixture and CI-binding inputs match that source, so the expensive native build
+was not duplicated locally. That prior run is corroboration; fresh required
+hosted checks on this leaf's eventual commit remain the receiving gate.
+
+Local command receipts, source/output hashes and raw audit JSON are under the
+ignored `artifacts/issue57-binding/` directory. The coordinator will add the
+required changelog note in a separate clean claim before publication. Workflow
+routing and every required gate remain unchanged, including any full Rust lane
+selected by the shared test path. This maintenance does not reopen Track 09's
+historical phase status or grant package/release publication authority.

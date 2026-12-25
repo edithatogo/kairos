@@ -1,0 +1,337 @@
+{
+  "schema_version": 1,
+  "upstream_commit": "5765cbe4e0a930dca648c6b81d335b1522cd7375",
+  "upstream_patch_commit": "6fb9776992e1a480b88db8a13713317662fe470c",
+  "archive_filename": "svgo-4.1.0+kairos.1.tgz",
+  "archive_sha256": "34f8f2e9b37f3f40b6fe79a613398abd7dca4fb9696ac53caaa8e4e6b459f769",
+  "archive_integrity": "sha512-ZwwcyDsa7pRTWscWRHKcV49rZ6Y7VOASFbYNsItoEYUiahn3Sm9Gy3CqFAxUiTCAuVtoDuQn20xmrg6SYXU40w==",
+  "archive_size": 410762,
+  "package_identity": {
+    "name": "svgo",
+    "version": "4.1.0+kairos.1",
+    "private": true,
+    "license": "MIT",
+    "engines": {
+      "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
+    }
+  },
+  "build_inputs_sha256": {
+    "source-qualified.patch": "78ad2aae3ee2cabc8709208c1124c64d657fc77246fdae94be79ef69444cda08",
+    "upstream-2357.patch": "b7f6e5a734cae601983d5060f017fd8832328b3bbea62f3ba0a945278708d976",
+    "build-tools.package.json": "0b11bb5aee112abbe214025231b2e4928eb99bceefdbd284a32ec9284ae749b6",
+    "build-tools.package-lock.json": "d67799e4b19a1d5e1d332e1a8bffd0345083f5e72cc930d5b0150e01e804cce3",
+    "finish_package.py": "b2792cbfcdea9c5a35df02db3b4c784ac87c5df504894139608d7496765050cb",
+    "rebuild.py": "f511b57605875cc0ad5085f88400062e95772cf2c779f4c4372f692d7d2e7295"
+  },
+  "rebuilt_exports": {
+    "lib/version.js": "60ee9894278d1225070b0d5f0fb738ba553ce531035edd3ca606563f344040a9",
+    "dist/svgo-node.cjs": "ea55186cc65e8153fdd804170c44b72c0adc4ff73bdda2c3545d57728528cb05",
+    "dist/svgo.browser.js": "6beeb14669714080a5236fd84f61903ec47b02cc11d7b9e19b6e75168289f405",
+    "types/lib/svgo-node.d.ts": "95eddf6897e9cfe3a4e77ba631d150ab50172e162e83a6054a7667a61847121e",
+    "types/lib/svgo.d.ts": "ef0c710f4df01633666f1e442678bf52d989c36a8f5d838a98837734c41c9414"
+  },
+  "runtime_source_packages": {
+    "boolbase@2.0.0": {
+      "name": "boolbase",
+      "version": "2.0.0",
+      "license": "ISC",
+      "license_files": {
+        "LICENSE": "cdf4d87ae0a6c160227263bf4e39a0a10e30e89ae7256e0f7ac7bde0836552c6"
+      }
+    },
+    "commander@11.1.0": {
+      "name": "commander",
+      "version": "11.1.0",
+      "license": "MIT",
+      "license_files": {
+        "LICENSE": "04512a63dce4d2d506ad612dc0bd7681ccf6e3655f7b6eaef7dfac8323d1ec0b"
+      }
+    },
+    "css-select@7.0.0": {
+      "name": "css-select",
+      "version": "7.0.0",
+      "license": "BSD-2-Clause",
+      "license_files": {
+        "LICENSE": "cb992345949ccd6e8394b2cd6c465f7b897c864f845937dbf64e8997f389e164"
+      }
+    },
+    "css-tree@2.2.1": {
+      "name": "css-tree",
+      "version": "2.2.1",
+      "license": "MIT",
+      "license_files": {
+        "LICENSE": "be1fdbf86bfd2c72d8bce3b46fb28b24dd5e147b7d299c810c599509ddc0a66e"
+      }
+    },
+    "css-tree@3.2.1": {
+      "name": "css-tree",
+      "version": "3.2.1",
+      "license": "MIT",
+      "license_files": {
+        "LICENSE": "719a251ceca49c057ea90a1152af6546b767ec88e6d573bb6324454267b32c22"
+      }
+    },
+    "css-what@8.1.0": {
+      "name": "css-what",
+      "version": "8.1.0",
+      "license": "BSD-2-Clause",
+      "license_files": {
+        "LICENSE": "cb992345949ccd6e8394b2cd6c465f7b897c864f845937dbf64e8997f389e164"
+      }
+    },
+    "csso@5.0.5": {
+      "name": "csso",
+      "version": "5.0.5",
+      "license": "MIT",
+      "license_files": {
+        "LICENSE": "911677be838162004a194bc653a2d6854ae5f55ea18270a456e841aa34caae56"
+      }
+    },
+    "dom-serializer@3.2.0": {
+      "name": "dom-serializer",
+      "version": "3.2.0",
+      "license": "MIT",
+      "license_files": {
+        "LICENSE": "fd495b1bdd024995c6b3bd612584a4e37513250317bb5a6586f62c7756f9aff1"
+      }
+    },
+    "domelementtype@3.0.0": {
+      "name": "domelementtype",
+      "version": "3.0.0",
+      "license": "BSD-2-Clause",
+      "license_files": {
+        "LICENSE": "cb992345949ccd6e8394b2cd6c465f7b897c864f845937dbf64e8997f389e164"
+      }
+    },
+    "domhandler@6.0.1": {
+      "name": "domhandler",
+      "version": "6.0.1",
+      "license": "BSD-2-Clause",
+      "license_files": {
+        "LICENSE": "cb992345949ccd6e8394b2cd6c465f7b897c864f845937dbf64e8997f389e164"
+      }
+    },
+    "domutils@4.1.2": {
+      "name": "domutils",
+      "version": "4.1.2",
+      "license": "BSD-2-Clause",
+      "license_files": {
+        "LICENSE": "cb992345949ccd6e8394b2cd6c465f7b897c864f845937dbf64e8997f389e164"
+      }
+    },
+    "entities@9.0.0": {
+      "name": "entities",
+      "version": "9.0.0",
+      "license": "BSD-2-Clause",
+      "license_files": {
+        "LICENSE": "cb992345949ccd6e8394b2cd6c465f7b897c864f845937dbf64e8997f389e164"
+      }
+    },
+    "mdn-data@2.0.28": {
+      "name": "mdn-data",
+      "version": "2.0.28",
+      "license": "CC0-1.0",
+      "license_files": {
+        "LICENSE": "36ffd9dc085d529a7e60e1276d73ae5a030b020313e6c5408593a6ae2af39673"
+      }
+    },
+    "mdn-data@2.27.1": {
+      "name": "mdn-data",
+      "version": "2.27.1",
+      "license": "CC0-1.0",
+      "license_files": {
+        "LICENSE": "36ffd9dc085d529a7e60e1276d73ae5a030b020313e6c5408593a6ae2af39673"
+      }
+    },
+    "nth-check@3.0.1": {
+      "name": "nth-check",
+      "version": "3.0.1",
+      "license": "BSD-2-Clause",
+      "license_files": {
+        "LICENSE": "cb992345949ccd6e8394b2cd6c465f7b897c864f845937dbf64e8997f389e164"
+      }
+    },
+    "picocolors@1.1.1": {
+      "name": "picocolors",
+      "version": "1.1.1",
+      "license": "ISC",
+      "license_files": {
+        "LICENSE": "6582629e2979466878f6014313dcc2f3756c9616148682227ce3063dde310750"
+      }
+    },
+    "sax@1.6.1": {
+      "name": "sax",
+      "version": "1.6.1",
+      "license": "BlueOak-1.0.0",
+      "license_files": {
+        "LICENSE.md": "8a1af140fdfbf5afd3df27f7e662f989c5b963a300020dfafce42033cae9e004"
+      }
+    },
+    "source-map-js@1.2.2": {
+      "name": "source-map-js",
+      "version": "1.2.2",
+      "license": "BSD-3-Clause",
+      "license_files": {
+        "LICENSE": "6cb0631f71c7749763fd3dd1d5bee52dd1070ec17f2edc1710079ad070bd2fbd"
+      }
+    }
+  },
+  "payload_sha256": {
+    "LICENSE": "d2b5640808aeec9c243152ae733cf9cca3a86189ad7817bf50335290dbb31012",
+    "dist/svgo-node.cjs": "ea55186cc65e8153fdd804170c44b72c0adc4ff73bdda2c3545d57728528cb05",
+    "plugins/_collections.js": "52e15d710c262299a34dfc1d2cf2163788d4cc3c8afedee230469804e14e7137",
+    "plugins/_path.js": "2f3d44599604cb75ad03bd302242095107b5bcdcfcbddcb42df4641effed27a4",
+    "plugins/_transforms.js": "380c240bdedd2480b92d41394042beb0110af9ab63e85b53ad05d6974d535257",
+    "plugins/addAttributesToSVGElement.js": "e20aa64e352a9b0fa8ac077eea8a343b84ac0138eafc83f98e49947643aa7ce3",
+    "plugins/addClassesToSVGElement.js": "651b80d9dbb0a71bfd1ddaf48802a06ac290e93e4261df4a1f0e03b92f86fa3e",
+    "plugins/applyTransforms.js": "d71647108b4f8285261d2a232c0433a0f8086ae9a6527365455e560f8f01724c",
+    "lib/builtin.js": "7151180ffc49269003d12f7350f4a96fa40d72ea53e9d81df93967e11e487271",
+    "plugins/cleanupAttrs.js": "528d84c89c0fa21b8727515854b15545a920a51edb65429469032c2016631a59",
+    "plugins/cleanupEnableBackground.js": "233a8302e1cf2983fc2d2c9d1912541dc348af3bec4780c420a22dd81908daa3",
+    "plugins/cleanupIds.js": "0e0bf197ce044077702c0a6f0c3561265fb4f59b969ae89310fbebeb82ca4ede",
+    "plugins/cleanupListOfValues.js": "c23c6348f0b58517766cfd30d8b590e3b9f8cc58e384701059b3bad454fdedb6",
+    "plugins/cleanupNumericValues.js": "e9efe544be70e009ad4ee894465894ae0695c68801db080db8113049904453b8",
+    "lib/svgo/coa.js": "2f1b3fa8497aab56c70c5d1e8140541dc4fe46a4eca7c14fa6b6c767ca790f1c",
+    "plugins/collapseGroups.js": "2e993a028b7e90566b6e3dc8d328681149839f50dae6ff45ac66159869a3c0a6",
+    "plugins/convertColors.js": "713c4cac2c247b082262463a32b7b8337d5edf6bce2d0d6d8a2dc6a2ec23a469",
+    "plugins/convertEllipseToCircle.js": "c40a0d3efb71751071a2553c5aba617af543ea591798b4254e5959c3703324ea",
+    "plugins/convertOneStopGradients.js": "cc1f75486482998f3bbfd11f373d1219b64e20875e735dbe1a727999c47c6d99",
+    "plugins/convertPathData.js": "475b027cde30bb4011312b59c20579fed1be2b687b995c475b3bebcdae583736",
+    "plugins/convertShapeToPath.js": "caa6406b5fe732df502635c3cd59e9b9b6422007debf476869638f058a157b45",
+    "plugins/convertStyleToAttrs.js": "fb727e4614fd0cad55df0ff31e967ba9817c57706fb02fb2a10681f80165feae",
+    "plugins/convertTransform.js": "d5fadd321a1d5919cdaf67ed5529eb5a5eb4d14f1c5effeb660158506881180d",
+    "lib/svgo/css-select-adapter.js": "cd795896385c5fa1c9c2da76b9e8c255d4e2d5ee18df40efbab3fa7286bd6866",
+    "plugins/inlineStyles.js": "20e83b6bdc472d84dab466061237030cf83bed72b8fdbbbbd2a122521ef17bd9",
+    "lib/util/map-nodes-to-parents.js": "2200596958be1185f028962fa7f00def21a16a6815af0b11e1de3cddab914edb",
+    "plugins/mergePaths.js": "bdb5db3e784dfb6d4b57edf7ab9278bbfaa8d0ecf68e0b9be74a267ca1bc983e",
+    "plugins/mergeStyles.js": "9dc2ea41e0f7642675a2b2337a77fa0321146aad644a7873d57e07f235c27e1f",
+    "plugins/minifyStyles.js": "a349bc96220255655eb4195a03f67d93a189a25161e4792f3991ef9e7e6914e0",
+    "plugins/moveElemsAttrsToGroup.js": "b106ce2233aefe63d52f16c0fdf9533a3c645ef0f3fc51b0716c70b4cb5acd2f",
+    "plugins/moveGroupAttrsToElems.js": "ed0d1a391b692874945e55f49388b1830cc4d1dd532b36ac3afbbdd776b890dd",
+    "lib/parser.js": "1ec838eba14acef98117db91f677cd09d8bf186d53414f0175d3fcd23e1fb158",
+    "lib/path.js": "838b89834b8464a847374fe945696f4881afc9788e6e9df274a9e28199065036",
+    "lib/svgo/plugins.js": "84b636f8b6c4037984c7eb30f8c51992b961f83863e85e27079a086402db5974",
+    "plugins/prefixIds.js": "1b23c9f14f62c24f01d980a4cae1843e87118582730d646be68f2633f53f44ae",
+    "plugins/preset-default.js": "0fda329a905761acbf942cbd170474dfd3bf3d33ab28ea1dae27bcf689ba15fa",
+    "plugins/removeAttributesBySelector.js": "437ac75fd273c5767f4e0075c6a0ee907aaa2d9718eb345169002530d485b8aa",
+    "plugins/removeAttrs.js": "11ff6edf508ec6520006a5510919817765be7bb4d3d2d05611caec6edb22031d",
+    "plugins/removeComments.js": "18eacb4c68208a3cc40d1fc243a675825a821b3697eb452f563fd7061769e5b7",
+    "plugins/removeDeprecatedAttrs.js": "14af3d0fb5df7684a0894a04b27ff1779cab0b96aa3027848132fe6741995bcc",
+    "plugins/removeDesc.js": "bea442ee10419ca6f724661c8ef8caccadcd49bcb6420a9afdae70a09760344b",
+    "plugins/removeDimensions.js": "f1701cb95c7effcd136cd8aeb49c785750662604ca3808cf44ba1c9a27e31ec7",
+    "plugins/removeDoctype.js": "c4ddead08a703ae75397a8361b4b968c0b579625c24e3850655f5645921dd62b",
+    "plugins/removeEditorsNSData.js": "b47c4c4cd7fa253a8606bad1b62c9bf25b442b98f96bcfca37f02b9453ba8750",
+    "plugins/removeElementsByAttr.js": "e309d866c4ed86d2fd12243540770197dc409b3173b99eb8a6571436050216cc",
+    "plugins/removeEmptyAttrs.js": "a6ce4ff24e5abc71e30085a693e0d9f2bb60c2c57f0a560cf4e617e014e8fdaf",
+    "plugins/removeEmptyContainers.js": "16bb77073de94bd9d4b4912482bb5f0d453ceffe26a59fe2734288b16f9ae524",
+    "plugins/removeEmptyText.js": "3beffb3c22297dc642d89ea02b5736e1d6b5d131fe892631bfc9b628572ca438",
+    "plugins/removeHiddenElems.js": "f7ad21bda2967c466fbc83ad2d3f9f9208a6a27fdf12242d3d92aa4f5f7e451f",
+    "plugins/removeMetadata.js": "4adf8a4c662f427e4e633982c71a8e2027a6e02d90d2803e6c055d9987e37a8f",
+    "plugins/removeNonInheritableGroupAttrs.js": "e8809d7bf4a6a35ff5de3ae0f1b01cc0ad8e56e17b5fafd86a51b99af645f781",
+    "plugins/removeOffCanvasPaths.js": "1ec51a93863a97f9a9dfa6941aedb29d61368291db35d021333c37edc6ff60b9",
+    "plugins/removeRasterImages.js": "f0281619cfc104b40546cbbf8107a3d16ef6a1399b50a50fd95a0feace97d6f8",
+    "plugins/removeScripts.js": "85bfd111fc2f5016622fcf5043f9b3234797652dd1ccd715c290f8aec6a49ae9",
+    "plugins/removeStyleElement.js": "fb07756ec09c3ba2a47ca0e0e464709d9e1fff723b7de873e486fb653fec9b2a",
+    "plugins/removeTitle.js": "4bffad6b123db6479a7ede1fd83ec8a0989a49d5188b0942825b0b831f517b8a",
+    "plugins/removeUnknownsAndDefaults.js": "db29db8cc320937bd0b75b87e4a9ba7a59d4fd9e04eb1c125deb8b7728eec6ab",
+    "plugins/removeUnusedNS.js": "4854cd7c6c9a9032020d4d0c2882006db98beea27271ea294f3966fa71fc8022",
+    "plugins/removeUselessDefs.js": "c8a56ad17467e73fa03bd23a00e6ac3ce4d561c795b6f923536c65d5bb32864c",
+    "plugins/removeUselessStrokeAndFill.js": "53d45530b6ba7f458395d70de70f6c176d709893a807583169e705de3490a286",
+    "plugins/removeViewBox.js": "3b715f4bd37c395e57ffec4ba5b2d8701b92a72b8fb3c1b312013f9dad7324c3",
+    "plugins/removeXlink.js": "b07c0802ed844fab7c4b030146e03e0c15acdf44ceed86858499eabe5fcd9de1",
+    "plugins/removeXMLNS.js": "5d76be71357f91f65dd17f9cfd02257d654912fd5bf220929a3c32a7451585c8",
+    "plugins/removeXMLProcInst.js": "9f6f218d79422cf12e49561ba2a1acd7880427b651957fcbc40eed67cc21c06c",
+    "plugins/reusePaths.js": "3b05255f9c0ef273fd953c2571cc5de0ec9d160cfdb92ae6b63a62d572965e22",
+    "plugins/sortAttrs.js": "79843abea4eeef60f3a2a420385f53b109817ccfe6cdd549c7e0fe713c587860",
+    "plugins/sortDefsChildren.js": "695b41920b8a50640f724fba532c2f8fd72dabecfcc0b7f11fca62365e0a028e",
+    "lib/stringifier.js": "d6a82a49ddb22a9d19e37057395d9734a4006188608d75ec2dc9c8941ca9ff1b",
+    "lib/style.js": "0b87066517c73ca1340867cfee803f799f0900832e482a9f95caf681b0d205f4",
+    "lib/svgo-node.js": "a7f37ae2808ef33f99dcd6e4c14831bbd79d46586007e91ec1578702a34fe0e2",
+    "dist/svgo.browser.js": "6beeb14669714080a5236fd84f61903ec47b02cc11d7b9e19b6e75168289f405",
+    "bin/svgo.js": "fbb137f3580dbc94c202187ebfe52cdc8785f9b640fe65a1d76301871a459036",
+    "lib/svgo.js": "bf6c1bd2a363d160f94307e42dd54d5bb540967db990350e109f14ed50fc6063",
+    "lib/svgo/tools.js": "d1bda94f9cef2aded91daeebdfbb2eb6ea5a13e652cca9e86cc789c250b4c93c",
+    "lib/types.js": "450f0af4f4c1ecc4c7180f2e364c8a59bfed69dd350fb6b47bce8641c2a37786",
+    "lib/version.js": "60ee9894278d1225070b0d5f0fb738ba553ce531035edd3ca606563f344040a9",
+    "lib/util/visit.js": "3b53330e0d1755a080d5105b23711ec302b510b9144f033bd83180d535c2f093",
+    "lib/xast.js": "630cca217fe6b150b2dbef5f1112ffedd3892bff266c24f98cf96d460e046434",
+    "KAIROS-PROVENANCE.json": "e199fa02e715e62e28890b6d47bb6f4f5204441617885982fd7d3cca760579a5",
+    "package.json": "899ede8e39920821f4c5750605766c0603e5cce112f2d3bbc775dec9d3eb1c59",
+    "README.md": "57abe9428669393f02f05f4f51ebdc2eeb29c2fff74ad2b930d879fb6de2cb33",
+    "types/plugins/_collections.d.ts": "13ba6ed850e1d66eafd57b0377dbdd9a6246fdb2d3490a627ea0189705f87a06",
+    "types/plugins/_path.d.ts": "6f072ba0f81284ef71a4fb71d40178408308f214c54bc4821cb302fb5f468239",
+    "types/plugins/_transforms.d.ts": "c8ed35a0055ca1173e673a2a3408658e18fa934500575addf555f334baf16865",
+    "types/plugins/addAttributesToSVGElement.d.ts": "ec01091c40fb117dd1f77e23d658009b4d38f77fc4d19ef1c88326afaaeb9021",
+    "types/plugins/addClassesToSVGElement.d.ts": "6027075a90084011c52bdc4e8fe6e512f25a48ffd9b5d70bf87ba74709741c64",
+    "types/plugins/applyTransforms.d.ts": "765a323ff8dd8c41d75103dc38f5669ebebe690bea1683c578160730cc312341",
+    "types/lib/builtin.d.ts": "26314facfb1b8ed199ff1cff6c2fbf6bf930724d309e519c6d6831a1e4f7c16a",
+    "types/plugins/cleanupAttrs.d.ts": "d7d1358b50aae903480a76884a2f518b89b5a49406d2292ebf81ea66b9e2d47b",
+    "types/plugins/cleanupEnableBackground.d.ts": "b3e6d9a81409cdb82bcbb846df4ce404965083675184c475db683b6eaf904da3",
+    "types/plugins/cleanupIds.d.ts": "21826955e375fb28f5caf3effeb4236b15789a48de529a209f94e325ad9624d8",
+    "types/plugins/cleanupListOfValues.d.ts": "24e938e9edc3f3534eca7c5246f9e61b01b1221e851be085dc4d4ccb65101226",
+    "types/plugins/cleanupNumericValues.d.ts": "63fe89a982652bd9dcb518c9636cf0028e4621c74ab763352f4ed2045e0138c3",
+    "types/plugins/collapseGroups.d.ts": "801b673b60b11291267941384fc8c9fcc0490ab7ab03928f56bf42ae20bb8b03",
+    "types/plugins/convertColors.d.ts": "548ecc166e98a50a06db15473b8d8dbc3d9fc958915e69c79e4b5f550669b575",
+    "types/plugins/convertEllipseToCircle.d.ts": "87ebd2090ad97199b15c43b50e07cd88e702db81e96155f8241437f2e2eafc22",
+    "types/plugins/convertOneStopGradients.d.ts": "c1d9a19760de37e1cc525ed7bfa52bf12ac99ec4bda5d925b85916ffd3d17ccd",
+    "types/plugins/convertPathData.d.ts": "d3fc1775a779cd797b34334a7c43a7e0721a6a16acb9b94ef167ef5b125db3f1",
+    "types/plugins/convertShapeToPath.d.ts": "c8c5bb0f2be31ab0f4920f67cee4666f971babb5a2eeaaa58e4800f8b2735e09",
+    "types/plugins/convertStyleToAttrs.d.ts": "e8ee1477e082d97bed2b9f5a3c2fe319966832b7271b1dfa385079b929faea9a",
+    "types/plugins/convertTransform.d.ts": "6e8093957aea249a1896abd3facfc2b9cf748c11dd0f08d2d5e8651e94098187",
+    "types/lib/svgo/css-select-adapter.d.ts": "20b2f11e9b3250e8b5ae6308ccf17233cb5144b7b2eb97854f7ae749ecbd53cb",
+    "types/plugins/inlineStyles.d.ts": "5835eaa31bf2b28bcb8801c83fb860ca97a4763914d6d245dcb568ab28af053d",
+    "types/lib/util/map-nodes-to-parents.d.ts": "48d276e0b466d77c226b3af7fe9857b68e46ca7dd15bb9240c1af42729710b37",
+    "types/plugins/mergePaths.d.ts": "2b9c9e23c24b1d49903f1205a7edba1793199a0292d84b815c07853adfb8e8a8",
+    "types/plugins/mergeStyles.d.ts": "b0127698d7e3f1bfd09d0ec70e8a3e7d00c2aa26a6786c9936b665ff84ccb317",
+    "types/plugins/minifyStyles.d.ts": "9f665b173d6eab41477dfb98165fbb3c62dc6503895e39b61ae9942476bc944a",
+    "types/plugins/moveElemsAttrsToGroup.d.ts": "a2504a637402193149df86bac8b52cea4747f7ac5dc8e1d1a94270fd6cb37bce",
+    "types/plugins/moveGroupAttrsToElems.d.ts": "e65be267c8aa33cdf750433ab201df8deffb8306333cb851479fbed7732b7881",
+    "types/lib/parser.d.ts": "b53f11e7fed3a9be3ce7a098e84764ffd0b52d4b4be7311d5c5180ab2201ca6f",
+    "types/lib/path.d.ts": "7186a96025288cdd66a011a60f08a392778b74ccc5bc4b1fb5b4809462b090b0",
+    "types/lib/svgo/plugins.d.ts": "251821e4ebde4660c4ddf0fbbd1d2257233cb66d8330133c655109d92ba81e21",
+    "types/plugins/prefixIds.d.ts": "299dbc65cbdfb265c2537b7932c04f4867c26035b8596592db3b07ec06837394",
+    "types/plugins/preset-default.d.ts": "96a3a2a534e03dac33a3156224c79e7336753171ef01d81d8b6fba72b61292d7",
+    "types/plugins/removeAttributesBySelector.d.ts": "1754e6834160ffbdebdb32f41ab3f94ea56a9f21d67dccd1b3014ce362cee5ab",
+    "types/plugins/removeAttrs.d.ts": "b802994638177c69b424b3cf673b53da50dfbdd4e00f50bf7a22fca970130e2c",
+    "types/plugins/removeComments.d.ts": "5a9c6d5e238f982c8164ba55125a97aa8e54e74a49f35ae3335dd8af27cd40bd",
+    "types/plugins/removeDeprecatedAttrs.d.ts": "b78fa61784cbd726fc558a92c6cea39dccc66c7ff9658c2e742256fd197e0381",
+    "types/plugins/removeDesc.d.ts": "852095a0051dba683073403db51c0d672b9968143f7b37277780d22f4a4269f1",
+    "types/plugins/removeDimensions.d.ts": "64d181b4df5f20195eabf70d7f9494df001293e436832b1a22324d092d92bb83",
+    "types/plugins/removeDoctype.d.ts": "f50aa65181ba516f1d1c930d93a5bc4c38583bc219b213604083b1fce1856cc2",
+    "types/plugins/removeEditorsNSData.d.ts": "138040bff047b999bc10422fe329327e9175fbc88fe2a3151cfe7c945780cc79",
+    "types/plugins/removeElementsByAttr.d.ts": "3c1b5f995192c4d281ae02185d90aebb93739e2187480b84b49222351518ecdf",
+    "types/plugins/removeEmptyAttrs.d.ts": "ced23ef3d5c4b925a02756d2735cb228dcde26eb24d9b547b1e0d5854526759f",
+    "types/plugins/removeEmptyContainers.d.ts": "9ec82fe377459bb6d93ec7ac5173cfef0ee973343cdb91896800c203639ffbb5",
+    "types/plugins/removeEmptyText.d.ts": "209eafc917b9b6c8bc2d7d958a4d302b3937ec81807dd0b8b127855fc9e06b7e",
+    "types/plugins/removeHiddenElems.d.ts": "ba32815b1b4beef58f96138408924ef008ed786366e0fc6713aab044ffef575a",
+    "types/plugins/removeMetadata.d.ts": "c3ad306396b30a4b7fa895028ce2212162e69e35d4d54044db4a576dd0b7d3b0",
+    "types/plugins/removeNonInheritableGroupAttrs.d.ts": "cb969208cedbff304aa75e8498b376c8cc6764b6fe56717b253a582c30559bf8",
+    "types/plugins/removeOffCanvasPaths.d.ts": "b270c50faa8395263e3eb8f0d3a8f8c6bf48416fca0a3e34f14e1a5235ca7b9f",
+    "types/plugins/removeRasterImages.d.ts": "02948b2824f436ea190c21eb1896d6146eff5717c3381f58573e86e62c820c42",
+    "types/plugins/removeScripts.d.ts": "30d2927a2a261f06a0bd94770a14692218da92969c276a101a5d19c0b5c6a002",
+    "types/plugins/removeStyleElement.d.ts": "6839952a491b8ba9542dda1ca32bbb96d5db9878c48296ff6a389158fddacdb5",
+    "types/plugins/removeTitle.d.ts": "ec62858eed2d1dd5eced5ab96e0b729069d59d55e5fffe056f147ede8645e25a",
+    "types/plugins/removeUnknownsAndDefaults.d.ts": "68986acd21a67171614c9d9defe7a26452179d702b7102e84d28492ab263a1d5",
+    "types/plugins/removeUnusedNS.d.ts": "8107031d7e2cd595804e57f6eb7c5c2a4dde3bc437b05920af2bda619e957cc2",
+    "types/plugins/removeUselessDefs.d.ts": "30fb56a62917dff2579fefbc6782f8ca204fdccfbeb47516df9a27830189697c",
+    "types/plugins/removeUselessStrokeAndFill.d.ts": "499040500bde7bc6cf12cac8004c1ffc92d0a9a2a77d5697a2bc900be5d39d44",
+    "types/plugins/removeViewBox.d.ts": "9f7afd5e61cb7e690a3a79017ef884fcc581689c0aec04b958dc4b5a31222336",
+    "types/plugins/removeXlink.d.ts": "3df3a8fa4d366feeef782c7af1d175bcd6c52f1219c92f219e0b1eb4014dd414",
+    "types/plugins/removeXMLNS.d.ts": "2d27b5404f0f9af79d0da8dbdde0f561c46480fdb3198fd5797ddd4cdff04d48",
+    "types/plugins/removeXMLProcInst.d.ts": "3d3349214816f456f641125a2822238b89efed0a7e05fa6b9054e9e44bd558e0",
+    "types/plugins/reusePaths.d.ts": "3057306576fa4e1e367fcf54a35aa6e34e0cad73f4d027ff893fed3d56fa6598",
+    "types/plugins/sortAttrs.d.ts": "751420fca1853a1f13c6641c52ae0500fa0b87feee64b2dd8ca8380a5d892f63",
+    "types/plugins/sortDefsChildren.d.ts": "b088501a5bdf08d686c8a75eb706919ca47107bc1836f07e95f5a2c9f300622a",
+    "types/lib/stringifier.d.ts": "fc0cc303f250721ba5d81c0ba5921ac753b221c01c4c1d2a8231d1785c47535e",
+    "types/lib/style.d.ts": "115c590da1caa9eac7d6bc18d508157adf4f52127f7be367adcd4b2e973c0437",
+    "types/lib/svgo-node.d.ts": "95eddf6897e9cfe3a4e77ba631d150ab50172e162e83a6054a7667a61847121e",
+    "types/lib/svgo.d.ts": "ef0c710f4df01633666f1e442678bf52d989c36a8f5d838a98837734c41c9414",
+    "types/lib/svgo/tools.d.ts": "f1359a5f651d9b766f4a1ab539a419b6bd8177a8f312c044636903312579d723",
+    "types/lib/types.d.ts": "16e29680b956c4ee8c1ec1a4a9db93392a0f0f4d336a83d4fcfab1ba1d91b608",
+    "lib/types.ts": "c633ac04d32e7c5fb7190233f88452b65a8e8f2e7905d0156d5c508a6247667c",
+    "types/lib/version.d.ts": "086deb015333923c4d17e6dc59137ebfaaf8a77febebe2a0da7b8d6891ca3898",
+    "types/lib/util/visit.d.ts": "569c3aef8ac8e19b9db6b617a7b472811d2fea68841072dc6a47649eade7c3a9",
+    "types/lib/xast.d.ts": "2a770733a78eae4b90a5a0fa86e8c907098e65934f4fc9e24e94c22b5e2864b4",
+    "KAIROS-THIRD-PARTY-LICENSES.txt": "99c169a0f05cdf2812e557a25b03c40f402bb499f9a3c640c1a92882e5781a3a"
+  }
+}

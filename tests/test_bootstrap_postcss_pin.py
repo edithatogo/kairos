@@ -53,7 +53,7 @@ def pinned_lock_entry(**updates):
 def package_members(*, query_manifest=None, parser_manifest=None):
     root_manifest = {
         "name": "npm",
-        "version": "12.2.1",
+        "version": "12.2.3",
         "dependencies": {"@npmcli/query": "^5.0.0"},
         "bundleDependencies": ["make-fetch-happen", "node-gyp"],
     }
@@ -182,6 +182,7 @@ class BootstrapPostcssPinTests(unittest.TestCase):
         self.assertEqual(parser_paths, [])
 
         manifest = json.loads(retained["package/package.json"])
+        self.assertEqual(manifest["dependencies"]["postcss-selector-parser"], POSTCSS_VERSION)
         self.assertNotIn("postcss-selector-parser", manifest.get("bundleDependencies", []))
         self.assertNotIn("@npmcli/query", manifest.get("bundleDependencies", []))
 

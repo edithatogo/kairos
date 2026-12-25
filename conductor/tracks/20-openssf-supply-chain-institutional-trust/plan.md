@@ -73,3 +73,24 @@ Before any task or phase in this track is marked complete, and before the next p
 6. Commit and push the cleaned slice, then record the commit SHA or blocker in `handoff.md`.
 7. Run `pwsh -NoProfile -File scripts/validate_conductor_git_closeout.ps1 -RequireCleanWorkingTree` to verify recorded commits, pushed refs, and cleanup state.
 8. Advance the next phase only after there is no in-scope unstaged or untracked work except documented draft satellites.
+
+## Maintenance follow-through: repository-standards #57 (18 December 2026)
+
+The [canonical remediation issue](https://github.com/edithatogo/repository-standards/issues/57)
+owns current receiving status. This bounded Track 13/20 handoff repairs Scorecard
+publication and the receiving Vite template test contract; it does not reopen the
+completed release-trust phases or waive their gates.
+
+- Keep the publishing job within the pinned upstream action allowlist.
+- Retain emitted JSON and SARIF, verify the public API against the emitted scan
+  identity, and keep the shared alert gate bound to the uploaded SARIF commit.
+- Test publication failure, stale and superseded results, malformed records and
+  bounded read-only polling through the required code-health job.
+- Keep the Vite template oracle at its reviewed 8.3.7 pin and run docs validation
+  whenever any consumed lock or template input changes.
+- Receive the candidate through ordinary required checks, then append an actual
+  default-branch publication observation to #57 before claiming completion.
+
+The [single measurement and decision receipt](scorecard-20261218.json) preserves
+the before/after reports and exact retry rejection. Remaining native and tooling
+updates stay with existing PRs #526, #492 and #493 and the Renovate dashboard #136.

@@ -1,5 +1,9 @@
 #![allow(unsafe_code)]
 
+/// Trusted owned native domain C Data imports; no arbitrary safe raw import.
+#[cfg(feature = "native-data")]
+pub mod native_tables;
+
 use std::cell::RefCell;
 use std::collections::HashMap;
 use std::ffi::CString;
@@ -153,7 +157,6 @@ struct EngineState {
     _world: World,
     stats: KairoEcsStats,
     _run_seed: u64,
-    next_event_handle: u64,
     event_handles: HashMap<u64, ScheduledEventHandle>,
     event_handles_by_id: HashMap<EventId, u64>,
     event_log: Vec<FfiEventLogRecord>,
@@ -173,12 +176,14 @@ impl EngineState {
         *self = Self::default();
     }
 
-    fn record_event(&mut self, event_id: EventId, at_ticks: u64, priority: i32, kind: u32) -> u64 {
-        let handle = self
-            .next_event_handle
-            .checked_add(1)
-            .unwrap_or(self.next_event_handle.wrapping_add(1));
-        self.next_event_handle = handle;
+    fn record_event(
+        &mut self,
+        handle: u64,
+        event_id: EventId,
+        at_ticks: u64,
+        priority: i32,
+        kind: u32,
+    ) -> u64 {
         self.event_handles.insert(
             handle,
             ScheduledEventHandle {
@@ -198,19 +203,34 @@ impl EngineState {
         }
     }
 
-    fn schedule_at(&mut self, at_ticks: u64, priority: i32, kind: u32) -> u64 {
+    fn schedule_at(&mut self, at_ticks: u64, priority: i32, kind: u32, handles: &AtomicU64) -> u64 {
+        let at = SimTime::from_ticks(at_ticks as u128);
+        if at < self.scheduler.now() {
+            set_last_error("event time precedes the current simulation tick");
+            return 0;
+        }
+        let Some(handle) = allocate_handle(handles) else {
+            set_last_error("event handle space exhausted");
+            return 0;
+        };
         let event_id = self.scheduler.schedule(ScheduleRequest {
-            at: SimTime::from_ticks(at_ticks as u128),
+            at,
             priority,
             entity: None,
             kind: EventKind::Custom(kind),
         });
         self.stats.scheduled_events += 1;
         self.stats.pending_events = self.scheduler.pending_events() as u64;
-        self.record_event(event_id, at_ticks, priority, kind)
+        self.record_event(handle, event_id, at_ticks, priority, kind)
     }
 
-    fn schedule_after(&mut self, after_ticks: u64, priority: i32, kind: u32) -> Option<u64> {
+    fn schedule_after(
+        &mut self,
+        after_ticks: u64,
+        priority: i32,
+        kind: u32,
+        handles: &AtomicU64,
+    ) -> Option<u64> {
         let at = self
             .scheduler
             .now()
@@ -218,7 +238,7 @@ impl EngineState {
             .unwrap_or_else(|| SimTime::from_ticks(u128::MAX));
         u64::try_from(at.ticks())
             .ok()
-            .map(|ticks| self.schedule_at(ticks, priority, kind))
+            .map(|ticks| self.schedule_at(ticks, priority, kind, handles))
     }
 
     fn apply_outcome(&mut self, outcome: StepOutcome) {
@@ -361,10 +381,10 @@ struct BridgeRegistry {
 
 impl BridgeRegistry {
     fn insert(&mut self, engine: EngineState) -> u64 {
-        let handle = self
-            .next_handle
-            .fetch_add(1, Ordering::Relaxed)
-            .wrapping_add(1);
+        let Some(handle) = allocate_handle(&self.next_handle) else {
+            set_last_error("engine handle space exhausted");
+            return 0;
+        };
         self.engines.insert(handle, engine);
         handle
     }
@@ -378,7 +398,19 @@ impl BridgeRegistry {
     }
 }
 
+fn allocate_handle(counter: &AtomicU64) -> Option<u64> {
+    counter
+        .try_update(Ordering::Relaxed, Ordering::Relaxed, |value| {
+            value.checked_add(1)
+        })
+        .ok()
+        .map(|previous| previous + 1)
+}
+
 static REGISTRY: OnceLock<Mutex<BridgeRegistry>> = OnceLock::new();
+// This sequence outlives every engine and prevents a foreign event from
+// aliasing a live event in the receiving engine.
+static NEXT_EVENT_HANDLE: AtomicU64 = AtomicU64::new(0);
 static TELEMETRY_STORE: OnceLock<Mutex<HashMap<usize, Vec<u8>>>> = OnceLock::new();
 
 thread_local! {
@@ -508,7 +540,7 @@ pub extern "C" fn kairo_ecs_schedule_at(
 ) -> u64 {
     ffi_boundary(0, || {
         with_engine_mut(handle, |engine| {
-            engine.schedule_at(at_ticks, priority, kind)
+            engine.schedule_at(at_ticks, priority, kind, &NEXT_EVENT_HANDLE)
         })
         .unwrap_or(0)
     })
@@ -524,7 +556,7 @@ pub extern "C" fn kairo_ecs_schedule_after(
     ffi_boundary(0, || {
         with_engine_mut(handle, |engine| {
             engine
-                .schedule_after(after_ticks, priority, kind)
+                .schedule_after(after_ticks, priority, kind, &NEXT_EVENT_HANDLE)
                 .ok_or_else(|| {
                     set_last_error("ffi tick range exceeded");
                     KairoEcsStatusCode::KAIRO_ECS_ERR_INVALID_ARGUMENT
@@ -1682,6 +1714,54 @@ KairoEcsStatusCode kairo_ecs_export_event_log_arrow_stream(KairoEcsEngineHandle*
             kairo_ecs_engine_free(handle),
             KairoEcsStatusCode::KAIRO_ECS_OK
         );
+    }
+
+    #[test]
+    fn event_handle_exhaustion_does_not_schedule_or_recover_after_reset() {
+        // Manipulate an isolated allocator so parallel ABI tests remain usable.
+        let handles = AtomicU64::new(0);
+        let mut engine = EngineState::default();
+        let first = engine.schedule_at(10, 0, 1, &handles);
+        assert_ne!(first, 0);
+
+        handles.store(u64::MAX - 1, Ordering::Relaxed);
+        let last = engine.schedule_after(20, 0, 2, &handles).unwrap();
+        assert_eq!(last, u64::MAX);
+        let before = engine.stats;
+        assert_eq!(before.scheduled_events, 2);
+        assert_eq!(before.pending_events, 2);
+
+        assert_eq!(engine.schedule_at(30, 0, 3, &handles), 0);
+        assert!(kairo_ecs_last_error_string().contains("event handle space exhausted"));
+        assert_eq!(engine.stats, before);
+        assert_eq!(engine.schedule_after(40, 0, 4, &handles), Some(0));
+        assert!(kairo_ecs_last_error_string().contains("event handle space exhausted"));
+        assert_eq!(engine.stats, before);
+
+        // A failed allocation must not overwrite either live handle.
+        assert_eq!(engine.cancel(first), Ok(true));
+        assert_eq!(engine.cancel(last), Ok(true));
+        for _ in 0..2 {
+            engine.reset();
+        }
+        assert_eq!(engine.schedule_at(1, 0, 5, &handles), 0);
+        assert!(kairo_ecs_last_error_string().contains("event handle space exhausted"));
+        assert_eq!(engine.stats, KairoEcsStats::default());
+    }
+
+    #[test]
+    fn engine_handle_exhaustion_preserves_the_existing_owner() {
+        let mut registry = BridgeRegistry {
+            next_handle: AtomicU64::new(u64::MAX - 1),
+            ..BridgeRegistry::default()
+        };
+        let last = registry.insert(EngineState::default());
+        assert_eq!(last, u64::MAX);
+        assert_eq!(registry.insert(EngineState::default()), 0);
+        assert!(kairo_ecs_last_error_string().contains("engine handle space exhausted"));
+        assert_eq!(registry.engines.len(), 1);
+        assert!(registry.remove(last).is_some());
+        assert_eq!(registry.insert(EngineState::default()), 0);
     }
 
     #[test]

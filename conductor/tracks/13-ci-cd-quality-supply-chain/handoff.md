@@ -1,5 +1,67 @@
 # Handoff — 13 CI/CD, Code Quality & Supply Chain
 
+## Security PR reconciliation — 25 November 2026
+
+PR #395 adds a blocking check for high-severity zizmor findings and unsafe
+checkout credential handling. Git checks the common floating refs. The audit
+runs with the checksum-verified binary and an empty process environment apart
+from its path and home. SARIF publication remains a separate GitHub step.
+The tested tree merged as 161c0bfd. [PR #395](https://github.com/edithatogo/kairos/pull/395) ·
+[Hosted security check](https://github.com/edithatogo/kairos/actions/runs/45416572707).
+
+PR #386 applies network isolation to the existing pedantic workflow scan on
+GitHub-hosted Linux. The workflow checks that the scanner runs unprivileged in
+a fresh network namespace, then publishes the report from the runner. The
+central four-layer rollout still requires its own Kairos qualification. The
+published Apple Container workflow is scoped to Paignia. [PR #386](https://github.com/edithatogo/kairos/pull/386) ·
+[Central rollout](https://github.com/edithatogo/repository-standards/pull/126) ·
+[Published Paignia workflow](https://github.com/edithatogo/repository-standards/pull/182).
+
+Runner egress monitoring through StepSecurity remains a separate integration.
+Renovate and the existing CI checks cover dependency updates and static
+validation.
+
+## Pull request and worktree reconciliation — 24 November 2026
+
+| Merged replacement | Superseded PRs read back closed | Successful PR workflows | Successful main workflows |
+| --- | --- | ---: | --- |
+| [#457](https://github.com/edithatogo/kairos/pull/457) | [#383](https://github.com/edithatogo/kairos/pull/383), [#387](https://github.com/edithatogo/kairos/pull/387), [#390](https://github.com/edithatogo/kairos/pull/390), [#396](https://github.com/edithatogo/kairos/pull/396), [#397](https://github.com/edithatogo/kairos/pull/397) | 15 | 18 at `4eff4799` ([core run](https://github.com/edithatogo/kairos/actions/runs/45389635756)) |
+| [#458](https://github.com/edithatogo/kairos/pull/458) | [#363](https://github.com/edithatogo/kairos/pull/363), [#365](https://github.com/edithatogo/kairos/pull/365), [#392](https://github.com/edithatogo/kairos/pull/392), [#449](https://github.com/edithatogo/kairos/pull/449) | 27 | 22 at `b7e138a4` ([core run](https://github.com/edithatogo/kairos/actions/runs/45395659128)) |
+
+PR #457 restores the Conductor issue template, migrates the Renovate
+dashboard configuration with a strict enabled-state check, and records the
+accepted dependency reuse and receiving handoff decisions. PR #458 applies
+the existing Cargo advisory, ban, license and source policy, refreshes the
+reviewed action and Rust dependency pins, and removes the duplicate Linux
+Conductor workspace run. Linux still runs its exact setup suite and Windows
+runs both existing suites. The first Arrow run exposed an outdated standalone
+cohort lock. The corrected head verified the cohort fixture on Linux, macOS and
+Windows. The refreshed standalone FMI example produced identical FMI 2 and FMI 3
+traces locally. [Corrected Arrow run](https://github.com/edithatogo/kairos/actions/runs/45392065640).
+
+The exact previous-main workspace comparison passed with 38,109 of 43,112
+lines covered on both commits. Core line coverage was 96.96% against the 90% floor.
+[Main coverage run](https://github.com/edithatogo/kairos/actions/runs/45395659128).
+
+- PR #386 needs a matching self-hosted Linux runner and its configured
+  offline image. The repository runner list was empty at readback and the
+  central workflow draft remains open. [PR #386](https://github.com/edithatogo/kairos/pull/386) ·
+  [Central workflow](https://github.com/edithatogo/repository-standards/pull/126).
+- PR #395 proposes a StepSecurity action outside the current repository
+  Actions allowlist. Its Dependabot and local hook additions duplicate
+  dependency update and static checks already maintained here. [#395](https://github.com/edithatogo/kairos/pull/395).
+
+The branch comparison covered 123 remote and 48 local refs beginning at
+`04ba57c4`. The cleanup removed 16 remote and five local tips after verifying
+recovery bundles. Live processes still hold the missing checkout for PR #456,
+so its Git registration and branch are retained. The active primary checkout,
+divergent local `main` and conflicting topic refs are preserved. [PR #456](https://github.com/edithatogo/kairos/pull/456).
+
+Chat `01a1fd18-51c7-7963-a3cc-d262d54582ba` coordinated GitHub PR and branch
+changes from the isolated standard worktree
+`/private/tmp/kairos-pr-reconcile.4W9foC/workspace`. The linked PRs identify
+the affected source paths and their hosted checks.
+
 ## Current Rust 1.99 policy reconciliation — 2026-10-05
 
 Current `ci-core.yml` policy uses Rust 1.99.0 for stable verification, workspace
@@ -290,3 +352,259 @@ Replacement is atomic per package index after validation of the complete discove
 The accepted source bundle `f4734bed2da61533503a4b83ba19a35886b3a6ce` and selective CI bundle `ba784e87126a7d48b6654ae15ff31ac5790b169b` are integrated together. Seven focused suites passed 173 tests locally on Python 3.14.8 with the retained hash lock. The classifier runs archive tests for the exact helper, fixture, lock and test paths; unknown shared changes run all eight binding/archive lanes. Aggregate conformance runs the actual portable shell gate and rejects required lanes that are skipped or fail.
 
 Hosted qualification of this integrated head remains pending. Actual retained-archive readback and Darwin installer qualification are bounded local evidence. Linux native installer qualification and a trusted archive consumer workflow remain open; this integration does not certify release publication, SLSA provenance, or original package compilation.
+
+## Privacy workflow integration follow-through — 10 November 2026
+
+The authorized repository-wide privacy rollout adds the bounded CI/security
+maintenance leaf in PR #385. The implementation is pinned to
+`edithatogo/repository-standards@985503bc8eae58e7d6ef36a6e5427d0077e0193c`.
+This follow-through adds `privacy-secrets.yml` to the existing `ci-policy.yml`
+and both `workflow-security.yml` inventories. It changes no detector pin,
+validator, permission, product dependency, track status or release gate.
+
+Track 13 hands the accompanying changelog note to Track 16's release/security
+maintenance role; its handoff records the same bounded slice. No completed
+track is reopened or newly marked complete. The scanner's isolated Python
+3.12 environment is a tooling compatibility profile for Presidio 2.2.366; the
+qualified application/default Python 3.15.2 profile remains in place. Source
+PR #122 records the shared implementation's 84 tests and hosted qualification.
+
+Validation from PR head `44dbb729d8a243a8c52e37e9319a509a45936851` plus this
+focused working diff, with Node 24.22.1 and verified local Python 3.15.2:
+
+- `node scripts/validation/validate-track13-metadata.mjs`: passed, 117 tracks
+  checked. Before the repair it rejected the missing privacy-workflow inventory.
+- The unchanged `changelog-policy.yml` diff predicate: passed on the proposed
+  file list; the negative case omitting `CHANGELOG.md` still failed as required.
+- `git diff --check`: passed.
+
+Hosted acceptance for the updated commit remains pending. Existing native
+Conductor validation on the preceding head failed on Track 116 closeout
+evidence; this leaf neither changes that evidence nor treats the gate as passed.
+Required checks and the repository merge protocol remain binding.
+
+Independent review by the privacy-design-review agent found no blocking issue
+in this exact working diff: inventory assertions are additive, existing checks
+and pins are preserved, and the evidence does not claim hosted acceptance.
+
+## Exact-main coverage recovery — 15 November 2026 (Australia/Brisbane)
+
+This bounded Track 13 CI-maintenance follow-through restores qualification of
+exact base `03f038a48cac450a5ec9ee0723bc9360786d539a` using the existing pinned
+recovery mechanism. Normal baselines still require all six native, coverage and
+aggregate jobs to pass. The coordinator hands one Unreleased fix note to the
+Track 16 release-maintenance role; no package version or track status changes.
+
+The chain first broke at `018ef4975f7f146c9fa730381ac3c2bab8b15b60`, run
+`42384630128`: the gRPC transient-recovery oracle received two heartbeat
+attempts where it expected one, and nextest stopped before completing the
+workspace. That failure remains failed. Its mutating retry/readiness behavior
+needs a separate source-owned repair; rerunning it is not the coverage remedy.
+
+All actual report producers passed on base `03f038a`, run `43597595767`.
+The last fully qualified anchor is `ab9834d14e254c9a3138a6ddb75c57a33aa892c3`,
+run `42369359619`. The reviewed comparison from anchor to base changes only
+documentation/Conductor, website, docs CI and maturity tooling; Rust sources,
+native tests, Cargo closure, Rust toolchain and core coverage workflow are
+unchanged. This source comparison does not replace numeric qualification.
+
+The new case pins both reports' exact SHA, run, artifact and ZIP digest.
+Recovery requires all four real producer jobs to succeed on attempt 1, records
+the two failed downstream jobs as failed, verifies both artifact identities and
+bytes, and compares base coverage against the fully qualified anchor with zero
+tolerance. Candidate coverage must then independently meet the exact-base
+zero-regression comparison. Any absent/tampered evidence or numerical regression
+still fails; no generic latest-green fallback or producer-only relaxation exists.
+
+The focused regression suite retains the normal six-job, numeric, tiny-drop,
+provenance and historical-recovery negatives and adds wrong-head, wrong-run,
+wrong-attempt, missing/duplicate/nonterminal/failed-producer cases for this
+specific recovery. Source preparation uses GitHub APIs after the executor
+became unavailable; no fresh local execution or local lease result is claimed.
+Independent review and actual hosted regression/native/coverage checks on the
+candidate remain required before merge. No phase or release acceptance follows.
+
+## Community Standards workflow inventory — 22 November 2026
+
+The coordinator's bounded follow-through for PR #417 starts from
+`97be8d5897fac0e8e7e1662a7d6f5afe51d46a4d`. Add the existing
+`community-standards.yml` caller to `ci-policy.yml` and both
+`workflow-security.yml` inventories. Track 13 hands the accompanying Unreleased
+changelog note to Track 16's release-maintenance role. The note describes the
+shared file gate and distinguishes delivery from required merge-check settings.
+The shared action pin, validators, policy requirements, runtime code and track
+statuses are unchanged.
+
+Local validation used Node 24.22.3 and verified repo-local Python 3.15.2 in the
+isolated checkout at that head plus this working diff:
+
+- `node scripts/validation/validate-track13-metadata.mjs` passed with 117 tracks.
+  The preceding run rejected the missing community-workflow inventory.
+- The unchanged `changelog-policy.yml` diff predicate accepted the proposed PR
+  file list and rejected both the preceding PR list and a negative case omitting
+  `CHANGELOG.md`.
+- `git diff --check` passed.
+
+Hosted checks on the integrated follow-up remain required. This maintenance
+slice does not rerun or qualify Rust execution, scientific behavior or release
+readiness, and does not advance a Conductor phase.
+
+## Community Standards concurrency review — 22 November 2026
+
+This bounded Track 13 follow-through starts from PR #417 head
+`45fa2612b40cf8de4010750b8c7c03d0360a020d` and implements the unresolved workflow
+concurrency review. The community gate now uses the existing `ci-policy.yml`
+workflow/ref group and cancels in-progress runs only for pull-request events.
+Its four trigger types, main push branch, stable check name, read-only
+permissions, ten-minute timeout and reviewed shared-action SHA remain unchanged.
+Track 13 hands the required Unreleased note to Track 16; no phase is advanced.
+
+Focused local validation:
+
+- The existing Python 3.15.2 / PyYAML 6.0.3 tooling parsed the workflow and proved
+  its entire previous structure unchanged after removing the new concurrency
+  block; the block exactly matches `ci-policy.yml`.
+- `node scripts/validation/validate-track13-metadata.mjs`: passed, 117 tracks,
+  on Node 24.22.3. Repo-local Python 3.15.2 identity was also verified.
+- `git diff --check`: passed; only the caller, Unreleased note and this handoff
+  change. No runtime, dependency lock or policy gate changes.
+
+Local actionlint/zizmor executables were unavailable; no new tools or native
+builds were added for this workflow-only follow-through. Fresh hosted workflow
+checks remain required, and the review thread is resolved only after the fix is
+published. The preceding head's 49 successful and two skipped checks do not
+qualify this new candidate.
+
+
+## Retained closeout history recovery — 17 December 2026
+
+PR #505's fresh Conductor jobs failed for 14 original closeout ledger entries.
+The workflow already used `fetch-depth: 0`; both named source branches had been
+deleted, and their original commits were not ancestors of main. The missing
+history remains available through the retained heads of merged PRs:
+
+- [PR #29](https://github.com/edithatogo/kairos/pull/29), original branch
+  `codex/kairos-hpc-parity-wave`, retained head
+  `f4bc5eaf2b0f9096ed8427ab409ec14c8f670560` (13 ledger entries).
+- [PR #193](https://github.com/edithatogo/kairos/pull/193), original branch
+  `codex/kairos-implementation-programme`, retained head
+  `3f6efb8bc5d4e7ec1c54872356e167bede53b1f9` (Track 47).
+
+`conductor/retained-history.json` records those immutable head pins and every
+original ledger SHA. The acquisition command explicitly fetches the PR refs,
+checks their exact heads and every original commit's ancestry, then creates
+only dedicated `refs/remotes/origin/conductor-history/` proof refs. It never
+recreates deleted branch names. The existing closeout validator uses a verified
+proof only when the original pushed ref is absent, and still independently
+checks the original commit's ancestry. Unknown entries, changed pins, changed
+ledger identities, missing history and unrelated commits fail closed.
+`conductor/phase-closeout.yaml` remains byte-for-byte unchanged.
+
+Validation on selected repository-local Python 3.15.2: ten real-Git regression
+cases passed, including changed remote/local heads, missing history, unchanged
+ledger bytes, multiline legacy SHA parsing, and a present but unrelated commit.
+The live acquisition and read-only revalidation verified all 14 original ledger
+entries against the two exact retained heads. Local PowerShell execution was
+unavailable; the unchanged Linux/Windows hosted validation matrix must pass for
+the final SHA before this CI repair is accepted. No track status is advanced.
+
+For a fresh checkout, acquire and verify the historical proof before running
+closeout validation:
+
+```sh
+python scripts/validation/validate_conductor_retained_history.py --fetch
+pwsh -NoProfile -File scripts/validate_conductor_git_closeout.ps1
+```
+
+The website and bootstrap npm advisory gates remain separate open failures.
+This history repair does not change dependency pins, security exceptions or
+release acceptance requirements.
+
+## Documentation renderer dependency maintenance — 19 December 2026
+
+This bounded Track 13/41 maintenance leaf starts from reviewed PR #529 head
+`b90d4c1f82444f8ee4c9ea0714ecfee5509b7406`. Receive it on the actual main commit
+only after verifying that the received #529 tree matches this starting tree.
+It does not advance a Conductor phase.
+
+The docs-quality lock updates exactly two package records: DOMPurify 3.4.17 to
+3.5.1 and ws 8.22.0 to 8.23.4. These current supported registry releases satisfy
+Mermaid 12.2.0's `dompurify ^3.4.12`, ZenUML 3.50.1's `dompurify ^3.3.1`, and
+Puppeteer Core 25.16.0's `ws ^8.22.0` ranges. Mermaid CLI 12.0.0, the existing
+KaTeX 0.19.1 override, all parent/peer records, and the root manifest are unchanged.
+The updated identities address [DOMPurify's high-severity advisory](https://github.com/advisories/GHSA-hrxw-jjj6-2g2j),
+[its moderate-severity advisory](https://github.com/advisories/GHSA-qm7q-q8h9-jg8q),
+and [the ws advisory](https://github.com/advisories/GHSA-37g9-w4hg-h9qr).
+
+The existing runtime test now expects the installed DOMPurify 3.5.1 bundle. The
+shared dependency contract checks the exact version, registry URL and integrity
+of every DOMPurify and ws copy, including its existing stale/nested/tampered
+negative fixtures. Separate website and binding pins and all six docs-workflow
+input assertions remain intact. No workflow, policy, override or runtime-helper
+change is required.
+
+Local validation on Python 3.15.2, Node 24.24.0 and npm 11.21.3:
+
+- Actual baseline docs-tool audit: two high-severity affected package records
+  covering three advisory IDs; exit 1. Clean candidate installation and its
+  moderate-level audit: zero vulnerabilities; exit 0.
+- Both clean installs passed, and `npm ls` verified the installed Mermaid,
+  ZenUML and Puppeteer dependency chains without a new override.
+- Shared dependency/trigger contracts: 5/5 passed. Existing Mermaid runtime
+  tests: 5/5 passed, including repeatable source-bundle provenance, an aliased
+  output guard, bounded Zod behavior, and real browser SVG/MathML rendering.
+- The installed Chrome Headless Shell 156.0.8078.47 rendered all 15 tracked
+  Mermaid diagrams successfully. The runtime uses DOMPurify 3.5.1 and KaTeX
+  0.19.1 with no external imports; the lock/runtime/browser hashes and raw
+  command outputs are retained under `artifacts/issue57-docs-tools` and
+  `artifacts/mermaid-runtime`.
+
+Fresh final-head required GitHub checks and receiving evidence remain required.
+Website and bootstrap sources stay byte-for-byte at this receiving baseline;
+their existing advisory failures and the held PR #492 remain separate work.
+Those failures can stop the current Docs/Docs Quality jobs before their Mermaid
+step. This local qualification does not claim successful hosted docs pipelines,
+a clean repository-wide audit, release readiness, or closure of
+[repository-standards#57](https://github.com/edithatogo/repository-standards/issues/57).
+
+
+## Issue #531 native reader qualification extension — 20 December 2026
+
+The existing Arrow platform workflow now includes default-feature FFI tests on
+Linux, macOS and Windows, alongside its unchanged native-data consumers, trusted
+import boundary, durable publication, cohort, lint and clean-source checks. The
+Linux job additionally retains fresh IPC/Parquet fixtures from the two existing
+Rust integration tests and reads them with independent PyArrow and Python Polars
+engines. No second workflow, allowed failure, advisory exception, coverage change
+or protected-branch change is introduced.
+
+The reader profile is isolated from application dependencies: selected regular
+CPython 3.15.2, PyArrow 26.0.1, Polars 2.2.0 and its mandatory runtime-32 2.2.0
+wheel. The complete Linux x86_64 lock in `tests/interop/requirements-linux.lock`
+uses exact official wheel SHA-256 values and requires binary-only, hash-checked
+installation. The existing repository runtime helper verifies the actual Python
+version and checkout-local environment. Missing readers, changed versions,
+missing fixtures and failed assertions stop the job; no skip or fallback applies.
+
+The unmodified archived Track 51 PyArrow oracle fixes the original IPC goldens.
+The bounded new reader adds independent Polars reads, typed empty IPC/Parquet,
+distinct one-row/two-row IPC batches, null float/string values, Unicode, maximum
+unsigned IDs, complete u128 tick limbs, metadata, Zstd Parquet and two durable
+manifest parts. Native C Data release/lifetime and multi-batch tests remain the
+separate Rust qualification; this file-reader profile does not claim Python
+Polars C Data coverage.
+
+The retained Linux artifact binds fixtures and reader results to the actual
+checked-out Git commit/tree, PR head, both Rust lock hashes, reader source/lock,
+actual toolchain versions and both producer executables identified by Cargo's
+compiler-artifact output. Fresh private fixture directories refuse reuse. The
+existing pinned artifact action retains source receipts, files and failure logs
+with an always condition, without changing workflow write permissions.
+
+Source `8a7f3e50df2c09806802037e356d6592a3792be4` had passing hosted native
+Arrow jobs and independently read populated IPC files, but no retained fresh
+Parquet fixture or complete reader-profile receipt. Local metadata/standalone
+producer linking was terminated; these were not passes. This extension requires
+new current-source hosted results, including default FFI and all thirteen file
+cases, before the issue #531 native acceptance claim. Earlier results remain
+historical evidence, and no Conductor track status or release state is advanced.

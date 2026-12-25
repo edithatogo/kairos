@@ -1,7 +1,7 @@
 #![forbid(unsafe_code)]
 
 use kairo_ecs_rng::DeterministicStream;
-use kairo_ecs_types::{EntityId, SimTime};
+use kairo_ecs_types::{EntityId, SimDuration, SimTime};
 use std::collections::{HashMap, HashSet};
 use std::fmt;
 
@@ -150,6 +150,7 @@ pub enum BoundaryError {
     TransferExpired(HandoverOperationId),
     TransferCancelled(HandoverOperationId),
     DestinationUnavailable(String),
+    ArrivalOverflow(HandoverOperationId),
 }
 
 impl fmt::Display for BoundaryError {
@@ -180,6 +181,12 @@ impl fmt::Display for BoundaryError {
             Self::TransferCancelled(op) => write!(f, "handover transfer cancelled: {}", op),
             Self::DestinationUnavailable(dest) => {
                 write!(f, "handover destination unavailable: {}", dest)
+            }
+            Self::ArrivalOverflow(op_id) => {
+                write!(
+                    f,
+                    "arrival tick exceeds the simulation time range for {op_id}"
+                )
             }
         }
     }
@@ -229,6 +236,25 @@ impl<T: Clone> BoundaryChannel<T> {
         self.max_in_transit.saturating_sub(self.in_transit.len())
     }
 
+    /// Preview the earliest live arrival or expiry tick.
+    ///
+    /// A timeout includes the deadline tick. Expiry is due at its successor
+    /// if that tick is representable. Terminal transfers have no due work.
+    ///
+    /// A model can schedule a wakeup at this tick and refresh it when channel
+    /// state changes. Handle overdue work at the current coordinated tick.
+    /// At dispatch, call [`Self::check_expiries`] before
+    /// [`Self::collect_arrivals`] to apply expiry before same-tick arrivals.
+    pub fn next_event_time(&self) -> Option<SimTime> {
+        let arrivals = self.in_transit.iter().filter_map(|env| env.arrive_at);
+        let expiries = self
+            .ledger
+            .values()
+            .filter(|env| !env.state.is_terminal())
+            .filter_map(|env| env.timeout?.checked_add(SimDuration::from_ticks(1)));
+        arrivals.chain(expiries).min()
+    }
+
     pub fn get_envelope(&self, op_id: HandoverOperationId) -> Option<&HandoverEnvelope<T>> {
         self.ledger.get(&op_id)
     }
@@ -274,6 +300,10 @@ impl<T: Clone> BoundaryChannel<T> {
     }
 
     /// Departs an entity into transit across the channel, sampling transit delay.
+    ///
+    /// If the arrival would overflow, returns [`BoundaryError::ArrivalOverflow`]
+    /// and preserves the transfer and the caller's stream.
+    /// A departure after its deadline also preserves any terminal outcome.
     pub fn depart(
         &mut self,
         op_id: HandoverOperationId,
@@ -292,12 +322,13 @@ impl<T: Clone> BoundaryChannel<T> {
             .get_mut(&op_id)
             .ok_or(BoundaryError::OperationNotFound(op_id))?;
 
-        if let Some(timeout) = env.timeout {
-            if now > timeout {
+        if env.timeout.is_some_and(|timeout| now > timeout) {
+            if !env.state.is_terminal() {
                 env.state = TransferState::Expired;
                 self.completed_ops.insert(op_id);
-                return Err(BoundaryError::TransferExpired(op_id));
+                self.in_transit.retain(|entry| entry.operation_id != op_id);
             }
+            return Err(BoundaryError::TransferExpired(op_id));
         }
 
         if env.state != TransferState::Reserved
@@ -311,8 +342,12 @@ impl<T: Clone> BoundaryChannel<T> {
             });
         }
 
+        let word_pos = rng.word_pos();
         let delay = self.delay_distribution.sample(rng);
-        let arrival_time = SimTime::from_ticks(now.ticks() + delay.ticks());
+        let Some(arrival_time) = now.checked_add(SimDuration::from_ticks(delay.ticks())) else {
+            rng.set_word_pos(word_pos);
+            return Err(BoundaryError::ArrivalOverflow(op_id));
+        };
 
         env.state = TransferState::InTransit;
         env.depart_at = Some(now);
@@ -325,6 +360,9 @@ impl<T: Clone> BoundaryChannel<T> {
     }
 
     /// Collects all envelopes that have reached arrival time by `now`.
+    ///
+    /// Returns arrivals in scheduled arrival order, preserving departure order
+    /// for equal arrival ticks.
     pub fn collect_arrivals(&mut self, now: SimTime) -> Vec<HandoverEnvelope<T>> {
         let mut arrived = Vec::new();
         let mut remaining = Vec::with_capacity(self.in_transit.len());
@@ -344,11 +382,12 @@ impl<T: Clone> BoundaryChannel<T> {
         }
 
         self.in_transit = remaining;
+        arrived.sort_by_key(|env| env.arrive_at);
         arrived
     }
 
-    /// Acknowledges transfer completion by receiver.
-    /// Finalizes custody handover and releases channel resources.
+    /// Acknowledges transfer completion at or after its scheduled arrival.
+    /// Accepts due in-transit or arrived transfers and releases channel resources.
     pub fn acknowledge(
         &mut self,
         op_id: HandoverOperationId,
@@ -359,7 +398,9 @@ impl<T: Clone> BoundaryChannel<T> {
             .get_mut(&op_id)
             .ok_or(BoundaryError::OperationNotFound(op_id))?;
 
-        if env.state != TransferState::Arrived && env.state != TransferState::InTransit {
+        if !matches!(env.state, TransferState::InTransit | TransferState::Arrived)
+            || env.arrive_at.is_none_or(|arrival| now < arrival)
+        {
             return Err(BoundaryError::InvalidStateTransition {
                 op_id,
                 current: env.state,
@@ -425,6 +466,7 @@ impl<T: Clone> BoundaryChannel<T> {
     }
 
     /// Checks for and transitions expired transfers whose timeout has passed.
+    /// Returns their operation IDs in ascending order.
     pub fn check_expiries(&mut self, now: SimTime) -> Vec<HandoverOperationId> {
         let mut expired = Vec::new();
         for (op_id, env) in &mut self.ledger {
@@ -438,6 +480,7 @@ impl<T: Clone> BoundaryChannel<T> {
             }
         }
 
+        expired.sort_unstable();
         for &op_id in &expired {
             self.completed_ops.insert(op_id);
             self.in_transit.retain(|e| e.operation_id != op_id);

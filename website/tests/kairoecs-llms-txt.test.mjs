@@ -89,7 +89,7 @@ test("lock graph removes the vulnerable chain and retains the exact renderer gra
   const expectedDependencies = {
     "@astrojs/mdx": "8.1.2",
     "@astrojs/starlight": "0.42.7",
-    "astro": "7.4.4",
+    "astro": "7.4.7",
     "hast-util-select": "6.0.4",
     "rehype-parse": "9.0.1",
     "rehype-remark": "10.0.1",
@@ -100,6 +100,7 @@ test("lock graph removes the vulnerable chain and retains the exact renderer gra
     "starlight-versions": "^0.10.1",
     "unified": "11.0.5",
     "unist-util-remove": "4.0.0",
+    "svgo": "file:../vendor/svgo-4.1.0+kairos.1.tgz",
   };
   const permittedRemovedPaths = [
     "node_modules/@types/braces",
@@ -112,8 +113,8 @@ test("lock graph removes the vulnerable chain and retains the exact renderer gra
     "node_modules/starlight-llms-txt",
     "node_modules/to-regex-range",
   ];
-  const expectedLockSha256 = "5a00946fef1d12bce43f6e40285e973d1dee41f52bd435f5d6cd6ec39e36eabd";
-  const expectedRetainedGraphSha256 = "2e3217bdd63e0c8b789d7f978d3f77e413bb0c3b615bdc26b4e7c3bcc5517076";
+  const expectedLockSha256 = "f71bb9e675fd6da0e94dc72640684ce7fdf1c0fed501c286724b76b175848b0e";
+  const expectedRetainedGraphSha256 = "db51ace0345e2663764b90bbd1b4b9d9fb657eac46b8ad7b27eb83bb72782ccf";
   assert.deepEqual(pkg.dependencies, expectedDependencies, "package.json direct dependency map changed");
   assert.deepEqual(candidate.packages[""].dependencies, expectedDependencies, "lock root direct dependency map changed");
   assert.equal(createHash("sha256").update(readFileSync(path.join(root, "website/package-lock.json"))).digest("hex"), expectedLockSha256, "package lock content changed");
@@ -125,7 +126,7 @@ test("lock graph removes the vulnerable chain and retains the exact renderer gra
     return parts[0].startsWith("@") ? `${parts[0]}/${parts[1]}` : parts[0];
   };
   const candidatePackages = candidate.packages ?? {};
-  assert.equal(candidatePackages["node_modules/vite"].version, "8.3.5", "reviewed security patch");
+  assert.equal(candidatePackages["node_modules/vite"].version, "8.4.4", "reviewed security patch");
   for (const [lockPath, entry] of Object.entries(candidatePackages)) {
     if (forbidden.has(nameOf(lockPath))) assert.fail(`forbidden lock node: ${lockPath}`);
     for (const field of ["dependencies", "optionalDependencies", "peerDependencies", "devDependencies"]) {
