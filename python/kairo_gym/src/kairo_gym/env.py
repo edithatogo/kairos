@@ -1,122 +1,179 @@
-import math
+"""Optional Gymnasium and PettingZoo adapters for the Rust queue model."""
+
 from dataclasses import dataclass
-from typing import Any, Optional
+from operator import index
+from typing import ClassVar
+
+from ._native import (
+    NATIVE_REQUIRED,
+    NativeEnvironmentUnavailable,
+    NativeQueue,
+    executable_path,
+)
 
 try:
-    import gymnasium as gym
-    from gymnasium import spaces
-except ImportError:  # pragma: no cover - exercised when optional dependency is absent
-    gym = None
+    import gymnasium
+    import numpy as np
+except ImportError:
+    gymnasium = None
 
-    class _Box:
-        def __init__(self, low: float, high: float, shape: tuple[int, ...], dtype: type[float]):
-            self.low = low
-            self.high = high
-            self.shape = shape
-            self.dtype = dtype
+try:
+    from pettingzoo import ParallelEnv
+except ImportError:
+    ParallelEnv = object
 
-        def sample(self) -> list[float]:
-            return [0.0 for _ in range(self.shape[0])]
-
-    class spaces:  # type: ignore[no-redef]
-        Box = _Box
+GymEnv = gymnasium.Env if gymnasium is not None else object
 
 
 @dataclass
 class KairoGymConfig:
-    observation_size: int = 4
+    observation_size: int = 3
     action_size: int = 2
     max_steps: int = 128
 
     def __post_init__(self) -> None:
         for name in ("observation_size", "action_size", "max_steps"):
             value = getattr(self, name)
-            if not isinstance(value, int):
+            if type(value) is not int:
                 raise TypeError(f"{name} must be an integer")
             if value <= 0:
                 raise ValueError(f"{name} must be greater than zero")
 
 
-class _BaseEnv:
-    pass
+def _observation(values):
+    return np.asarray(values, dtype=np.uint32)
 
 
-if gym is not None:
-    _BaseEnv = gym.Env
+def _observation_space(queue):
+    return gymnasium.spaces.Box(
+        low=_observation([0, 0, 0]),
+        high=_observation(queue.observation_high),
+        dtype=np.uint32,
+    )
 
 
-class KairoGymEnv(_BaseEnv):
-    metadata = {"render_modes": ["ansi"]}
+class KairoGymEnv(GymEnv):
+    """Single-agent queue where the selected Rust executable owns the episode."""
 
-    def __init__(self, config: Optional[KairoGymConfig] = None):
-        self.config = config or KairoGymConfig()
-        self.observation_space = build_observation_space(self.config.observation_size)
-        self.action_space = build_action_space(self.config.action_size)
-        self._step_count = 0
-        self._state = [0.0 for _ in range(self.config.observation_size)]
+    metadata: ClassVar[dict] = {"render_modes": []}
+    render_mode = None
 
-    def reset(self, *, seed: Optional[int] = None, options: Optional[dict[str, Any]] = None):
-        if seed is not None and gym is not None:
-            super().reset(seed=seed)
-        self._step_count = 0
-        self._state = [0.0 for _ in range(self.config.observation_size)]
-        return list(self._state), {"seed": seed, "options": options or {}}
+    def __init__(self, config: KairoGymConfig | None = None, *, executable=None):
+        executable = executable_path(executable)
+        if gymnasium is None:
+            raise NativeEnvironmentUnavailable(
+                "Install the optional Gymnasium dependency"
+            )
+        config = KairoGymConfig() if config is None else config
+        if (config.observation_size, config.action_size) != (3, 2):
+            raise ValueError(
+                "The native queue requires three observation fields and two actions"
+            )
+        self._queue = NativeQueue(executable, 1, config.max_steps)
+        self.observation_space = _observation_space(self._queue)
+        self.action_space = gymnasium.spaces.Discrete(2)
 
-    def step(self, action: Any):
-        values = _coerce_action(action, self.config.action_size)
-        self._step_count += 1
-        for index, value in enumerate(values):
-            self._state[index % len(self._state)] += value
+    def reset(self, *, seed=None, options=None):
+        seed = None if seed is None else index(seed)
+        observation = self._queue.reset(seed)
+        super().reset(seed=seed)
+        return _observation(observation), {}
 
-        reward = -sum(abs(value) for value in self._state)
-        terminated = False
-        truncated = self._step_count >= self.config.max_steps
-        info = {"step": self._step_count}
-        return list(self._state), reward, terminated, truncated, info
-
-    def render(self):
-        return f"KairoGymEnv(step={self._step_count}, state={self._state})"
+    def step(self, action):
+        step = self._queue.step([action])
+        return (
+            _observation(step["observation"]),
+            step["rewards"][0],
+            step["terminated"],
+            step["truncated"],
+            {},
+        )
 
     def close(self):
-        return None
+        self._queue.close()
 
 
-def build_observation_space(size: int):
-    _validate_space_size("observation size", size)
-    return spaces.Box(low=-1.0e9, high=1.0e9, shape=(size,), dtype=float)
+class PettingZooQueueEnv(ParallelEnv):
+    """Ordered agents sharing the same Rust queue inside one child process."""
+
+    metadata: ClassVar[dict] = {
+        "name": "kairo_queue_v1",
+        "render_modes": [],
+        "is_parallelizable": True,
+    }
+    render_mode = None
+
+    def __init__(self, agents=2, max_steps=128, *, executable=None):
+        executable = executable_path(executable)
+        if gymnasium is None or ParallelEnv is object:
+            raise NativeEnvironmentUnavailable(
+                "Install the optional PettingZoo dependency"
+            )
+        self._queue = NativeQueue(executable, agents, max_steps)
+        self.possible_agents = [f"worker_{i}" for i in range(agents)]
+        self.agents = []
+        self.observation_spaces = {
+            agent: _observation_space(self._queue) for agent in self.possible_agents
+        }
+        self.action_spaces = {
+            agent: gymnasium.spaces.Discrete(2) for agent in self.possible_agents
+        }
+
+    def observation_space(self, agent):
+        return self.observation_spaces[agent]
+
+    def action_space(self, agent):
+        return self.action_spaces[agent]
+
+    def reset(self, seed=None, options=None):
+        observation = self._queue.reset(seed)
+        self.agents = self.possible_agents.copy()
+        return (
+            {agent: _observation(observation) for agent in self.agents},
+            {agent: {} for agent in self.agents},
+        )
+
+    def step(self, actions):
+        if actions.keys() != set(self.agents):
+            raise ValueError("Supply one action per active queue agent")
+        if not self.agents:
+            return {}, {}, {}, {}, {}
+
+        agents = self.agents
+        step = self._queue.step([actions[agent] for agent in agents])
+        if step["terminated"] or step["truncated"]:
+            self.agents = []
+        return (
+            {agent: _observation(step["observation"]) for agent in agents},
+            dict(zip(agents, step["rewards"], strict=True)),
+            dict.fromkeys(agents, step["terminated"]),
+            dict.fromkeys(agents, step["truncated"]),
+            {agent: {} for agent in agents},
+        )
+
+    def close(self):
+        self._queue.close()
+        self.agents = []
 
 
-def build_action_space(size: int):
-    _validate_space_size("action size", size)
-    return spaces.Box(low=-1.0, high=1.0, shape=(size,), dtype=float)
-
-
-def register_kairo_env(env_id: str = "KairoECS-v0") -> str:
-    if gym is not None:
-        gym.register(id=env_id, entry_point="kairo_gym:KairoGymEnv")
+def register_kairo_env(env_id: str = "KairoECS-v0", *, executable=None) -> str:
+    executable = executable_path(executable)
+    if gymnasium is None:
+        raise NativeEnvironmentUnavailable("Install the optional Gymnasium dependency")
+    # Probe the versioned binary before exposing it through the host registry.
+    with KairoGymEnv(executable=executable):
+        pass
+    gymnasium.register(
+        id=env_id,
+        entry_point="kairo_gym:KairoGymEnv",
+        kwargs={"executable": str(executable)},
+    )
     return env_id
 
 
-def _coerce_action(action: Any, size: int) -> list[float]:
-    if hasattr(action, "tolist"):
-        action = action.tolist()
-    if isinstance(action, (int, float)):
-        action = [float(action)]
-    if isinstance(action, (str, bytes)):
-        raise TypeError("action must be numeric or an iterable of numeric values")
-    try:
-        values = [float(value) for value in action]
-    except TypeError as error:
-        raise TypeError("action must be numeric or an iterable of numeric values") from error
-    if any(not math.isfinite(value) for value in values):
-        raise ValueError("action values must be finite")
-    if len(values) < size:
-        values.extend([0.0] * (size - len(values)))
-    return values[:size]
+def build_observation_space(size: int):
+    raise NativeEnvironmentUnavailable(NATIVE_REQUIRED)
 
 
-def _validate_space_size(label: str, size: int) -> None:
-    if not isinstance(size, int):
-        raise TypeError(f"{label} must be an integer")
-    if size <= 0:
-        raise ValueError(f"{label} must be greater than zero")
+def build_action_space(size: int):
+    raise NativeEnvironmentUnavailable(NATIVE_REQUIRED)

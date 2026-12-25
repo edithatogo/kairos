@@ -1,0 +1,342 @@
+{
+  "candidate_dependency_resolution": "The scratch Paignia and CareOps candidate resolutions verified external package name, version, source and checksum tuples against the union of their committed locks and Kairos Cargo.lock.",
+  "careops": {
+    "candidate_arrival_golden_rejection": {
+      "command": "rustup run 1.99.1 cargo test --locked --offline -p careops-ed --lib arrivals::tests -- --nocapture",
+      "cwd": "/Users/doughnut/.codex/worktrees/kairos-t110-replay.Cc1aTY/careops-candidate",
+      "exit_code": 101,
+      "failed": 1,
+      "log": {
+        "path": "/Users/doughnut/.codex/worktrees/kairos-t110-replay.Cc1aTY/evidence/careops-candidate-arrivals.log",
+        "sha256": "518f3530dce8cf7cc218fc6ca43d86362f672bceff3776c1e80b97e09ac7bb2f"
+      },
+      "passed": 7
+    },
+    "candidate_ed_checks": {
+      "command": "rustup run 1.99.1 cargo test --locked -p careops-ed --test c63_compatibility_replay_performance test_deterministic_replay_and_worker_concurrency -- --exact --nocapture",
+      "cwd": "/Users/doughnut/.codex/worktrees/kairos-t110-replay.Cc1aTY/careops-candidate",
+      "exit_code": 0,
+      "failed": 0,
+      "log": {
+        "path": "/Users/doughnut/.codex/worktrees/kairos-t110-replay.Cc1aTY/evidence/careops-candidate-locked.log",
+        "sha256": "512c3f3700288ec3ce2c326b96f4c07c97c2810f28c69bb1ca1407e61b0c2936"
+      },
+      "passed": 1
+    },
+    "candidate_frozen_lock_refusal": {
+      "command": "rustup run 1.99.1 cargo test --locked -p careops-ed --test c63_compatibility_replay_performance test_deterministic_replay_and_worker_concurrency -- --exact --nocapture",
+      "cwd": "/Users/doughnut/.codex/worktrees/kairos-t110-replay.Cc1aTY/careops-candidate",
+      "exit_code": 101,
+      "failed": 0,
+      "log": {
+        "path": "/Users/doughnut/.codex/worktrees/kairos-t110-replay.Cc1aTY/evidence/careops-candidate-frozen-lock.log",
+        "sha256": "55c0163b479a6a68cccd8c6af0c49762770ae18d22beb63422b8ac435f22653f"
+      },
+      "passed": null
+    },
+    "candidate_lock_sha256": "52d333cfdae151b64a3109350c9cd5d31b69ddc3ac88cce0782569c6b980244b",
+    "candidate_provider": "7cd0b182dda61949e8f17592e7d78def523337fd",
+    "candidate_vector": [
+      {
+        "acuity": 1,
+        "arrival_id": "arrival-v1-b0000-m00-a1-n000000",
+        "mode": "alpha",
+        "tick": 1
+      },
+      {
+        "acuity": 5,
+        "arrival_id": "arrival-v1-b0000-m00-a5-n000000",
+        "mode": "alpha",
+        "tick": 3
+      },
+      {
+        "acuity": 4,
+        "arrival_id": "arrival-v1-b0000-m01-a4-n000001",
+        "mode": "beta",
+        "tick": 3
+      },
+      {
+        "acuity": 2,
+        "arrival_id": "arrival-v1-b0000-m01-a2-n000000",
+        "mode": "beta",
+        "tick": 6
+      },
+      {
+        "acuity": 4,
+        "arrival_id": "arrival-v1-b0000-m01-a4-n000000",
+        "mode": "beta",
+        "tick": 8
+      }
+    ],
+    "candidate_vector_csv": {
+      "path": "/Users/doughnut/.codex/worktrees/kairos-t110-replay.Cc1aTY/evidence/careops-candidate-seed-11.csv",
+      "sha256": "71bdb59c6c95b86a64208ecbbc7a22328db4d4f82e8bc06d5612eeaae6c27d8e"
+    },
+    "candidate_vector_replay": {
+      "command": "rustup run 1.99.1 cargo test --locked --offline -p careops-ed --lib arrivals::tests::track110_seed_11_vector_replays_with_its_provider -- --exact --nocapture",
+      "cwd": "/Users/doughnut/.codex/worktrees/kairos-t110-replay.Cc1aTY/careops-candidate",
+      "exit_code": 0,
+      "failed": 0,
+      "log": {
+        "path": "/Users/doughnut/.codex/worktrees/kairos-t110-replay.Cc1aTY/evidence/careops-candidate-seed-11.log",
+        "sha256": "55e4270b784ae02fd7f21b6afb402e0ea50455bbf6e200fde56b939507a43ca1"
+      },
+      "passed": 1
+    },
+    "fresh_process_replays": {
+      "candidate": {
+        "command": "rustup run 1.99.1 cargo test --locked --offline -p careops-ed --lib arrivals::tests::track110_seed_11_vector_replays_with_its_provider -- --exact --nocapture",
+        "cwd": "/Users/doughnut/.codex/worktrees/kairos-t110-replay.Cc1aTY/careops-candidate",
+        "exit_code": 0,
+        "failed": 0,
+        "log": {
+          "path": "/Users/doughnut/.codex/worktrees/kairos-t110-replay.Cc1aTY/evidence/careops-candidate-seed-11-repeated.log",
+          "sha256": "d70f5de6f81dd7ebd81d9231821c51e18d3daf726545776338c4745e9bde12ba"
+        },
+        "passed": 1
+      },
+      "source": {
+        "command": "rustup run 1.99.1 cargo test --locked --offline -p careops-ed --lib arrivals::tests::track110_seed_11_vector_replays_with_its_provider -- --exact --nocapture",
+        "cwd": "/Users/doughnut/.codex/worktrees/kairos-t110-replay.Cc1aTY/careops-source",
+        "exit_code": 0,
+        "failed": 0,
+        "log": {
+          "path": "/Users/doughnut/.codex/worktrees/kairos-t110-replay.Cc1aTY/evidence/careops-source-seed-11-repeated.log",
+          "sha256": "05fea4d0b915bfc798c01efd39f68a63b09315fab85e6d5b624cb5ba3bf041d0"
+        },
+        "passed": 1
+      }
+    },
+    "input_sha256": {
+      "Cargo.lock": "4ebe5d757dee921af745cfd4e6e5d74aa90d8399f3f397ae808d9e64c1dc0e9d",
+      "crates/careops-ed/examples/nominal_mvp.json": "71215b7ff4a2b47b38ace339cadac15a68c1c49c9738856ff742e9400c2ff9ae",
+      "crates/careops-ed/src/arrivals.rs": "139ec1e37c5be167bf703d866bf2886ae9af0ed75040b953ad9bd77af456b0bd",
+      "crates/careops-ed/tests/c63_compatibility_replay_performance.rs": "b8a6b1a5a790e3318bcfb4be2aabb4eb0ce7f463343081ae1c22642ad49696cc"
+    },
+    "instrumented_input_sha256": "ba2adf8deb22eab623d8fef4ef8ec1cb35dd9d4dadefb07cb090373765d78a53",
+    "pinned_arrival_checks": {
+      "command": "rustup run 1.99.1 cargo test --locked --offline -p careops-ed --lib arrivals::tests",
+      "cwd": "/Users/doughnut/.codex/worktrees/kairos-t110-replay.Cc1aTY/careops-source",
+      "exit_code": 0,
+      "failed": 0,
+      "log": {
+        "path": "/Users/doughnut/.codex/worktrees/kairos-t110-replay.Cc1aTY/evidence/careops-pinned-arrivals.log",
+        "sha256": "a66b2b4e0851514d09ea1f6bc4773c68c11918efbd9910f7faf2efda738fabbd"
+      },
+      "passed": 8
+    },
+    "pinned_ed_checks": {
+      "command": "rustup run 1.99.1 cargo test --locked -p careops-ed --test c63_compatibility_replay_performance test_deterministic_replay_and_worker_concurrency -- --exact --nocapture",
+      "cwd": "/Users/doughnut/.codex/worktrees/kairos-t110-replay.Cc1aTY/careops-source",
+      "exit_code": 0,
+      "failed": 0,
+      "log": {
+        "path": "/Users/doughnut/.codex/worktrees/kairos-t110-replay.Cc1aTY/evidence/careops-pinned.log",
+        "sha256": "188aa6040abb4da4b74e21fc2994462608b3f9236d6802b17ee807de1e4c5b62"
+      },
+      "passed": 1
+    },
+    "pinned_vector_csv": {
+      "path": "/Users/doughnut/.codex/worktrees/kairos-t110-replay.Cc1aTY/evidence/careops-source-seed-11.csv",
+      "sha256": "6fe0eff7f82aa0e158b082e8dc845f3c685c814d5a2d445c72ed2944e1c8071c"
+    },
+    "pinned_vector_replay": {
+      "command": "rustup run 1.99.1 cargo test --locked --offline -p careops-ed --lib arrivals::tests::track110_seed_11_vector_replays_with_its_provider -- --exact --nocapture",
+      "cwd": "/Users/doughnut/.codex/worktrees/kairos-t110-replay.Cc1aTY/careops-source",
+      "exit_code": 0,
+      "failed": 0,
+      "log": {
+        "path": "/Users/doughnut/.codex/worktrees/kairos-t110-replay.Cc1aTY/evidence/careops-source-seed-11.log",
+        "sha256": "0d5dbc4605f3dcdd2a99aa46e671d09127008f2ebb05e3a2ee3fbc51bec87aa4"
+      },
+      "passed": 1
+    },
+    "recorded_provider": "07410266bf54b6f73c59db2f8cbfbc5697c53734",
+    "recorded_vector": [
+      {
+        "acuity": 5,
+        "arrival_id": "arrival-v1-b0000-m00-a5-n000000",
+        "mode": "alpha",
+        "tick": 5
+      },
+      {
+        "acuity": 4,
+        "arrival_id": "arrival-v1-b0000-m01-a4-n000000",
+        "mode": "beta",
+        "tick": 5
+      },
+      {
+        "acuity": 4,
+        "arrival_id": "arrival-v1-b0000-m01-a4-n000001",
+        "mode": "beta",
+        "tick": 6
+      },
+      {
+        "acuity": 1,
+        "arrival_id": "arrival-v1-b0000-m00-a1-n000000",
+        "mode": "alpha",
+        "tick": 9
+      },
+      {
+        "acuity": 2,
+        "arrival_id": "arrival-v1-b0000-m01-a2-n000000",
+        "mode": "beta",
+        "tick": 9
+      }
+    ],
+    "seed": 11,
+    "source": "13e54f0e91e8a38ba10fb258c397f52c3a14f2df"
+  },
+  "date": "2026-11-27",
+  "host": "macOS 27.2.1 ARM64, Rust and Cargo 1.99.1, CPython 3.15.2 for receipt generation",
+  "kairos": {
+    "hazard_methods": {
+      "command": "rustup run 1.99.1 cargo test --locked -p kairo-ecs-rng --test maturity_hazard_analytic && rustup run 1.99.1 cargo test --locked -p kairo-ecs-des --test maturity_hazard_restart",
+      "cwd": "/Users/doughnut/.codex/worktrees/kairos-t110-replay.Cc1aTY/kairos",
+      "exit_code": 0,
+      "failed": 0,
+      "log": {
+        "path": "/Users/doughnut/.codex/worktrees/kairos-t110-replay.Cc1aTY/evidence/hazard-oracles.log",
+        "sha256": "53ce9b3ac6fc565b7d6cc4887e9132f4f4e6b172ff1c32f50f81f36e367a4871"
+      },
+      "passed": 11
+    },
+    "historical_batch_scorer": {
+      "command": "rustup run 1.99.1 cargo test --locked --offline -p kairo-ecs-cli --lib ensemble::tests::batch_distance_scorer_parallel_parity -- --exact",
+      "cwd": "/Users/doughnut/.codex/worktrees/kairos-t110-replay.Cc1aTY/kairos",
+      "exit_code": 0,
+      "failed": 0,
+      "log": {
+        "path": "/Users/doughnut/.codex/worktrees/kairos-t110-replay.Cc1aTY/evidence/historical-batch-scorer.log",
+        "sha256": "a4219fb33119dd1e6d8e317e2779391cb4b7b855b8b210db834e8b7800abbf82"
+      },
+      "passed": 1
+    },
+    "inputs_sha256": {
+      "Cargo.lock": "95276ae2835468f496b6474cea153af8eb7ccbd681eb692db35d3aeb263658d4",
+      "conductor/tracks/110-scientific-method-completion/evidence/native-qualification-20261125.json": "6dcc0a58ae891351c73d10abd2e379680ac057cf25b370a95d9b616feb2a1f45",
+      "conformance/fixtures/pdes_conservative_parity_v1.json": "e63503111ba2aedeaf3b76a302cbd5c25d1964f8eac91734d4cbc84d351214dd",
+      "conformance/fixtures/track107-careops-staged-allocation.json": "601c31ec5addc5367fb814337b584865b7783e4b7ba55186f22aac30229b4576",
+      "crates/kairo-ecs-abm/tests/abm_behavior_update_v1.rs": "63d99c26efc9bfe730019674d9b711fbf6beef81cf0136b8f29acacef813ff3c",
+      "crates/kairo-ecs-abm/tests/dynamic_spawning.rs": "ea096fe0b12c5e33224ac93670d9e5c8f16874decb414c0ea4c2aca726c061fe",
+      "crates/kairo-ecs-cli/src/ensemble.rs": "c1b347fb5d4afd77323f692b6eccbefa1ab53cc32912dd06a3e4118688f5a802",
+      "crates/kairo-ecs-cli/src/ensemble/abc.rs": "ae9e781f7ee3ee78fd923d621e7af6c1f2b03f0f70c4725b82d1cec3680e9fa5",
+      "crates/kairo-ecs-cli/tests/maturity_abc_sequential.rs": "7816b46884f1ab0642b903b09da5f732128d02dc1d54c70433ac919c123f2e59",
+      "crates/kairo-ecs-cli/tests/maturity_crn_coupling.rs": "8071ac2dc26fe4fcbbc09b049f8b8a8e1225ab31c501f6167d692bdaf5c22f71",
+      "crates/kairo-ecs-cli/tests/maturity_sobol_vectors.rs": "b7e55d7637a83314eae2dda697bf3b1121aa0d3d814b6410e7ede6d068e15ca4",
+      "crates/kairo-ecs-cli/tests/sensitivity_coverage.rs": "b1c5b423b8e3edd7716d6f80a86aa1662ffc93fa24f1a993e27b61ee61509d2f",
+      "crates/kairo-ecs-cli/tests/sobol_bounds.rs": "a3a3415c7ade497f85c3093c3c6118acfdf887cbc5ca68d7449ab37d8277835f",
+      "crates/kairo-ecs-des/tests/egress_sink_backpressure.rs": "8be6ec1c50d5f9a30c05ddfc7eb578a9cbc54ef4ba6617b51eec85b4bb012537",
+      "crates/kairo-ecs-des/tests/maturity_hazard_restart.rs": "ccf7bd73c9cd771eb9ccdceb0da879033855a05e5d5059c808f8a1aad4a064a0",
+      "crates/kairo-ecs-fmi/tests/maturity_external_fmu.rs": "ac7ee91dddc1d9dec172e583488097d0af7c83df34a7e6ddf5221d861197f326",
+      "crates/kairo-ecs-ml/tests/data/unit-decay-v1.textproto": "c3c9e2c67a5450d0f278df7dc19f2d09784af7d1bc7c516477988eb2a04ec7d0",
+      "crates/kairo-ecs-ml/tests/maturity_vecenv_native.rs": "cec44fdbc67c1bac7cec109abd78ab6601ed19dfd6daa8f03115cb63c4f918d9",
+      "crates/kairo-ecs-pdes/src/optimistic.rs": "8431a1da4633217be9bdbd9a1192a6765e5ac25309ab43de419a3feb9466cf91",
+      "crates/kairo-ecs-rng/tests/maturity_hazard_analytic.rs": "1453da437a2e3438ef7d24731b5cf32ec0fe79ee72b4429b0156ff158a7267f8",
+      "crates/kairo-ecs-state/tests/linked_hierarchy.rs": "fdd68630c160ac3a2298a705f964af06bc7161404eba5e4a6eb4c35072dd98bc",
+      "docs/adr/0027-retire-streaming-aliases.md": "0756f056fb12296342ecef267d21c7d16aa3dd271a2f59ced2f03c173431d418",
+      "python/kairo_gym/ci-requirements.lock": "d7a3a8cc7c99e6ac6ea83b0fb654b37796046f368717676756f4ca20cf9ce91b",
+      "tests/fixtures/cohort-consumer/Cargo.lock": "59589867d99cd1e2c6aeb506471dd208f1cb4b2e93a68d4187880974c586121c",
+      "tests/fixtures/cohort-consumer/src/tests.rs": "c6c333539a5c1e0064df55020b6b39f5528d87511f04ce1b6388d4c6df3ed629",
+      "tests/fixtures/cohort-consumer/tests/ipc_output.rs": "6dddf43e82e247ee4bd78778d43e1ca7d6ee88977a5e37fd6ab63e512a9ec93f"
+    },
+    "scientific_methods": {
+      "command": "rustup run 1.99.1 cargo test --locked -p kairo-ecs-cli --test maturity_sobol_vectors --test sobol_bounds --test sensitivity_coverage --test maturity_crn_coupling --test maturity_abc_sequential",
+      "cwd": "/Users/doughnut/.codex/worktrees/kairos-t110-replay.Cc1aTY/kairos",
+      "exit_code": 0,
+      "failed": 0,
+      "log": {
+        "path": "/Users/doughnut/.codex/worktrees/kairos-t110-replay.Cc1aTY/evidence/scientific-method-oracles.log",
+        "sha256": "17c03c4673fe74ad0de890ec36353fa1708bf4cd43b2f7859710946b4f692efa"
+      },
+      "passed": 14
+    },
+    "source": "7cd0b182dda61949e8f17592e7d78def523337fd",
+    "standalone_cohort": {
+      "command": "rustup run 1.99.1 cargo test --locked --manifest-path tests/fixtures/cohort-consumer/Cargo.toml",
+      "cwd": "/Users/doughnut/.codex/worktrees/kairos-t110-replay.Cc1aTY/cohort-source",
+      "exit_code": 0,
+      "failed": 0,
+      "log": {
+        "path": "/Users/doughnut/.codex/worktrees/kairos-t110-replay.Cc1aTY/evidence/cohort-consumer.locked.log",
+        "sha256": "925a954d3986dd7506b3fe7562b52b277b87d6526b2a81f33d08a88141e75742"
+      },
+      "passed": 7
+    }
+  },
+  "paignia": {
+    "candidate_checks": {
+      "command": "rustup run 1.99.1 cargo test --locked --offline --manifest-path crates/paignia-kairos/Cargo.toml --test native_replay --test policy_resume --test rng_isolation",
+      "cwd": "/Users/doughnut/.codex/worktrees/kairos-t110-replay.Cc1aTY/paignia-candidate",
+      "exit_code": 0,
+      "failed": 0,
+      "log": {
+        "path": "/Users/doughnut/.codex/worktrees/kairos-t110-replay.Cc1aTY/evidence/paignia-candidate.log",
+        "sha256": "2a42ed124ed855533e10fd1177ed485524dab3baf9d6e76ed3cb7e583701b466"
+      },
+      "passed": 11
+    },
+    "candidate_lock_sha256": "3360c0000c4cde4b872badc4955683c7a810bf45bf4140e1a85e48dcaf907e35",
+    "candidate_provider": "7cd0b182dda61949e8f17592e7d78def523337fd",
+    "candidate_trace": {
+      "path": "/Users/doughnut/.codex/worktrees/kairos-t110-replay.Cc1aTY/evidence/paignia-candidate.trace",
+      "sha256": "32ac5cd61f3d5407ea056c1a63a2ac8b3405397a2568be2ca1d64a60068c8d49"
+    },
+    "input_sha256": {
+      "crates/paignia-io/src/profiles.rs": "f252101f5f3e188a1d66c75dd7a40588d4c4e61bdf3af3e9487f7eae3857c446",
+      "crates/paignia-kairos/Cargo.lock": "f24c795046db5d403e393275f48d4d683623c252f77cf8de8baa67f6af9cac2c",
+      "crates/paignia-kairos/tests/native_replay.rs": "a5dfd627c9fbc8c95675d54746b78aaac37a9f3c9f974945dda0d92fafe701c0",
+      "crates/paignia-kairos/tests/policy_resume.rs": "31cb54f8e62ef4f487ff2ee489194a5bbacd4dd7270363bade1c2dced14c3151",
+      "crates/paignia-kairos/tests/rng_isolation.rs": "d71b1598958432158a8c3da0b89d6678c4c7a636da6957183dfddb125afe565c",
+      "verification/numerical_oracles/correlated_equilibrium_v1.json": "1271809d3bf6a64c04d48456d42b87448f8c884cc159d0125ec68fc177a4f9ac",
+      "verification/numerical_oracles/mixed_nash_v1.json": "9545116fc6aa4b1026bf6b2a6a9b509af92d8ed6ca2204e68bcdccf8e2e126e3",
+      "verification/numerical_oracles/replicator_rk4_v1.json": "e793f8f4d2121e58d4195ee2967bfb61fbe533377863a18b3926a08b3210d5e3"
+    },
+    "instrumented_input_sha256": "6e8432dfc08c4c6bdfbc1946aa7773eccb8e5b25133f9006d68afe10ca454c01",
+    "pinned_checks": {
+      "command": "rustup run 1.99.1 cargo test --locked --manifest-path crates/paignia-kairos/Cargo.toml --test native_replay --test policy_resume --test rng_isolation",
+      "cwd": "/Users/doughnut/.codex/worktrees/kairos-t110-replay.Cc1aTY/paignia-pinned",
+      "exit_code": 0,
+      "failed": 0,
+      "log": {
+        "path": "/Users/doughnut/.codex/worktrees/kairos-t110-replay.Cc1aTY/evidence/paignia-pinned.log",
+        "sha256": "4c2e225167351c3cb93db680e6ffc69db3fef986818694a7fbd7bac760f25f09"
+      },
+      "passed": 11
+    },
+    "pinned_trace": {
+      "path": "/Users/doughnut/.codex/worktrees/kairos-t110-replay.Cc1aTY/evidence/paignia-pinned.trace",
+      "sha256": "32ac5cd61f3d5407ea056c1a63a2ac8b3405397a2568be2ca1d64a60068c8d49"
+    },
+    "record_count": 128,
+    "recorded_provider": "235e6a333ccc6e690f5b41f2c5eaa9a6784fe147",
+    "seeds": "0..64 for entity and comparison streams",
+    "source": "dbc647c9943b43b7f49fb8c052063442424454b1",
+    "trace_fields": "seed, stream profile, dispatched events, chance outcomes, stream ID, policy action, exploration draw, scheduler counters",
+    "traced_checks": {
+      "candidate": {
+        "command": "rustup run 1.99.1 cargo test --locked --offline --manifest-path crates/paignia-kairos/Cargo.toml --test policy_resume -- --nocapture --test-threads=1",
+        "cwd": "/Users/doughnut/.codex/worktrees/kairos-t110-replay.Cc1aTY/paignia-candidate",
+        "exit_code": 0,
+        "failed": 0,
+        "log": {
+          "path": "/Users/doughnut/.codex/worktrees/kairos-t110-replay.Cc1aTY/evidence/paignia-candidate-trace.log",
+          "sha256": "d9c3b5a7bdba6111ca08d4c8fc39a2532714c79976def1cab9cb26d3c7678c43"
+        },
+        "passed": 3
+      },
+      "pinned": {
+        "command": "rustup run 1.99.1 cargo test --locked --offline --manifest-path crates/paignia-kairos/Cargo.toml --test policy_resume -- --nocapture --test-threads=1",
+        "cwd": "/Users/doughnut/.codex/worktrees/kairos-t110-replay.Cc1aTY/paignia-pinned",
+        "exit_code": 0,
+        "failed": 0,
+        "log": {
+          "path": "/Users/doughnut/.codex/worktrees/kairos-t110-replay.Cc1aTY/evidence/paignia-pinned-trace.log",
+          "sha256": "a8c040da4caff04df366f773879207a869e49ef3028ba75d9bf31daf3686383d"
+        },
+        "passed": 3
+      }
+    }
+  },
+  "schema": "kairoecs.track110-inventory-replay.v1"
+}
