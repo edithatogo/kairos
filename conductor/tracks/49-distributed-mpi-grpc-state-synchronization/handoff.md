@@ -1,3 +1,18 @@
+## Current native acceptance — 3 November 2026
+
+[Native runtime qualification](native-runtime-qualification-20261103.md) and
+[independent review](native-runtime-review-20261103.md) supersede historical
+MPI/TCP and production-readiness claims below. MpiProcessTransport and
+GrpcSocketTransport are legacy TCP routes; launching them with mpiexec does not
+prove MPI API use. Actual MPI is the separate native-mpi record adapter; actual
+gRPC is Tonic/Prost with signed external accounting. Project forbid(unsafe_code)
+does not imply upstream MPI/SQLite FFI contains no unsafe code.
+
+All6 amended MPI and3 two-host cases passed. Root remains the source integrator
+in the isolated cap48-gvt worktree; worker claims/native processes are terminal,
+and the named Colab session is terminated. All19 source hosted workflows pass at5026d926; final documentation
+phase/clean/readback follows before merge; historical assignments and failed evidence are retained below.
+
 # Track 49 Handoff
 
 Last updated: 2026-06-19
@@ -245,3 +260,32 @@ session kairos-track49-full-20261103, no native/auth overlap. Next: integrate
 MPI record adapter, build application-owned entity/rollback/restart oracle,
 qualify real telemetry and source/hosted gates. Earlier assignments are history;
 no source/phase/track completion is claimed by this packet.
+
+## Issue #531: native MPI dependency maintenance — 20 December 2026
+
+Track 49 owns maintenance of the current optional native MPI implementation,
+with distributed-agent ownership and pdes-agent review of runtime integration.
+[Track 35](../35-distributed-simulation-mpi-grpc/handoff.md) remains the archived
+scaffold; [Track 88](../88-mpi-robustness/adr-rsmpi-mpi-evaluation.md) preserves
+its historical rejected evaluation. The later bounded
+[native acceptance](native-runtime-qualification-20261103.md) does not qualify
+a new dependency revision automatically.
+
+The root dependency chain remains `mpi 0.8.2 -> conv 0.3.3 -> custom_derive 0.1.7`;
+[RUSTSEC-2025-0058](https://rustsec.org/advisories/RUSTSEC-2025-0058.html) records
+`custom_derive` as unmaintained. The
+[Kairos manifest](../../../crates/kairo-ecs-mpi/Cargo.toml) already sets
+`default-features = false`; the
+[inspected rsmpi manifest](https://github.com/rsmpi/rsmpi/blob/0c71d34992929239f9ac90343e55ed4a84a69610/Cargo.toml)
+still makes `conv` unconditional. Further default-feature reduction cannot
+remove this chain while retaining the current native backend.
+
+Decision: retain current functionality and the warning under the existing
+advisory policy while pursuing a supported upstream conversion/derive-chain
+removal. The [private mpi 0.8.0 conversion experiment](mpi-conversion-candidate-evidence-20261005.md)
+is useful feasibility evidence, remains unadopted, and does not qualify the
+current mpi 0.8.2 graph. It grants no production fork or source exception.
+Use the [existing test matrix](test-matrix.md) and the
+[Track 88 maintenance checklist](../88-mpi-robustness/adr-rsmpi-mpi-evaluation.md#qualification-before-an-upstream-transition)
+for the eventual candidate. This documentation pass records no new native,
+audit, hosted, coverage, release, or downstream-pin acceptance.

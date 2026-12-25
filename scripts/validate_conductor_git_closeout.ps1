@@ -5,6 +5,8 @@ param(
 
 $ErrorActionPreference = "Stop"
 $issues = @()
+$retainedProofs = @()
+$retainedProofsLoaded = $false
 
 function Add-Issue {
     param([string]$Message)
@@ -92,15 +94,39 @@ foreach ($entry in $entries) {
         continue
     }
 
-    $refExists = Invoke-Git -GitArgs @("rev-parse", "--verify", "--quiet", $entry.PushedRef)
+    $proofRef = $entry.PushedRef
+    $refExists = Invoke-Git -GitArgs @("rev-parse", "--verify", "--quiet", $proofRef)
     if ($refExists.ExitCode -ne 0) {
-        Add-Issue "Track $($entry.TrackId) pushed_ref does not resolve locally: $($entry.PushedRef)"
-        continue
+        if (-not $retainedProofsLoaded) {
+            $retainedProofsLoaded = $true
+            $proofScript = Join-Path $PSScriptRoot "validation/validate_conductor_retained_history.py"
+            $proofOutput = & python $proofScript --json 2>&1
+            if ($LASTEXITCODE -ne 0) {
+                Add-Issue "Retained PR history could not be verified: $($proofOutput -join '; ')"
+            } else {
+                try {
+                    $retainedProofs = @(($proofOutput -join [Environment]::NewLine) | ConvertFrom-Json)
+                } catch {
+                    Add-Issue "Retained PR history returned invalid proof records: $_"
+                }
+            }
+        }
+        $matchingProof = @($retainedProofs | Where-Object {
+            $_.track_id -eq $entry.TrackId -and
+            $_.commit_sha -eq $entry.CommitSha -and
+            $_.original_ref -eq $entry.PushedRef
+        })
+        if ($matchingProof.Count -ne 1) {
+            Add-Issue "Track $($entry.TrackId) pushed_ref does not resolve and has no verified retained PR proof: $($entry.PushedRef)"
+            continue
+        }
+        $proofRef = $matchingProof[0].proof_ref
+        Write-Host "Track $($entry.TrackId): original $($entry.PushedRef) retained by $proofRef at $($matchingProof[0].expected_head_sha)"
     }
 
-    $isAncestor = Invoke-Git -GitArgs @("merge-base", "--is-ancestor", $entry.CommitSha, $entry.PushedRef)
+    $isAncestor = Invoke-Git -GitArgs @("merge-base", "--is-ancestor", $entry.CommitSha, $proofRef)
     if ($isAncestor.ExitCode -ne 0) {
-        Add-Issue "Track $($entry.TrackId) ledger commit $($entry.CommitSha) is not contained in $($entry.PushedRef)"
+        Add-Issue "Track $($entry.TrackId) ledger commit $($entry.CommitSha) is not contained in $proofRef"
     }
 }
 

@@ -1,0 +1,239 @@
+{
+  "alpha_seed": {
+    "archive": {
+      "path": "/Volumes/PortableSSD/kairos-beta-phase1.Mm7HWc/alpha/kairos-source-0.4.0-alpha.1.tar.gz",
+      "sha256": "3f0af973b50d30ac00994af1fe0080b9d240a685d45855f67cd848ca22d0a878"
+    },
+    "macos_checkpoint_checks": {
+      "path": "/Volumes/PortableSSD/kairos-beta-phase1.Mm7HWc/evidence/macos-rng-checkpoint.log",
+      "sha256": "3d88eed039878cb1a1a78fbee43526853b6ee46ebabb956505c29a910271e3d5"
+    },
+    "probe": {
+      "path": "/Volumes/PortableSSD/kairos-beta-phase1.Mm7HWc/seed-migration/main.rs",
+      "sha256": "88296ad99b18625636e24cd98a6d2ec4ad1c07bf8cc8402e7262ea8938fe5e55"
+    },
+    "replay": {
+      "path": "/Volumes/PortableSSD/kairos-beta-phase1.Mm7HWc/evidence/alpha-beta-rng-replay.log",
+      "sha256": "58147bb1a94097341c3fee4822fa5ded5277e504b046fd3178c9802e42e71cb8"
+    },
+    "source_release": "https://github.com/edithatogo/kairos/releases/tag/v0.4.0-alpha.1"
+  },
+  "base_commit": "7cd0b182dda61949e8f17592e7d78def523337fd",
+  "binding_run": "https://github.com/edithatogo/kairos/actions/runs/45844634834",
+  "build_logs": [
+    {
+      "path": "/Volumes/PortableSSD/kairos-beta-phase1.Mm7HWc/evidence/macos-builder.log",
+      "sha256": "ccd833c436d3247bbdf8e49fc5cd1c9d57e1dfecddbe5f262b2320e15c7a624d"
+    },
+    {
+      "path": "/Volumes/PortableSSD/kairos-beta-phase1.Mm7HWc/evidence/linux-builder.log",
+      "sha256": "91d0ff9261c78708b444123f6444979411842a42d04774a9a09676d8b93dfef0"
+    },
+    {
+      "path": "/Volumes/PortableSSD/kairos-beta-phase1.Mm7HWc/evidence/macos-corrected-wheel.log",
+      "sha256": "230a18f5e96c8017e3f28eaae87d6cd75c97088c77687d8737a71d1672e12efa"
+    },
+    {
+      "path": "/Volumes/PortableSSD/kairos-beta-phase1.Mm7HWc/evidence/linux-corrected-wheel.log",
+      "sha256": "f028c68e12da5d44a1799eeb0fbdea4dbbe8c5e2ca081ad8722a192f8c21e945"
+    },
+    {
+      "path": "/Volumes/PortableSSD/kairos-beta-phase1.Mm7HWc/evidence/macos-default-version-regression.log",
+      "sha256": "9106d74b04f81a6b8bd6e5c96f72fe281fb7151b23fd828145f3fb9016633c10"
+    }
+  ],
+  "candidate": "0.4.0-beta.1",
+  "created_on": "2026-11-27",
+  "csharp": {
+    "failed_first_restore": {
+      "error": "NU1004",
+      "log": {
+        "path": "/Volumes/PortableSSD/kairos-beta-phase1.Mm7HWc/evidence/csharp-locked-pack.log",
+        "sha256": "bfdeebe2e2b8f8e5bac1a8b05cb959f6c9e97a026ed6e501c25e88c29d89b976"
+      }
+    },
+    "hosted_linux_native_cases_per_framework": 4,
+    "installed_consumer": {
+      "path": "/Volumes/PortableSSD/kairos-beta-phase1.Mm7HWc/evidence/csharp-installed-consumer.log",
+      "sha256": "864ea39d7b48c3313bf775d0801aeba63a9899c6a794c30e612530dddfee7d0c"
+    },
+    "macos_arm64_runtimes": [
+      "10.0.14",
+      "11.0.0"
+    ],
+    "nuget_archive": {
+      "path": "/Volumes/PortableSSD/kairos-beta-phase1.Mm7HWc/dotnet/dist/Kairo.ECS.0.1.0-preview.1.nupkg",
+      "sha256": "23984819fd6f9a0850403c303b036725f72b98ba30f7b0b3257387d44f8a8d8b"
+    },
+    "repaired_pack": {
+      "path": "/Volumes/PortableSSD/kairos-beta-phase1.Mm7HWc/evidence/csharp-locked-pack-repaired.log",
+      "sha256": "132f44a24941dd157c2f1ed2f71281038c273026ac8f9643ec0b3b1722c44b0a"
+    },
+    "sdk": "11.0.100",
+    "source_commit": "90f08e53be9795110f1e15f1384a70cff37dd4a4"
+  },
+  "go_data": {
+    "runtime": "Go 1.27.4",
+    "vendor_with_cgo_disabled_and_cgo_with_explicit_header": {
+      "path": "/Volumes/PortableSSD/kairos-beta-phase1.Mm7HWc/evidence/go-vendor-explicit-header.log",
+      "sha256": "14bfea9ab251f0448f7a0f85e6c142238d8587f01299f13f7b09e21d6962ca42"
+    },
+    "vet_and_source_tests_then_vendor_header_failure": {
+      "path": "/Volumes/PortableSSD/kairos-beta-phase1.Mm7HWc/evidence/go-installed.log",
+      "sha256": "b948c650e6212867558cb29818f8b248622444e7c0d57d09fb920284efd62a8a"
+    }
+  },
+  "hosted_base": {
+    "profiles": [
+      {
+        "distribution_sha256": {
+          "kairo_ecs-0.1.0-py3-none-any.whl": "346ffe8123536cc66056000dcb82ccd037a263ea31b4b726625f19fdc46ec0d7",
+          "kairos-c-abi.tar.gz": "1497237d65bb82fb7a2130f5d3280bf99f494797dab3d64b3ccf5d4ec7eb82fe",
+          "kairos-rust-sdk.tar.gz": "8d8d930028d7921f7c9b4312cc454b87269f29461334ac7ac22acd6996c2f829"
+        },
+        "install_receipt": {
+          "path": "/Volumes/PortableSSD/kairos-beta-phase1.Mm7HWc/hosted-native-base/native-beta-aarch64-apple-darwin/installed-native-receipt.json",
+          "sha256": "88606a150c0f4a72636f112df6a9192b8d93a0f39708644ab3157676916898be"
+        },
+        "platform": "macOS-15.8.2-arm64-arm-64bit-Mach-O",
+        "target": "aarch64-apple-darwin"
+      },
+      {
+        "distribution_sha256": {
+          "kairo_ecs-0.1.0-py3-none-any.whl": "b2c4686ff8d69a0449035199ffc0c8c43cf563c34da92f40e70d420b37e6803a",
+          "kairos-c-abi.tar.gz": "7f4ba7a6f9a6ef91643816635919e56b8408a247ba14fe49721b4aca5cd434a0",
+          "kairos-rust-sdk.tar.gz": "8d8d930028d7921f7c9b4312cc454b87269f29461334ac7ac22acd6996c2f829"
+        },
+        "install_receipt": {
+          "path": "/Volumes/PortableSSD/kairos-beta-phase1.Mm7HWc/hosted-native-base/native-beta-x86_64-unknown-linux-gnu/installed-native-receipt.json",
+          "sha256": "3083f6ed9a3e81e3890d6524fbc2f688af708e47101d95b9c2db14c38422b94e"
+        },
+        "platform": "Linux-7.0.0-1017-azure-x86_64-with-glibc2.39",
+        "target": "x86_64-unknown-linux-gnu"
+      }
+    ],
+    "run": "https://github.com/edithatogo/kairos/actions/runs/45844633773",
+    "source": "7cd0b182dda61949e8f17592e7d78def523337fd"
+  },
+  "independent_corrected_wheel": {
+    "path": "/Volumes/PortableSSD/kairos-beta-phase1.Mm7HWc/kairos/conductor/tracks/113-beta-and-stable-release/evidence/phase1-20261127/independent-corrected-wheel.json",
+    "sha256": "54d81d10106eab3eb1862793450b3eb0c1b37d39203c5ef53a9645b6090618c5"
+  },
+  "independent_macos": {
+    "path": "/Volumes/PortableSSD/kairos-beta-phase1.Mm7HWc/kairos/conductor/tracks/113-beta-and-stable-release/evidence/phase1-20261127/independent-receipt.json",
+    "sha256": "7b098ebdc98f89af4c56079b1d843342461b13a6714d73819b0bcc562ee2e3a0"
+  },
+  "installed_profiles": [
+    {
+      "checked_python_versions": [
+        "distribution metadata",
+        "kairo_ecs.__version__",
+        "self_check()[\"version\"]"
+      ],
+      "distribution_sha256": {
+        "kairo_ecs-0.4.0b1-py3-none-any.whl": "5c9ac69fcfba97bdd5096e608830309bc3e04c891b86387850de7bda4bc22e6c",
+        "kairos-c-abi-0.4.0-beta.1-aarch64-apple-darwin.tar.gz": "74dae4ceb73e44f98a8bcd90b81f815a10c4284e0d3660c0179753886d8ddedb",
+        "kairos-rust-sdk-0.4.0-beta.1.tar.gz": "ede012640c3e3fb0f5ace4fe6c99525aef60565be8246f8d138d198b95a383ee"
+      },
+      "install_receipt": {
+        "path": "/Volumes/PortableSSD/kairos-beta-phase1.Mm7HWc/final-macos-arm64/artifacts/installed-native-receipt.json",
+        "sha256": "9ec0d754719f3c54f59e6526fbf1a575641546de25c7f0c5e3457617c2ca247e"
+      },
+      "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+      "retained_native_install_receipt_sha256": "724bda47ce0d7d85c350f40edce68ec43c48486c88b9427be2f75d4f97b7c1fb",
+      "retained_native_source_commit": "2f6ce9b0a9c944c0e019f789bd66bd0a69cd35cb",
+      "target": "aarch64-apple-darwin"
+    },
+    {
+      "checked_python_versions": [
+        "distribution metadata",
+        "kairo_ecs.__version__",
+        "self_check()[\"version\"]"
+      ],
+      "distribution_sha256": {
+        "kairo_ecs-0.4.0b1-py3-none-any.whl": "5c9ac69fcfba97bdd5096e608830309bc3e04c891b86387850de7bda4bc22e6c",
+        "kairos-c-abi-0.4.0-beta.1-x86_64-unknown-linux-gnu.tar.gz": "d5a80c3c55a173d315bb8b0133931cf66ff10b76026aea8982f0f4e9dab1e1b8",
+        "kairos-rust-sdk-0.4.0-beta.1.tar.gz": "ede012640c3e3fb0f5ace4fe6c99525aef60565be8246f8d138d198b95a383ee"
+      },
+      "execution": "Apple Container with Rosetta on Apple M1 Max, Ubuntu 24.04 x86-64 user space",
+      "image_index": "sha256:562111b88caa79c71391c0c4d3c2114a7d5c35915c20561fd893cb1e07929e6b",
+      "install_receipt": {
+        "path": "/Volumes/PortableSSD/kairos-beta-phase1.Mm7HWc/final-linux-amd64/artifacts/installed-native-receipt.json",
+        "sha256": "06178fdb6784cd3074cc8c1ac3cfd7b2b61c477d4aa35d535b719f5cf4d0ec76"
+      },
+      "platform": "Linux-6.18.56-x86_64-with-glibc2.39",
+      "retained_native_install_receipt_sha256": "f16022652fc9d790613f983a82db8c9251b42dbcade112212a20f7c61326b712",
+      "retained_native_source_commit": "2f6ce9b0a9c944c0e019f789bd66bd0a69cd35cb",
+      "target": "x86_64-unknown-linux-gnu"
+    }
+  ],
+  "julia_data": {
+    "assertions": 46,
+    "consumer_and_suite": {
+      "path": "/Volumes/PortableSSD/kairos-beta-phase1.Mm7HWc/evidence/julia-installed.log",
+      "sha256": "484199a2d2fe72ed6e62b131906676cbc3bb12f54eba1480dee1d54000eb01b4"
+    },
+    "runtime": "Julia 1.13.4"
+  },
+  "linux_upgrade": {
+    "path": "/Volumes/PortableSSD/kairos-beta-phase1.Mm7HWc/kairos/conductor/tracks/113-beta-and-stable-release/evidence/phase1-20261127/upgrade-linux-amd64.json",
+    "sha256": "3b227c38ba4bf71b3b867dd1a6fdefb013f1c7d095d6506a50ca055855ad270c"
+  },
+  "macos_upgrade": {
+    "path": "/Volumes/PortableSSD/kairos-beta-phase1.Mm7HWc/kairos/conductor/tracks/113-beta-and-stable-release/evidence/phase1-20261127/upgrade-macos-arm64.json",
+    "sha256": "fc6f26a77977558a568104cce043146b8499b2cb4f3ecbd9810b084475c2cba3"
+  },
+  "r_data": {
+    "archive": {
+      "path": "/Volumes/PortableSSD/kairos-beta-phase1.Mm7HWc/r-installed/dist/kairoECS_0.1.0.tar.gz",
+      "sha256": "4d53b79f485acb502cd4701b081c1be3e6633ff145a2d5dac1321c390ba9a96f"
+    },
+    "installed_smoke": {
+      "path": "/Volumes/PortableSSD/kairos-beta-phase1.Mm7HWc/evidence/r-installed.log",
+      "sha256": "a363ee59f7fec1e80b2d582b0299e14996d1aaa7e43e52a6325c8640c12b3c22"
+    },
+    "runtime": "R 4.3.0"
+  },
+  "source_commit": "88d6556bacb3953e9b1b7c93be9baf87dcb02903",
+  "typescript_wasm": {
+    "browser": {
+      "abi": 1,
+      "rejectedMissingProfiles": 2,
+      "stats": {
+        "cancelled": 0,
+        "dispatched": 2,
+        "now": 7,
+        "pending": 0,
+        "scheduled": 2
+      },
+      "status": "pass",
+      "surface": "Codex internal browser",
+      "ticks": [
+        3,
+        7
+      ],
+      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+    },
+    "hosted_node_wasm": {
+      "path": "/Volumes/PortableSSD/kairos-beta-phase1.Mm7HWc/hosted-bindings/typescript-native-wasm-execution/wasm/kairo_ecs_wasm_bg.wasm",
+      "sha256": "04be9b792d2c098f12fc38e3b5ce49db2c4f9e4e0d19e3b2933c2edc7a4843ff"
+    },
+    "node_install_log": {
+      "path": "/Volumes/PortableSSD/kairos-beta-phase1.Mm7HWc/evidence/typescript-node-installed.log",
+      "sha256": "dea6f845ac62fe26481d13e451c7198bac3249bd973a22a05c4f60e9368e7efd"
+    },
+    "node_version": "26.13.1",
+    "npm_archive": {
+      "path": "/Volumes/PortableSSD/kairos-beta-phase1.Mm7HWc/typescript-installed/dist/kairo-ecs-typescript-0.1.0.tgz",
+      "sha256": "ff9f1ead4ca0a7c17d39b5f342bb6a2e0b10d1f2115de62c23040bfca61b5baf"
+    },
+    "web_inputs_manifest": {
+      "path": "/Volumes/PortableSSD/kairos-beta-phase1.Mm7HWc/evidence/browser-inputs.sha256",
+      "sha256": "1ee971f16895b7d94c146ca93f24250bbc0cb6fc1c22a3d30b6bb3830c1e2e12"
+    }
+  },
+  "wheel_recheck_runner": {
+    "path": "/Volumes/PortableSSD/kairos-beta-phase1.Mm7HWc/finish-python-bundle.py",
+    "sha256": "c9f4f307fcd7b3f7eb5464c53cda2ef77498e2a9fab00b26f512b531e24e80d2"
+  }
+}

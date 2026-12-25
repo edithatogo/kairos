@@ -2,9 +2,9 @@
 
 ## Required tests
 
-- Pull requests classify changed paths before binding checks. A C#-only change runs both C# targets; a Gym wrapper change runs Python 3.9 and 3.14; known docs-only changes run no language lane. Unknown paths, shared build/ABI/conformance/toolchain inputs, an empty diff, or classifier failure must run every binding lane. Main pushes and manual dispatch keep the full lane set.
+- Pull requests classify changed paths before binding checks. A C#-only change runs both C# targets; a Gym wrapper change runs the declared Python 3.15.2 profile; known docs-only changes run no language lane. Unknown paths, shared build/ABI/conformance/toolchain inputs, an empty diff, or classifier failure must run every binding lane. Main pushes and manual dispatch keep the full lane set.
 - `node tests/conformance/ci-binding-change-classifier-check.mjs` covers lane routing, shared inputs, docs, unknown paths, rename/delete path pairs, and fail-closed empty/malformed path input.
-- The `python/kairo_gym` tests run on the package's declared Python 3.9 floor and current Python 3.14. Python 3.14 installs the latest selected Gymnasium CI version plus transitive dependencies from `python/kairo_gym/ci-requirements.lock` with `--require-hashes`, then runs Gymnasium's environment checker; this path is included in binding workflow change classification.
+- The `python/kairo_gym` tests run on the declared Python 3.15.2 profile. CI installs the locked Gymnasium dependencies with `--require-hashes` and proves the retired host environment rejects construction even when Gymnasium is present. These negative checks do not qualify a functional environment. A future installed Rust environment must pass Gymnasium check_env and native reset/step/close tests before support is advertised.
 
 - Root workspace gate: `Cargo.toml`, `rust-toolchain.toml`, and `deny.toml` exist and are used.
 - Core CI installs pinned Rust tool binaries from checksum-verified, SHA-pinned GitHub releases and disables source-build fallbacks.
@@ -36,7 +36,7 @@
 - Benchmark smoke runs the offline metadata harness and `kairo-ecs-bench` compile check.
 - DST engine tests are excluded because `SimTime` uses logical integer ticks and the engine has no civil-time conversion; any future timestamp adapter must add DST boundary tests at that boundary.
 - Multithread stress tests are excluded until the single-thread scheduler and in-memory `&mut self` PDES transport are replaced by a concurrent API; thread-safety guarantees must accompany that API.
-- Fuzzing runs the checked-in scheduler request harness for 60 seconds weekly or on demand, enforces a 2 GiB RSS cap, and preserves crash artifacts for 30 days.
+- Fuzzing runs the checked-in scheduler request harness for 20,000 inputs on pull requests and 60 seconds weekly or on demand. The workflow requires runtime coverage growth, enforces a 2 GiB RSS cap, and preserves crash artifacts for 30 days.
 
 ## CI commands
 
@@ -65,7 +65,7 @@ node tests/conformance/conformance-check.mjs
 node tests/conformance/track07_13_hardening_check.mjs
 node tests/conformance/track12_20_evidence_check.mjs
 node scripts/validation/validate-track13-metadata.mjs
-Fuzzing remains UNVERIFIED; nightly cargo-fuzz execution is disallowed by the Rust 1.99.0-only policy.
+# Run the coverage-guided campaign through .github/workflows/fuzzing.yml.
 python benches/benchmark_smoke.py
 cargo check -p kairo-ecs-bench
 test -f renovate.json

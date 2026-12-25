@@ -1,0 +1,716 @@
+{
+  "schema_version": 1,
+  "reviewed_at": "2026-11-25",
+  "source_baseline": "c5959a9ce92dbbc8991ce4f54480b281099a8e34",
+  "policy": {
+    "simulation_core": "rust",
+    "host_fallback": false,
+    "consumer": "careops-sim",
+    "provider": "kairos",
+    "provider_depends_on_consumer": false
+  },
+  "status_definitions": {
+    "implemented": "Source implements the stated operation; this is not an installed-platform or release qualification.",
+    "qualified-bounded": "Historical native acceptance exists only for the stated cases and recorded source.",
+    "experimental": "Implemented pieces or contracts exist, with the stated qualification gaps.",
+    "known-defect": "A concrete method or correctness defect prevents the advertised guarantee.",
+    "unsupported": "Current execution is explicitly unavailable; no alternative host core is supported.",
+    "planned": "An approved implementation or research plan exists; capability is not delivered."
+  },
+  "evidence": {
+    "core": {
+      "kind": "source",
+      "path": "crates/kairo-ecs-core/src/lib.rs"
+    },
+    "state": {
+      "kind": "source",
+      "path": "crates/kairo-ecs-state/src/lib.rs"
+    },
+    "rng": {
+      "kind": "source",
+      "path": "crates/kairo-ecs-rng/src/lib.rs"
+    },
+    "des": {
+      "kind": "source",
+      "path": "crates/kairo-ecs-des/src/lib.rs"
+    },
+    "abm": {
+      "kind": "source",
+      "path": "crates/kairo-ecs-abm/src/lib.rs"
+    },
+    "ffi": {
+      "kind": "source",
+      "path": "crates/kairo-ecs-ffi/src/lib.rs"
+    },
+    "ffi_tests": {
+      "kind": "regression",
+      "path": "crates/kairo-ecs-ffi/tests/ffi_integration.rs"
+    },
+    "python": {
+      "kind": "source",
+      "path": "bindings/python/kairo_ecs/_native.py"
+    },
+    "wasm": {
+      "kind": "source",
+      "path": "crates/kairo-ecs-wasm/src/lib.rs"
+    },
+    "bindings": {
+      "kind": "policy",
+      "path": "bindings/runtime-policy.json"
+    },
+    "native_policy": {
+      "kind": "policy",
+      "path": "conductor/native-only-policy.md"
+    },
+    "pdes": {
+      "kind": "source",
+      "path": "crates/kairo-ecs-pdes/src/optimistic.rs"
+    },
+    "native49": {
+      "kind": "native-receipt",
+      "path": "conductor/tracks/49-distributed-mpi-grpc-state-synchronization/native-runtime-qualification-20261103.md",
+      "source_ref": "5026d926af1a937a7e58b9621b54c1ae3a3bfe3d",
+      "scope": "Recorded MPI 2/4-rank cases and Mac ARM64/Colab Linux x86-64 gRPC cases; historical bounded acceptance.",
+      "sha256": "732caed139b2ad1d5390a872d7286220430cea2930ae526be36edef449e28247",
+      "schema": "kairoecs.reviewed-native-record.v1",
+      "supports": [
+        "pdes"
+      ]
+    },
+    "pdes_benchmark": {
+      "kind": "benchmark",
+      "path": "benches/pdes/evidence/20261003T023735Z-45f01c49be-534c5f9f/benchmark-result.json",
+      "sha256": "69003d380f88dfe48249ca02d3beff8da18ae0f7c30f989976196a03c12e121c",
+      "schema": "kairoecs.pdes.benchmark.v1",
+      "supports": [
+        "pdes-performance"
+      ]
+    },
+    "synthetic_hpc": {
+      "kind": "synthetic",
+      "path": "benches/hpc-scaling-certification/local-runner.mjs"
+    },
+    "games": {
+      "kind": "source",
+      "path": "crates/kairo-ecs-game-theory/src/normal_form.rs"
+    },
+    "cfr": {
+      "kind": "source",
+      "path": "crates/kairo-ecs-game-theory/src/extensive_form.rs"
+    },
+    "ml": {
+      "kind": "source",
+      "path": "crates/kairo-ecs-ml/src/lib.rs"
+    },
+    "ensemble": {
+      "kind": "source",
+      "path": "crates/kairo-ecs-cli/src/ensemble.rs"
+    },
+    "sobol_review": {
+      "kind": "review",
+      "path": "conductor/tracks/92-sobol-burley-robustness/qualification-results.json"
+    },
+    "fmi": {
+      "kind": "source",
+      "path": "crates/kairo-ecs-fmi/src/import/fmu_loader.rs"
+    },
+    "science": {
+      "kind": "plan",
+      "path": "conductor/scientific-completion.md"
+    },
+    "performance": {
+      "kind": "plan",
+      "path": "conductor/performance-programme.md"
+    },
+    "dependency": {
+      "kind": "plan",
+      "path": "conductor/dependency-and-consumer-contracts.md"
+    },
+    "release": {
+      "kind": "plan",
+      "path": "conductor/release-gates.md"
+    },
+    "frontier": {
+      "kind": "plan",
+      "path": "conductor/tracks/115-frontier-experiments/plan.md"
+    },
+    "native_linux": {
+      "kind": "native-receipt",
+      "path": "conductor/tracks/112-evidence-and-claim-automation/evidence/installed-45051171243-x86_64-unknown-linux-gnu.json",
+      "source_ref": "e2875387ce45c34cd19716ea66f0102251a6aa6f",
+      "scope": "GitHub run 45051171243. Installed Rust SDK, C ABI v1, CPython 3.15.2 and CareOps contention on Linux x86-64 GNU.",
+      "sha256": "bdf06ca4ece1be84f63cda9793b9a9be5634e9b1e3dcd8a84aef3a50bb7ced88",
+      "schema": "kairoecs.native-install.v1",
+      "target": "x86_64-unknown-linux-gnu",
+      "supports": [
+        "rust-core",
+        "native-abi",
+        "python-native",
+        "careops"
+      ]
+    },
+    "native_macos": {
+      "kind": "native-receipt",
+      "path": "conductor/tracks/112-evidence-and-claim-automation/evidence/installed-45051171243-aarch64-apple-darwin.json",
+      "source_ref": "e2875387ce45c34cd19716ea66f0102251a6aa6f",
+      "scope": "GitHub run 45051171243. Installed Rust SDK, C ABI v1, CPython 3.15.2 and CareOps contention on macOS ARM64.",
+      "sha256": "3a871e601f5da415758ad3f47691853d5e39a67993295cd3a731256964bfd7b1",
+      "schema": "kairoecs.native-install.v1",
+      "target": "aarch64-apple-darwin",
+      "supports": [
+        "rust-core",
+        "native-abi",
+        "python-native",
+        "careops"
+      ]
+    },
+    "movement": {
+      "kind": "source",
+      "path": "crates/kairo-ecs-abm/src/movement.rs"
+    },
+    "arrow_domain": {
+      "kind": "source",
+      "path": "crates/kairo-ecs-arrow/src/lib.rs"
+    },
+    "arrow_stream": {
+      "kind": "source",
+      "path": "crates/kairo-ecs-arrow-ffi/src/lib.rs"
+    },
+    "sobol": {
+      "kind": "source",
+      "path": "crates/kairo-ecs-cli/src/ensemble/sobol.rs"
+    },
+    "native_queue": {
+      "kind": "source",
+      "path": "python/kairo_gym/src/kairo_gym/_native.py"
+    },
+    "consumer_108": {
+      "kind": "review",
+      "path": "conductor/tracks/108-scientific-ecosystem-alignment/handoff.md"
+    },
+    "movement_consumer": {
+      "kind": "review",
+      "path": "conductor/tracks/114-dependency-and-consumer-contracts/handoff.md"
+    },
+    "native_candidate": {
+      "kind": "review",
+      "path": "conductor/tracks/113-beta-and-stable-release/handoff.md"
+    },
+    "signed_candidate": {
+      "kind": "review",
+      "path": "conductor/tracks/112-evidence-and-claim-automation/handoff.md"
+    },
+    "s10_queue": {
+      "kind": "review",
+      "path": "conductor/execution/scientific/s10-completion.md"
+    },
+    "pdes_candidate": {
+      "kind": "benchmark",
+      "path": "conductor/tracks/113-beta-and-stable-release/evidence/paired-pdes-e287538.json",
+      "schema": "kairoecs.pdes.benchmark.v1",
+      "sha256": "acbeee268a6374e5dfdb44e79aae35da3b8beac59f04b5d12387a84980d661d6",
+      "source_ref": "e2875387ce45c34cd19716ea66f0102251a6aa6f",
+      "supports": [
+        "pdes-performance"
+      ]
+    },
+    "native_science": {
+      "kind": "native-receipt",
+      "path": "conductor/tracks/110-scientific-method-completion/evidence/native-qualification-20261125.json",
+      "source_ref": "c5959a9ce92dbbc8991ce4f54480b281099a8e34",
+      "scope": "80 exact-source native Rust cases and one independent Arrow readback on Apple Silicon",
+      "schema": "kairoecs.qualification-run.v1",
+      "target": "aarch64-apple-darwin",
+      "sha256": "6dcc0a58ae891351c73d10abd2e379680ac057cf25b370a95d9b616feb2a1f45",
+      "supports": [
+        "gpu",
+        "pdes",
+        "debugging",
+        "streaming",
+        "des-abm"
+      ]
+    },
+    "s05_oracle": {
+      "kind": "review",
+      "path": "conductor/execution/scientific/s05-completion.md",
+      "source_ref": "7ff7eb6a9ec2cb8fa63a7e1a13f8355fc4aed638"
+    },
+    "s06_oracle": {
+      "kind": "review",
+      "path": "conductor/execution/scientific/s06-completion.md",
+      "source_ref": "7ff7eb6a9ec2cb8fa63a7e1a13f8355fc4aed638"
+    },
+    "s07_oracle": {
+      "kind": "review",
+      "path": "conductor/execution/scientific/s07-completion.md",
+      "source_ref": "7ff7eb6a9ec2cb8fa63a7e1a13f8355fc4aed638"
+    },
+    "s08_oracle": {
+      "kind": "review",
+      "path": "conductor/execution/scientific/s08-completion.md",
+      "source_ref": "7ff7eb6a9ec2cb8fa63a7e1a13f8355fc4aed638"
+    },
+    "s05_vectors": {
+      "kind": "regression",
+      "path": "crates/kairo-ecs-cli/tests/maturity_sobol_vectors.rs",
+      "source_ref": "7ff7eb6a9ec2cb8fa63a7e1a13f8355fc4aed638"
+    },
+    "s06_branching": {
+      "kind": "regression",
+      "path": "crates/kairo-ecs-cli/tests/maturity_crn_coupling.rs",
+      "source_ref": "7ff7eb6a9ec2cb8fa63a7e1a13f8355fc4aed638"
+    },
+    "s08_cohort": {
+      "kind": "regression",
+      "path": "tests/fixtures/cohort-consumer/src/tests.rs"
+    },
+    "s09_onnx": {
+      "kind": "source",
+      "path": "crates/kairo-ecs-ml/src/onnx_runtime.rs",
+      "source_ref": "273bf44956dfadd31336a9f9f645eba6b39779f9"
+    },
+    "s09_oracle": {
+      "kind": "review",
+      "path": "conductor/execution/scientific/s09-completion.md",
+      "source_ref": "273bf44956dfadd31336a9f9f645eba6b39779f9"
+    },
+    "s10_rust_queue": {
+      "kind": "source",
+      "path": "crates/kairo-ecs-cli/src/queue_env.rs",
+      "source_ref": "7ff7eb6a9ec2cb8fa63a7e1a13f8355fc4aed638"
+    },
+    "paignia_transfer": {
+      "kind": "review",
+      "path": "conductor/contracts/game-extraction-map.md"
+    },
+    "s11_metal": {
+      "kind": "review",
+      "path": "conductor/execution/scientific/s11-completion.md"
+    },
+    "s11_cuda": {
+      "kind": "review",
+      "path": "conductor/execution/scientific/s11-cuda-completion.md"
+    },
+    "s13_fmu": {
+      "kind": "review",
+      "path": "conductor/execution/scientific/s13-completion.md"
+    },
+    "s14_files": {
+      "kind": "review",
+      "path": "conductor/execution/scientific/s14-completion.md"
+    },
+    "s14_cephfs": {
+      "kind": "review",
+      "path": "conductor/archive/51-parallel-io-arrow-checkpoint-export/evidence/cephfs-20261125.json",
+      "source_ref": "df9fe1d76b4fbe0d2b32eda50d18d9f568243be1",
+      "sha256": "19aa44388a96fa558f3da1f8214735cf6ef7bbe9d2da54bab0526c3d1d06f26d"
+    },
+    "s14_ipc_writer": {
+      "kind": "source",
+      "path": "crates/kairo-ecs-arrow/src/native_ipc.rs"
+    },
+    "s15_replay": {
+      "kind": "source",
+      "path": "crates/kairo-ecs-debug/src/replay.rs",
+      "source_ref": "c5959a9ce92dbbc8991ce4f54480b281099a8e34"
+    },
+    "s15_cli": {
+      "kind": "regression",
+      "path": "crates/kairo-ecs-debug/tests/native_cli.rs",
+      "source_ref": "c5959a9ce92dbbc8991ce4f54480b281099a8e34"
+    },
+    "s15_retention": {
+      "kind": "review",
+      "path": "conductor/tracks/110-scientific-method-completion/evidence/s15-native-debugger-macos-arm64.json"
+    },
+    "s16_socket": {
+      "kind": "source",
+      "path": "crates/kairo-ecs-grpc/src/socket.rs",
+      "source_ref": "c5959a9ce92dbbc8991ce4f54480b281099a8e34"
+    },
+    "s16_tonic": {
+      "kind": "source",
+      "path": "crates/kairo-ecs-grpc/src/tonic_transport.rs",
+      "source_ref": "c5959a9ce92dbbc8991ce4f54480b281099a8e34"
+    },
+    "s17_interaction": {
+      "kind": "regression",
+      "path": "crates/kairo-ecs-abm/tests/movement_allocation.rs",
+      "source_ref": "c5959a9ce92dbbc8991ce4f54480b281099a8e34"
+    }
+  },
+  "capabilities": [
+    {
+      "id": "rust-core",
+      "name": "Deterministic Rust scheduling, state and RNG",
+      "status": "qualified-bounded",
+      "completion_track": "109",
+      "scope": "The installed Rust 1.99.1 SDK passed the standalone service-station consumer and seeded ABM replay on Linux x86-64 GNU and macOS ARM64 at e287538.",
+      "limitations": "The native-core-v1 profile defines the candidate's supported slice. Alpha seeded replay uses a different RNG version.",
+      "evidence": [
+        "core",
+        "state",
+        "rng",
+        "native_linux",
+        "native_macos"
+      ]
+    },
+    {
+      "id": "des-abm",
+      "name": "DES and ABM modelling",
+      "status": "implemented",
+      "completion_track": "110",
+      "scope": "Rust resources, agent behavior and routes include scheduled movement, cancellation, replanning, lease cleanup and committed occupancy export.",
+      "limitations": "The verified cases cover tick order, conservation, transfer expiry, backpressure and movement lease cleanup. General hybrid coupling and empirical model validation remain S17 work.",
+      "evidence": [
+        "des",
+        "abm",
+        "science",
+        "movement",
+        "movement_consumer",
+        "s17_interaction",
+        "native_science"
+      ]
+    },
+    {
+      "id": "native-abi",
+      "name": "C ABI scheduling and statistics",
+      "status": "qualified-bounded",
+      "completion_track": "109",
+      "scope": "The installed C ABI v1 archive passed lifecycle, timing, cancellation and statistics cases on Linux x86-64 GNU and macOS ARM64 at e287538.",
+      "limitations": "ABI v1 exposes counters. Dispatch identities and model or RNG controls require other interfaces.",
+      "evidence": [
+        "ffi",
+        "ffi_tests",
+        "native_linux",
+        "native_macos"
+      ]
+    },
+    {
+      "id": "python-native",
+      "name": "Python NativeEngine",
+      "status": "qualified-bounded",
+      "completion_track": "109",
+      "scope": "NativeEngine drove the installed C ABI v1 library from CPython 3.15.2 on Linux x86-64 GNU and macOS ARM64 at e287538.",
+      "limitations": "The tested profile requires an explicitly selected library. Legacy Scheduler is retired. More Python versions and targets need installed qualification.",
+      "evidence": [
+        "python",
+        "bindings",
+        "native_linux",
+        "native_macos"
+      ]
+    },
+    {
+      "id": "wasm-native",
+      "name": "TypeScript loader and Rust Wasm scheduler",
+      "status": "implemented",
+      "completion_track": "109",
+      "scope": "Generated wasm-bindgen module owns simulation execution.",
+      "limitations": "Generated-artefact execution and safe API qualification are separate gates; current run_for maps native error to zero and JSON u64 statistics need precision handling. Inspector/debug metadata is unqualified.",
+      "evidence": [
+        "wasm",
+        "bindings"
+      ]
+    },
+    {
+      "id": "other-bindings",
+      "name": "R, Julia and Go simulation adapters",
+      "status": "unsupported",
+      "completion_track": "109",
+      "scope": "DTOs and package metadata may remain available.",
+      "limitations": "Simulation constructors fail or are unavailable until real Rust dispatch is implemented and separately qualified.",
+      "evidence": [
+        "bindings",
+        "native_policy"
+      ]
+    },
+    {
+      "id": "csharp",
+      "name": "C# native ABI declarations",
+      "status": "implemented",
+      "completion_track": "109",
+      "scope": "Raw native lifecycle/schedule/run/statistics APIs can call the Rust ABI.",
+      "limitations": "Managed DeterministicScheduler is retired; actual native CI and installed-package qualification are separate.",
+      "evidence": [
+        "bindings",
+        "ffi"
+      ]
+    },
+    {
+      "id": "gym",
+      "name": "Python Gymnasium environment",
+      "status": "experimental",
+      "completion_track": "110",
+      "scope": "The optional Gymnasium and PettingZoo hosts drive a Rust queue through the queue-env-v1 CLI. Both installed checkers passed on macOS.",
+      "limitations": "The preview needs a CLI built with rl-queue and POSIX pipes. Its evidence covers one queue model and CPython 3.15.2.",
+      "evidence": [
+        "native_policy",
+        "science",
+        "native_queue",
+        "s10_queue",
+        "s10_rust_queue"
+      ]
+    },
+    {
+      "id": "pdes",
+      "name": "Optimistic/distributed Rust runtime",
+      "status": "qualified-bounded",
+      "completion_track": "111",
+      "scope": "Recorded MPI 2/4-rank and two-host gRPC tests cover specified rollback, crash/restart and fixed-LP entity transfer cases.",
+      "limitations": "Historical acceptance applies to recorded sources and cases; no cross-host MPI, whole-LP relocation, cluster or scaling certification.",
+      "evidence": [
+        "pdes",
+        "native49",
+        "native_science"
+      ]
+    },
+    {
+      "id": "pdes-performance",
+      "name": "Measured PDES performance baseline",
+      "status": "experimental",
+      "completion_track": "111",
+      "scope": "The e287538 conservative-PDES ring preserved final-state parity across 120 paired samples. Serial had lower median time in all eight measured cases.",
+      "limitations": "The ring covers 4 to 32 logical processes and 1,024 to 8,192 processed events. Larger models and GPU or distributed crossover require matched-workload evidence.",
+      "evidence": [
+        "pdes_benchmark",
+        "performance",
+        "pdes_candidate",
+        "native_candidate"
+      ],
+      "performance_evidence": "pdes_candidate"
+    },
+    {
+      "id": "hpc-scaling",
+      "name": "HPC weak/strong scaling certification",
+      "status": "experimental",
+      "completion_track": "111",
+      "scope": "Benchmark scaffolding and synthetic report generation exist.",
+      "limitations": "Formula-generated 92%/84% and 3.36x are not measurements and cannot certify scaling.",
+      "evidence": [
+        "synthetic_hpc",
+        "performance"
+      ]
+    },
+    {
+      "id": "gpu",
+      "name": "GPU acceleration",
+      "status": "experimental",
+      "completion_track": "110",
+      "scope": "Hardware execution covers bounded resident particle and additive DES cases on Apple Metal and RTX 4060 CUDA. Metal tests cover exact integer state, snapshots and recovery.",
+      "limitations": "Float comparisons use model-specific tolerances. Timings apply to the measured device, model and batch sizes. General models, browser GPU and scaling remain open.",
+      "evidence": [
+        "s11_metal",
+        "s11_cuda",
+        "native_science"
+      ]
+    },
+    {
+      "id": "arrow",
+      "name": "Arrow/Polars data interchange",
+      "status": "implemented",
+      "completion_track": "114",
+      "scope": "Optional Rust Arrow/Polars interchange supports populated domain tables and C Data and Stream exports. Installed CareOps and Innovate cases verified schema and retained buffers.",
+      "limitations": "The generic C ABI telemetry call returns JSON statistics. The installed Arrow evidence covers the recorded CareOps and Innovate optional data paths.",
+      "evidence": [
+        "ffi",
+        "dependency",
+        "arrow_domain",
+        "arrow_stream",
+        "consumer_108"
+      ]
+    },
+    {
+      "id": "rk4",
+      "name": "Classical fourth-order integration",
+      "status": "unsupported",
+      "completion_track": "110",
+      "scope": "Kairos game-theory 0.3.0 withdraws the legacy RK4 export. Paignia owns qualified fixed-step replicator integration.",
+      "limitations": "The Paignia qualification covers its declared replicator profile. General ODE integration remains conditional on Track 102.",
+      "evidence": [
+        "games",
+        "science",
+        "paignia_transfer"
+      ]
+    },
+    {
+      "id": "nash",
+      "name": "Mixed Nash and Lemke–Howson",
+      "status": "unsupported",
+      "completion_track": "110",
+      "scope": "Kairos game-theory 0.5.0 retires the legacy mixed-strategy surface. Paignia owns bounded mixed-Nash solving and candidate admission.",
+      "limitations": "Paignia requires verified finite witnesses within its support search and reports Lemke–Howson as unsupported. Kairos retains pure-strategy and experimental zero-sum minimax helpers.",
+      "evidence": [
+        "games",
+        "science",
+        "paignia_transfer"
+      ]
+    },
+    {
+      "id": "ce",
+      "name": "Correlated-equilibrium optimisation",
+      "status": "unsupported",
+      "completion_track": "110",
+      "scope": "Kairos game-theory 0.4.0 retires its correlated-equilibrium surface. Paignia owns the optional bounded solver and its certificate.",
+      "limitations": "Paignia admits complete two-player payoff tables and an explicit objective within the declared bounds. Kairos retains experimental zero-sum minimax.",
+      "evidence": [
+        "games",
+        "science",
+        "paignia_transfer"
+      ]
+    },
+    {
+      "id": "cfr",
+      "name": "General CFR/CFR+",
+      "status": "unsupported",
+      "completion_track": "110",
+      "scope": "Kairos game-theory 0.2.0 retires the public Kuhn-specific solver. Paignia owns bounded vanilla CFR and CFR+.",
+      "limitations": "Historical Kuhn controls are test-only. Paignia supports its declared finite, perfect-recall information-set profile; legacy LinearCfr is unsupported.",
+      "evidence": [
+        "cfr",
+        "science",
+        "paignia_transfer"
+      ]
+    },
+    {
+      "id": "qmc",
+      "name": "Standard Sobol and sensitivity analysis",
+      "status": "implemented",
+      "completion_track": "110",
+      "scope": "Versioned Joe–Kuo D(6) Sobol points cover up to 16 dimensions and match frozen SciPy vectors. Jansen sensitivity intervals were checked on Ishigami and Sobol-G.",
+      "limitations": "The checked index space is 32-bit. The legacy sequence remains versioned for replay. Interval evidence covers the recorded models and replicate counts.",
+      "evidence": [
+        "ensemble",
+        "sobol_review",
+        "science",
+        "sobol",
+        "s05_oracle",
+        "s05_vectors"
+      ]
+    },
+    {
+      "id": "uq",
+      "name": "CRN, ensembles and uncertainty",
+      "status": "implemented",
+      "completion_track": "110",
+      "scope": "Rust implements paired common random numbers, sequential ABC-SMC and competing-risk clocks. Tests exercise an exact beta posterior, branch coupling and analytical hazard and censoring cases.",
+      "limitations": "Calibration and interval evidence covers the named reference models and assumptions. New application and empirical claims require their own validation.",
+      "evidence": [
+        "rng",
+        "ensemble",
+        "science",
+        "s06_oracle",
+        "s06_branching",
+        "s07_oracle",
+        "s08_oracle",
+        "s08_cohort"
+      ]
+    },
+    {
+      "id": "inference",
+      "name": "Opt-in ONNX CPU and Rust affine inference",
+      "status": "experimental",
+      "completion_track": "110",
+      "scope": "A bound ONNX Runtime CPU session executes fixed-shape float32 models from the Rust tick hook. The affine surrogate reports held-out error and rejects extrapolation.",
+      "limitations": "The recorded ONNX model has one fixed input and output. Broader ONNX port and operator profiles, TensorRT and Burn remain unsupported.",
+      "evidence": [
+        "ml",
+        "s09_onnx",
+        "s09_oracle"
+      ]
+    },
+    {
+      "id": "fmi",
+      "name": "External FMI/FMU interoperability",
+      "status": "experimental",
+      "completion_track": "110",
+      "scope": "Native FMI 2 and 3 Reference FMU co-simulation and archive round-trips passed independent trajectory and state-replay checks. An OpenModelica time-event model exercised the Linux importer.",
+      "limitations": "Qualification covers the admitted co-simulation models, events, targets and state capabilities. Other FMUs and model-exchange need their own evidence.",
+      "evidence": [
+        "fmi",
+        "s13_fmu"
+      ]
+    },
+    {
+      "id": "hpc-io",
+      "name": "NUMA, parallel I/O and model restart",
+      "status": "implemented",
+      "completion_track": "110",
+      "scope": "The native Arrow IPC, HDF5 and ADIOS2 BP5 paths write typed files. The installed service-queue restart matched 228 remaining dispatches and final counters. Mounted CephFS passed Arrow publication, two-rank MPI-I/O and successive HDF5 restores.",
+      "limitations": "CephFS evidence covers the named workloads on one VM per run. Additional filesystems, restart workloads, NUMA and cross-host scaling require their own evidence.",
+      "evidence": [
+        "s14_ipc_writer",
+        "s14_files",
+        "s14_cephfs"
+      ]
+    },
+    {
+      "id": "debugging",
+      "name": "Native replay and Arrow dispatch export",
+      "status": "qualified-bounded",
+      "completion_track": "110",
+      "scope": "The Rust debugger restores retained checkpoints and isolates forks. The source-built optional CLI exports the retained dispatch interval through its final cursor as Arrow event-log v2.",
+      "limitations": "The export carries dispatch metadata only. Model checkpoints, RNG state, full trace history, production model qualification and browser time travel are outside the export profile.",
+      "evidence": [
+        "s15_replay",
+        "s15_cli",
+        "s15_retention",
+        "native_science"
+      ]
+    },
+    {
+      "id": "streaming",
+      "name": "Native telemetry transport",
+      "status": "qualified-bounded",
+      "completion_track": "110",
+      "scope": "Loopback OS processes exchange typed framed-TCP messages. The Tonic telemetry RPC validates native Arrow IPC, orders merged records and rejects duplicate conflicts and invalid tails.",
+      "limitations": "The TCP suite checks bounded queues and protocol failures locally. Browser WebSocket, Kafka, NATS and Arrow Flight are unavailable as native adapters.",
+      "evidence": [
+        "s16_socket",
+        "s16_tonic",
+        "native49",
+        "native_science"
+      ]
+    },
+    {
+      "id": "careops",
+      "name": "Independent CareOps consumer contract",
+      "status": "qualified-bounded",
+      "completion_track": "114",
+      "scope": "Hosted installed contention passed both profile targets. Archived CareOps cases cover replay, populated domain schema, retained buffers and one step-free porter movement on macOS ARM64.",
+      "limitations": "CareOps owns its application adapter, production pin and domain model validation.",
+      "evidence": [
+        "dependency",
+        "des",
+        "native_linux",
+        "native_macos",
+        "consumer_108",
+        "movement_consumer"
+      ]
+    },
+    {
+      "id": "release",
+      "name": "Beta and stable release",
+      "status": "planned",
+      "completion_track": "113",
+      "scope": "The native-core-v1 beta candidate e287538 passed both clean installations. Signed SPDX evidence names the exact tested archive digests.",
+      "limitations": "Maintainer acceptance is pending. The published version remains v0.4.0-alpha.1. Stable release gates remain separate.",
+      "evidence": [
+        "release",
+        "native_candidate",
+        "signed_candidate"
+      ]
+    },
+    {
+      "id": "frontier",
+      "name": "Beyond-frontier research claims",
+      "status": "planned",
+      "completion_track": "115",
+      "scope": "Predeclared experiments cover deterministic execution planning, policy branching and executable evidence.",
+      "limitations": "No universal leadership or scientific novelty is asserted before independent baselines, held-out evaluation and reproduction.",
+      "evidence": [
+        "frontier"
+      ],
+      "claim_class": "frontier"
+    }
+  ]
+}
