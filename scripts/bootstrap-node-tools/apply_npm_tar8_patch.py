@@ -16,7 +16,7 @@ import tarfile
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
 SOURCE_DIR = REPOSITORY_ROOT / "vendor/npm-tar8"
-MANIFEST_SHA256 = "914b5a26e437947fbfc199e1c7e8edb0a350cff722425033d5267cd845b98bea"
+MANIFEST_SHA256 = "49b53623b93e7eef4623186d90f06ceb93d0be64ba9a6d9e03a1f33802983f6d"
 
 
 def _hash(data):

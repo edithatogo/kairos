@@ -36,7 +36,7 @@ const MANIFEST_OVERRIDE = 'file:../../../../vendor/http-cache-semantics-kairos-p
 const LOCK_RESOLVED = 'file:../../vendor/http-cache-semantics-kairos-prototype-0.1.0.tgz';
 const scriptDirectory = dirname(fileURLToPath(import.meta.url));
 const repositoryRoot = resolve(scriptDirectory, '../..');
-const TAR8_MANIFEST_SHA256 = '914b5a26e437947fbfc199e1c7e8edb0a350cff722425033d5267cd845b98bea';
+const TAR8_MANIFEST_SHA256 = '49b53623b93e7eef4623186d90f06ceb93d0be64ba9a6d9e03a1f33802983f6d';
 const TAR8_PROVENANCE_SHA256 = '7af1e2e3f661c22b93bac91f1c472210069bf4aff76d34be000f74aa13cc8e56';
 const TAR8_CONSUMERS = [
   ['npm', '12.2.3', '^8.1.6', 'npm/package.json'],

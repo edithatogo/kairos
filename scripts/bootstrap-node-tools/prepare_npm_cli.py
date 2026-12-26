@@ -41,7 +41,7 @@ POSTCSS_PARSER_URL = (
     "https://registry.npmjs.org/postcss-selector-parser/-/postcss-selector-parser-7.1.8.tgz"
 )
 LOCK_SHA256 = "67d07dd6896da6d9f6ff498c302858d34f8331862130ecde2d72c0eeda5fd684"
-TAR8_HELPER_SHA256 = "4fb0c8b1a3bd5986d1e72ec8d10f6c647949a71a6c4be056cc72455fe6ba3230"
+TAR8_HELPER_SHA256 = "0688343779c70976ab34560a2a314bebcdaa8906ba669306ddcbcf17699b10a7"
 REMOVED_BUNDLES = (
     *PATCHED_DEPENDENCIES,
     "ip-address",

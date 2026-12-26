@@ -72,6 +72,9 @@ Format:
 
 ### Fixed
 
+- Build the NuGet dry run for both .NET 10 and .NET 11 using the locked project targets.
+- Align the bootstrap CLI with the website's pinned PostCSS selector parser 7.1.8.
+
 - Arrow independent-reader CI prepares and verifies its repository-local Python before running fixture preparation, while retaining the runtime receipt and private evidence directory.
 
 - The npm bootstrap and package dry-run workflow use qualified tar 8 consumers, verify the actual dependency audit, and exercise fresh native install/ci, archive, diff and package-source operations before recording success.
