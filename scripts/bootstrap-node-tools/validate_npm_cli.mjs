@@ -27,11 +27,11 @@ const ARCHIVE_SRI = 'sha512-MtoYfkkiGt+8PL2ax7Gb7IQuIXfKIiR4Wde5aoC9h6BupT33oita
 const NPM_ARCHIVE_SHA256 = '507a8792d8d16046b59bacf05fa3f74449f389b3c00ce38bcd20f7757cf1d2aa';
 const NPM_PACKAGE_SHA256 = '1abde8f721b5dacae40cc980d52b26e5cc6c415f63d75a4a279a2f8e10adc32c';
 const NPM_CLI_SHA256 = '8e5f6f3429f8cdbe693cdc29904e9d5a7b127a494bd15c804bd54c7403bfcbe7';
-const LOCK_SHA256 = 'aea4d08b166cc4d00101d978319081374d2d7fa8309149d0f9a9984ebf17a8c2';
+const LOCK_SHA256 = '67d07dd6896da6d9f6ff498c302858d34f8331862130ecde2d72c0eeda5fd684';
 const POSTCSS_PARSER = 'postcss-selector-parser';
-const POSTCSS_PARSER_VERSION = '7.1.7';
-const POSTCSS_PARSER_SRI = 'sha512-wWBro/7hJ40ye6TPiXkUQoXKCw23xSsjriUvqd7Uls9Sso3oLiON1flc18cCdnjgCRXw4fBVqUJJeOdDTh3P3g==';
-const POSTCSS_PARSER_RESOLVED = 'https://registry.npmjs.org/postcss-selector-parser/-/postcss-selector-parser-7.1.7.tgz';
+const POSTCSS_PARSER_VERSION = '7.1.8';
+const POSTCSS_PARSER_SRI = 'sha512-4CrD1SdKVx3bWOXG6Mh5YI9s/NTEgMq4T+O0T4wj2JqGhxbi8BAPc8BJYDVrVOqXBbWGX7YMO3f3ldOSscdCew==';
+const POSTCSS_PARSER_RESOLVED = 'https://registry.npmjs.org/postcss-selector-parser/-/postcss-selector-parser-7.1.8.tgz';
 const MANIFEST_OVERRIDE = 'file:../../../../vendor/http-cache-semantics-kairos-prototype-0.1.0.tgz';
 const LOCK_RESOLVED = 'file:../../vendor/http-cache-semantics-kairos-prototype-0.1.0.tgz';
 const scriptDirectory = dirname(fileURLToPath(import.meta.url));

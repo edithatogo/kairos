@@ -33,14 +33,14 @@ SOURCE_INTEGRITY = (
 )
 PATCHED_DEPENDENCIES = ("make-fetch-happen", "node-gyp")
 POSTCSS_PARSER = "postcss-selector-parser"
-POSTCSS_PARSER_VERSION = "7.1.7"
+POSTCSS_PARSER_VERSION = "7.1.8"
 POSTCSS_PARSER_SRI = (
-    "sha512-wWBro/7hJ40ye6TPiXkUQoXKCw23xSsjriUvqd7Uls9Sso3oLiON1flc18cCdnjgCRXw4fBVqUJJeOdDTh3P3g=="
+    "sha512-4CrD1SdKVx3bWOXG6Mh5YI9s/NTEgMq4T+O0T4wj2JqGhxbi8BAPc8BJYDVrVOqXBbWGX7YMO3f3ldOSscdCew=="
 )
 POSTCSS_PARSER_URL = (
-    "https://registry.npmjs.org/postcss-selector-parser/-/postcss-selector-parser-7.1.7.tgz"
+    "https://registry.npmjs.org/postcss-selector-parser/-/postcss-selector-parser-7.1.8.tgz"
 )
-LOCK_SHA256 = "aea4d08b166cc4d00101d978319081374d2d7fa8309149d0f9a9984ebf17a8c2"
+LOCK_SHA256 = "67d07dd6896da6d9f6ff498c302858d34f8331862130ecde2d72c0eeda5fd684"
 TAR8_HELPER_SHA256 = "4fb0c8b1a3bd5986d1e72ec8d10f6c647949a71a6c4be056cc72455fe6ba3230"
 REMOVED_BUNDLES = (
     *PATCHED_DEPENDENCIES,
@@ -419,6 +419,13 @@ def main() -> int:
         patched_integrity = sri(patched)
 
         if args.check:
+            # Report the hashes needed to review a reproducible lock refresh.
+            with tarfile.open(fileobj=io.BytesIO(patched), mode="r:gz") as archive:
+                manifest = archive.extractfile("package/package.json")
+                if manifest is None:
+                    raise RuntimeError("generated npm package manifest missing")
+                print(f"Generated manifest SHA-256: {hashlib.sha256(manifest.read()).hexdigest()}")
+            print(f"Generated archive SHA-256: {hashlib.sha256(patched).hexdigest()}")
             verify_lock(patched_integrity)
             if OUTPUT_PATH.exists() and OUTPUT_PATH.read_bytes() != patched:
                 raise RuntimeError("existing npm-patched.tgz is not byte-identical to regenerated output")
