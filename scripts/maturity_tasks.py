@@ -53,7 +53,10 @@ def validate(data: object, root: Path) -> list[dict]:
         raise ValueError("Expected nonempty task list")
     packages, manifests = {}, {}
     for manifest in (root / "crates").glob("*/Cargo.toml"):
-        print(f"manifest: {manifest}", flush=True); parsed = tomllib.loads(manifest.read_text())
+        try:
+            parsed = tomllib.loads(manifest.read_text())
+        except tomllib.TOMLDecodeError as error:
+            raise ValueError(f"{manifest.relative_to(root)}: {error}") from error
         package = parsed["package"]["name"]
         packages[package] = manifest.parent
         manifests[package] = parsed
