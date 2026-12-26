@@ -11,7 +11,7 @@ PINS = {
     'undici': ('8.12.3', 'sha512-+fdndUTwBP86cVjihTp21hZHo7d6oj1c/47XPA3lL8mM0XHs+C4EkcjmgRsFnFk2f/UONGDy9ItBItmXsLOQHw=='),
     'zod': ('4.6.7', 'sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg=='),
     "source-map-js": ("1.2.2", "sha512-KGj/8Y43x35aZVDtt+J4mK1hoLGHULMYfSkODJNQjNDC3oW1PqPoxMwo0pLUsWM/UEGzON/NxeHywEfNXNP3Vw=="),
-    "postcss-selector-parser": ('7.1.7', 'sha512-wWBro/7hJ40ye6TPiXkUQoXKCw23xSsjriUvqd7Uls9Sso3oLiON1flc18cCdnjgCRXw4fBVqUJJeOdDTh3P3g=='),
+    "postcss-selector-parser": ('7.1.8', 'sha512-4CrD1SdKVx3bWOXG6Mh5YI9s/NTEgMq4T+O0T4wj2JqGhxbi8BAPc8BJYDVrVOqXBbWGX7YMO3f3ldOSscdCew=='),
     'vite': ('8.4.4', 'sha512-UTXAyqEBRcwJNo562rfFirbxBDHRJg7RbYGBdSDsBp+UyZQqc3aOX39Mi0ga4gPT8T0/9w8lMTaDC/RTaJO+RQ=='),
     'vitest': ('5.0.5', 'sha512-cPODOMF8YnkiiYtDdHo6n4wWmBrOBBbOIYH2d33M4l3CdNn72h+qMmO6uXffUN6A5AZFXNND/d+krS9mgkXRfg=='),
     'dompurify': ('3.5.1', 'sha512-9fRTM0QJhaSDzR2y4Ym59AW3J3wvNIsQrFQmDilCsExEA/Daks2t5UXh75tE38PB7v8S2/3+JP1UT89Zo9YvEg=='),
@@ -94,7 +94,7 @@ class DependencyAdvisoryPinTests(unittest.TestCase):
         manifest = json.loads((ROOT / "website/package.json").read_text())
         verify_records(lock, "postcss-selector-parser")
         self.assertEqual(manifest["overrides"]["@expressive-code/core"]["postcss-nested"], "9.0.1")
-        self.assertEqual(manifest["overrides"]["postcss-selector-parser"], "7.1.7")
+        self.assertEqual(manifest["overrides"]["postcss-selector-parser"], "7.1.8")
         self.assertEqual(manifest["overrides"]["source-map-js"], "1.2.2")
         self.assertEqual(lock["packages"]["node_modules/postcss-nested"]["version"], "9.0.1")
         self.assertEqual(lock["packages"]["node_modules/postcss-nested"]["dependencies"]["postcss-selector-parser"], "^7.1.7")
