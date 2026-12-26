@@ -24,19 +24,19 @@ const INDEX_SHA256 = 'ed6c1faabbe21f7bfef09ce258392cf181678149237a67ce492308a46c
 const LICENSE_SHA256 = 'ab868ad5a2ef5068560d9cd3b2180ec63c140bb4c5cae1ba779d300a0ac74fa3';
 const ARCHIVE_SHA256 = 'fbd36545bda6d9cd7da805cff6967f96ca2f7f9c59b45e79f97a3e129eec7485';
 const ARCHIVE_SRI = 'sha512-MtoYfkkiGt+8PL2ax7Gb7IQuIXfKIiR4Wde5aoC9h6BupT33oitaV4I+4DXVJqk1JLTVAQisOJrp9BVbQ5Ipsw==';
-const NPM_ARCHIVE_SHA256 = '507a8792d8d16046b59bacf05fa3f74449f389b3c00ce38bcd20f7757cf1d2aa';
-const NPM_PACKAGE_SHA256 = '1abde8f721b5dacae40cc980d52b26e5cc6c415f63d75a4a279a2f8e10adc32c';
+const NPM_ARCHIVE_SHA256 = '748e041fd696683cd19e639f13110043d79b897066201e98e8a45105fffc33ab';
+const NPM_PACKAGE_SHA256 = '8e558572bb308b96fd5cf185101081ef6a19abdcd9059c36ec8a88c17052e25d';
 const NPM_CLI_SHA256 = '8e5f6f3429f8cdbe693cdc29904e9d5a7b127a494bd15c804bd54c7403bfcbe7';
-const LOCK_SHA256 = 'aea4d08b166cc4d00101d978319081374d2d7fa8309149d0f9a9984ebf17a8c2';
+const LOCK_SHA256 = '200f85cd6a75f00c2ae220811874982791707f736ca06ba566dc3c31786ccdb4';
 const POSTCSS_PARSER = 'postcss-selector-parser';
-const POSTCSS_PARSER_VERSION = '7.1.7';
-const POSTCSS_PARSER_SRI = 'sha512-wWBro/7hJ40ye6TPiXkUQoXKCw23xSsjriUvqd7Uls9Sso3oLiON1flc18cCdnjgCRXw4fBVqUJJeOdDTh3P3g==';
-const POSTCSS_PARSER_RESOLVED = 'https://registry.npmjs.org/postcss-selector-parser/-/postcss-selector-parser-7.1.7.tgz';
+const POSTCSS_PARSER_VERSION = '7.1.8';
+const POSTCSS_PARSER_SRI = 'sha512-4CrD1SdKVx3bWOXG6Mh5YI9s/NTEgMq4T+O0T4wj2JqGhxbi8BAPc8BJYDVrVOqXBbWGX7YMO3f3ldOSscdCew==';
+const POSTCSS_PARSER_RESOLVED = 'https://registry.npmjs.org/postcss-selector-parser/-/postcss-selector-parser-7.1.8.tgz';
 const MANIFEST_OVERRIDE = 'file:../../../../vendor/http-cache-semantics-kairos-prototype-0.1.0.tgz';
 const LOCK_RESOLVED = 'file:../../vendor/http-cache-semantics-kairos-prototype-0.1.0.tgz';
 const scriptDirectory = dirname(fileURLToPath(import.meta.url));
 const repositoryRoot = resolve(scriptDirectory, '../..');
-const TAR8_MANIFEST_SHA256 = '914b5a26e437947fbfc199e1c7e8edb0a350cff722425033d5267cd845b98bea';
+const TAR8_MANIFEST_SHA256 = '49b53623b93e7eef4623186d90f06ceb93d0be64ba9a6d9e03a1f33802983f6d';
 const TAR8_PROVENANCE_SHA256 = '7af1e2e3f661c22b93bac91f1c472210069bf4aff76d34be000f74aa13cc8e56';
 const TAR8_CONSUMERS = [
   ['npm', '12.2.3', '^8.1.6', 'npm/package.json'],

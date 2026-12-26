@@ -15,8 +15,8 @@ PREPARER_PATH = ROOT / "scripts/bootstrap-node-tools/prepare_npm_cli.py"
 VALIDATOR_PATH = ROOT / "scripts/bootstrap-node-tools/validate_npm_cli.mjs"
 PACKAGE_PATH = ROOT / "scripts/bootstrap-node-tools/package.json"
 LOCK_PATH = ROOT / "scripts/bootstrap-node-tools/package-lock.json"
-POSTCSS_VERSION = "7.1.7"
-POSTCSS_SRI = "sha512-wWBro/7hJ40ye6TPiXkUQoXKCw23xSsjriUvqd7Uls9Sso3oLiON1flc18cCdnjgCRXw4fBVqUJJeOdDTh3P3g=="
+POSTCSS_VERSION = "7.1.8"
+POSTCSS_SRI = "sha512-4CrD1SdKVx3bWOXG6Mh5YI9s/NTEgMq4T+O0T4wj2JqGhxbi8BAPc8BJYDVrVOqXBbWGX7YMO3f3ldOSscdCew=="
 QUERY_MEMBER = "package/node_modules/@npmcli/query/package.json"
 PARSER_MEMBER = "package/node_modules/postcss-selector-parser/package.json"
 NESTED_PARSER_MEMBER = (
@@ -41,7 +41,7 @@ def pinned_lock_entry(**updates):
         "version": POSTCSS_VERSION,
         "resolved": (
             "https://registry.npmjs.org/postcss-selector-parser/-/"
-            "postcss-selector-parser-7.1.7.tgz"
+            "postcss-selector-parser-7.1.8.tgz"
         ),
         "integrity": POSTCSS_SRI,
         "license": "MIT",
@@ -127,7 +127,7 @@ class BootstrapPostcssPinTests(unittest.TestCase):
             },
             "noncanonical registry URL": {
                 "node_modules/npm/node_modules/postcss-selector-parser": pinned_lock_entry(
-                    resolved="https://example.invalid/postcss-selector-parser-7.1.7.tgz",
+                    resolved="https://example.invalid/postcss-selector-parser-7.1.8.tgz",
                 ),
             },
             "noncanonical lock path": {
@@ -163,7 +163,7 @@ class BootstrapPostcssPinTests(unittest.TestCase):
         self.assertEqual(PREPARER.POSTCSS_PARSER_VERSION, POSTCSS_VERSION)
         self.assertEqual(
             PREPARER.POSTCSS_PARSER_URL,
-            "https://registry.npmjs.org/postcss-selector-parser/-/postcss-selector-parser-7.1.7.tgz",
+            "https://registry.npmjs.org/postcss-selector-parser/-/postcss-selector-parser-7.1.8.tgz",
         )
         self.assertEqual(PREPARER.POSTCSS_PARSER_SRI, POSTCSS_SRI)
 

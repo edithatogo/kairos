@@ -47,7 +47,7 @@ class StrictNpmAuditWorkflowTests(unittest.TestCase):
         self.assertLess(self.job.index("- name: Test bootstrap parser security pin"),
                         self.job.index("- name: Run strict private-tree npm audit"))
         manifest = json.loads((ROOT / "scripts/bootstrap-node-tools/package.json").read_text())
-        self.assertEqual(manifest["overrides"]["postcss-selector-parser"], "7.1.7")
+        self.assertEqual(manifest["overrides"]["postcss-selector-parser"], "7.1.8")
 
     def test_tar8_sources_and_native_consumers_are_required_before_success(self):
         for path in (
