@@ -180,7 +180,12 @@ impl Run {
     fn assert_tape(&self, prefix: PrefixRounds, suffix: &[ExpectedDraw]) {
         let prefix_len = prefix.dispatch_count();
         assert_eq!(self.draws.len(), prefix_len + suffix.len());
-        for (round, pair) in self.draws[..prefix_len].as_chunks::<2>().0.iter().enumerate() {
+        for (round, pair) in self.draws[..prefix_len]
+            .as_chunks::<2>()
+            .0
+            .iter()
+            .enumerate()
+        {
             let index = 2 * round as u64;
             let word = u128::from(index);
             let tick = word + 2;
