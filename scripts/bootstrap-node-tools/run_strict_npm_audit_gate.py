@@ -200,6 +200,14 @@ def run_gate(root, output, *, node_path, node_sha256, _execute=subprocess.run,
             node, str(npm), "audit", "--prefix", "scripts/bootstrap-node-tools", "--json",
             "--registry=https://registry.npmjs.org/", "--update-notifier=false",
         ], "raw-audit")
+        if code == 1 and not stderr:
+            # Only print dependency names. The raw registry response stays in the receipt.
+            report = json.loads(stdout, object_pairs_hook=unique_object)
+            packages = report.get("vulnerabilities") if isinstance(report, dict) else None
+            if isinstance(packages, dict):
+                for name in sorted(packages)[:20]:
+                    if re.fullmatch(r"(?:@[a-z0-9._-]+/)?[a-z0-9._-]{1,214}", name):
+                        print(f"npm audit blocked dependency {name}")
         receipt["classification"] = classify(stdout, stderr, code)
     except Exception as error:
         receipt["classification"] = "failed"
