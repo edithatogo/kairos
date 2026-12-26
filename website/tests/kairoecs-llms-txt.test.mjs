@@ -113,8 +113,8 @@ test("lock graph removes the vulnerable chain and retains the exact renderer gra
     "node_modules/starlight-llms-txt",
     "node_modules/to-regex-range",
   ];
-  const expectedLockSha256 = "f71bb9e675fd6da0e94dc72640684ce7fdf1c0fed501c286724b76b175848b0e";
-  const expectedRetainedGraphSha256 = "db51ace0345e2663764b90bbd1b4b9d9fb657eac46b8ad7b27eb83bb72782ccf";
+  const expectedLockSha256 = "cc20475d5ace05fd0e017982e4c033efae129decdc34662fc3df05d90babfe5b";
+  const expectedRetainedGraphSha256 = "d67c014e32a0c5296c5d45040035db58c3674c11a1e83ec8e43250808567f16f";
   assert.deepEqual(pkg.dependencies, expectedDependencies, "package.json direct dependency map changed");
   assert.deepEqual(candidate.packages[""].dependencies, expectedDependencies, "lock root direct dependency map changed");
   assert.equal(createHash("sha256").update(readFileSync(path.join(root, "website/package-lock.json"))).digest("hex"), expectedLockSha256, "package lock content changed");

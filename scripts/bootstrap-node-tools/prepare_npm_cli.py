@@ -415,7 +415,9 @@ def main() -> int:
     args = parser.parse_args()
 
     try:
-        patched = apply_tar8_patch(repack(fetch_source()))
+        repacked = repack(fetch_source())
+        print(f"Repacked npm SHA-256: {hashlib.sha256(repacked).hexdigest()}")
+        patched = apply_tar8_patch(repacked)
         patched_integrity = sri(patched)
 
         if args.check:

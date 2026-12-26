@@ -23,7 +23,7 @@ ROOT = Path(__file__).resolve().parents[2]
 EXPECTED_SOURCE_SHA256 = {
     "scripts/bootstrap-node-tools/package.json": "fa59231a9d0c0944d6e8f70ffa99ca9d5fa285c841450334a8fcc7f0f0652a07",
     "scripts/bootstrap-node-tools/package-lock.json": "67d07dd6896da6d9f6ff498c302858d34f8331862130ecde2d72c0eeda5fd684",
-    "scripts/bootstrap-node-tools/prepare_npm_cli.py": "c1702df01b101a4d17b085bd520a837225cc99a62866df6982e84398c4741a2d",
+    "scripts/bootstrap-node-tools/prepare_npm_cli.py": "b6374e77e6e52eb8591860bfb4cf05bf14b3ee59e781854d072fcb2283f40ff9",
     "scripts/bootstrap-node-tools/validate_npm_cli.mjs": "dadd78d8742b285b2e9fdab5c7b71f0d16d9a8f6410fd565e88ba95b60c10167",
     "scripts/bootstrap-node-tools/apply_npm_tar8_patch.py": "4fb0c8b1a3bd5986d1e72ec8d10f6c647949a71a6c4be056cc72455fe6ba3230",
     "vendor/npm-tar8/README.md": "88764e3bb25fdcc9b31e173c325714f7611531f26174789f88ca4137db411f65",

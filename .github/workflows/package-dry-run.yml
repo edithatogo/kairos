@@ -272,15 +272,18 @@ jobs:
       - name: Verify repository-local Python 3.15.2
         run: python scripts/python_runtime.py --github
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
-        with: { dotnet-version: '10.0.404' }
+        with:
+          dotnet-version: |
+            10.0.404
+            11.0.101
       - name: dotnet pack dry run
         run: |
           test -f bindings/csharp/Kairo.ECS.sln
           test -f bindings/csharp/src/Kairo.ECS/Kairo.ECS.csproj
-          dotnet restore bindings/csharp/src/Kairo.ECS/Kairo.ECS.csproj -p:TargetFrameworks=net10.0 --locked-mode -p:UseSharedCompilation=false -m:1 -nr:false
+          dotnet restore bindings/csharp/src/Kairo.ECS/Kairo.ECS.csproj --locked-mode -p:UseSharedCompilation=false -m:1 -nr:false
           mkdir -p "$GITHUB_WORKSPACE/dist/packages/nuget"
-          dotnet pack bindings/csharp/src/Kairo.ECS/Kairo.ECS.csproj -c Release -p:TargetFrameworks=net10.0 --no-restore -p:RestoreLockedMode=true -p:UseSharedCompilation=false -m:1 -nr:false -o "$GITHUB_WORKSPACE/dist/packages/nuget"
-          python3 packaging/scripts/write_package_build_receipt.py --ecosystem nuget --archive-dir dist/packages/nuget --source-commit "$GITHUB_SHA" --command 'dotnet restore --locked-mode; dotnet pack -c Release -p:TargetFrameworks=net10.0 --no-restore' --toolchain "dotnet $(dotnet --version)"
+          dotnet pack bindings/csharp/src/Kairo.ECS/Kairo.ECS.csproj -c Release --no-restore -p:RestoreLockedMode=true -p:UseSharedCompilation=false -m:1 -nr:false -o "$GITHUB_WORKSPACE/dist/packages/nuget"
+          python3 packaging/scripts/write_package_build_receipt.py --ecosystem nuget --archive-dir dist/packages/nuget --source-commit "$GITHUB_SHA" --command 'dotnet restore --locked-mode; dotnet pack -c Release --no-restore' --toolchain "dotnet $(dotnet --version)"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: kairos-package-nuget
