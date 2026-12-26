@@ -5,7 +5,7 @@ on:
   push:
     branches: ["main"]
   workflow_run: # zizmor: ignore[dangerous-triggers] Wakeup only; no triggering-run artifacts, code or success-based authority.
-    workflows: ["GitHub Actions Security Lint", "Changelog Policy"]
+    workflows: ["GitHub Actions Security Lint", "Changelog Policy", "ci-core"]
     types: [completed]
   workflow_dispatch:
   schedule:
