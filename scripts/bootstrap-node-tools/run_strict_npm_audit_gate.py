@@ -204,6 +204,15 @@ def run_gate(root, output, *, node_path, node_sha256, _execute=subprocess.run,
     except Exception as error:
         receipt["classification"] = "failed"
         receipt["reason"] = str(error)
+        # Keep registry output in the artifact. Report only the failing stage and status.
+        if type(error) is ValueError and str(error).startswith(("reviewed source hash mismatch:", "preflight failed:")):
+            print(str(error))
+        else:
+            print(f"Strict npm audit failed after {len(receipt['checks'])} commands ({type(error).__name__})")
+        audit = receipt["raw_audit"]
+        if audit["status"] == "executed":
+            has_stderr = audit["stderr_sha256"] != hashlib.sha256(b"").hexdigest()
+            print(f"npm audit exit={audit['exit']}, stderr present={has_stderr}")
     finally:
         receipt["finished_at"] = datetime.now(timezone.utc).isoformat()
         (output / "receipt.json").write_text(json.dumps(receipt, indent=2) + "\n")
