@@ -5,7 +5,7 @@ from pathlib import Path
 import sys
 ROOT=Path(__file__).resolve().parents[1]
 PINS={
- 'scripts/bootstrap-node-tools/package-lock.json':'67d07dd6896da6d9f6ff498c302858d34f8331862130ecde2d72c0eeda5fd684',
+ 'scripts/bootstrap-node-tools/package-lock.json':'200f85cd6a75f00c2ae220811874982791707f736ca06ba566dc3c31786ccdb4',
  'vendor/http-cache-semantics-kairos-prototype-0.1.0.tgz':'fbd36545bda6d9cd7da805cff6967f96ca2f7f9c59b45e79f97a3e129eec7485',
  'vendor/http-cache-semantics-kairos-prototype/index.js':'ed6c1faabbe21f7bfef09ce258392cf181678149237a67ce492308a46ca6620c',
 }

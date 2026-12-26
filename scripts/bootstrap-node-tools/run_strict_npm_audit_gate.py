@@ -22,9 +22,9 @@ ROOT = Path(__file__).resolve().parents[2]
 # audit acceptance still requires a real zero-finding registry response.
 EXPECTED_SOURCE_SHA256 = {
     "scripts/bootstrap-node-tools/package.json": "fa59231a9d0c0944d6e8f70ffa99ca9d5fa285c841450334a8fcc7f0f0652a07",
-    "scripts/bootstrap-node-tools/package-lock.json": "67d07dd6896da6d9f6ff498c302858d34f8331862130ecde2d72c0eeda5fd684",
-    "scripts/bootstrap-node-tools/prepare_npm_cli.py": "bce29ca3846ea4ee6c868fb5799c165b56167ae539e76e7ea0e5e49ff923b8b3",
-    "scripts/bootstrap-node-tools/validate_npm_cli.mjs": "aabfb6470f4e0ba419c6ef526b42321090f99279682392bda8ff006b5c9c52c0",
+    "scripts/bootstrap-node-tools/package-lock.json": "200f85cd6a75f00c2ae220811874982791707f736ca06ba566dc3c31786ccdb4",
+    "scripts/bootstrap-node-tools/prepare_npm_cli.py": "34e59688766118e3aaa0c2e43ef5371c87f484a6d090a62da5b0081beba72d6e",
+    "scripts/bootstrap-node-tools/validate_npm_cli.mjs": "1773993ce54572ce31713329f899260b6e1c8ccfb4be69b2242ae523c9fb63f6",
     "scripts/bootstrap-node-tools/apply_npm_tar8_patch.py": "0688343779c70976ab34560a2a314bebcdaa8906ba669306ddcbcf17699b10a7",
     "vendor/npm-tar8/README.md": "88764e3bb25fdcc9b31e173c325714f7611531f26174789f88ca4137db411f65",
     "vendor/npm-tar8/cli/lib/commands/stage/download.js": "919b41c34bc3fa74c69c22b1377976f91e754be06d3b51631bfb8a2b50e764f4",
