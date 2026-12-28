@@ -16,6 +16,8 @@ Format:
 
 ## Unreleased
 
+- `.github/workflows/ci-core.yml`, `scripts/validation/check-project-coverage.mjs`: write a failure receipt on early coverage check errors and warn instead of failing the upload step when no receipt file is found.
+
 - GitHub Actions now checks for merge conflicts after `ci-core` and lets the
   owner preview maintenance patches on a standard Linux runner. Publishing a
   new candidate branch requires a separate opt-in. The workflow linter now
