@@ -18,7 +18,8 @@ Format:
 
 - GitHub Actions now checks for merge conflicts after `ci-core` and lets the
   owner preview maintenance patches on a standard Linux runner. Publishing a
-  new candidate branch requires a separate opt-in.
+  new candidate branch requires a separate opt-in. The workflow linter now
+  checks explicit cache limits on both maintenance calls.
 
 - `crates/kairo-ecs-types`, `kairo-ecs-core`, `kairo-ecs-state`, `kairo-ecs-rng`, `kairo-ecs-des`, `kairo-ecs-abm`: add crate-local `LICENSE-MIT` files; scope Rust publication in `.github/workflows/registry-publish.yml`, `scripts/release/publish-registry.mjs`, and `scripts/validation/validate-publication-readiness.mjs` with an explicit `rust_package` input.
 - `website/package-lock.json`: update `hast-util-from-html` to `2.1.0` and `parse5` to `8.1.1` (deduping `entities` to `9.0.0`) to resolve `GHSA-wp8c-jm64-5g84`.

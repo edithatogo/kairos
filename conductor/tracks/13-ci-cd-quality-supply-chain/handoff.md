@@ -617,8 +617,8 @@ a path filter. This is a wakeup to read current mergeability. It provides
 no authorization to modify a branch, accept a check or merge a PR.
 
 The [manual rehearsal](https://github.com/edithatogo/kairos/actions/runs/51959453117)
-passed on `9af12d3271b908d5d805b6f01eeeca84deff34a5`. The observer file
-is unchanged after reconciling main at `2ee2a94293d8e6034b2affe2fd6a16d0b1389cf4`.
+passed on `9af12d3271b908d5d805b6f01eeeca84deff34a5`. The original routing edit
+was unchanged after reconciling main at `2ee2a94293d8e6034b2affe2fd6a16d0b1389cf4`.
 Check the receiving PR and confirm a named completion after integration.
 Revert the added workflow name to restore the previous routing.
 
@@ -634,3 +634,12 @@ The caller has no release, merge or PR approval role.
 The first PR failed the changelog check. The Unreleased entry covers both
 the observer and the manual option. Check that the new PR revision passes
 the native policy before integration. Revert the caller to retire it.
+
+The second revision exposed the missing inventory entries, the permission
+comment requirement and the old linter's inability to parse `cache-mode`.
+Both inventories now include the new file. The workflow job runs the same
+[Actionlint 1.17.1](https://github.com/kjanat/actionlint/releases/tag/v1.17.1)
+as the standards tooling. It checks all workflows, including the observer
+with cache access disabled and the manual caller with read-only access.
+The caller and its tooling use [the bytecode fix](https://github.com/edithatogo/repository-standards/pull/723).
+Run `node scripts/validation/validate-track13-metadata.mjs` to check the inventory.

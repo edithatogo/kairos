@@ -56,6 +56,7 @@ jobs:
           test -f .github/workflows/python-dependency-inventory.yml
           test -f .github/workflows/docs.yml
           test -f .github/workflows/merge-conflict-reconcile.yml
+          test -f .github/workflows/local-agent-maintenance.yml
           test -f .github/workflows/fuzzing.yml
           test -f .github/workflows/gpu-free-smoke.yml
           test -f .github/workflows/grype.yml
@@ -82,7 +83,8 @@ jobs:
           git grep -nE 'uses:[[:space:]]+[^@[:space:]]+@(main|master|latest|HEAD)([^[:alnum:]_]|$)' -- .github/workflows || result=$?
           test "$result" -eq 1
       - name: actionlint
-        run: go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.7
+        # Match repository-standards so reusable workflow cache restrictions are checked.
+        run: go run actionlint.kjanat.dev/cmd/actionlint@v1.17.1
   zizmor:
     name: zizmor
     permissions:
@@ -120,6 +122,7 @@ jobs:
           test -f .github/workflows/python-dependency-inventory.yml
           test -f .github/workflows/docs.yml
           test -f .github/workflows/merge-conflict-reconcile.yml
+          test -f .github/workflows/local-agent-maintenance.yml
           test -f .github/workflows/fuzzing.yml
           test -f .github/workflows/gpu-free-smoke.yml
           test -f .github/workflows/grype.yml
