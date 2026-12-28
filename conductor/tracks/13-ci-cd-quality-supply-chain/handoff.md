@@ -621,3 +621,16 @@ passed on `9af12d3271b908d5d805b6f01eeeca84deff34a5`. The observer file
 is unchanged after reconciling main at `2ee2a94293d8e6034b2affe2fd6a16d0b1389cf4`.
 Check the receiving PR and confirm a named completion after integration.
 Revert the added workflow name to restore the previous routing.
+
+The [manual maintenance caller](https://github.com/edithatogo/repository-standards/blob/a5f4bb000798775117aa7d6b9354da4fbdaf5738/docs/local-agentic-maintenance-standard.md)
+uses the same reviewed source for its workflow and tooling. Only the owner
+can dispatch it from the public default branch. Start with a dry run.
+The job runs the three existing Rust and binding CI classification checks
+before and after editing. Compare the validated patch with the assignment.
+Publishing a fresh branch requires both turning off dry run and opting in
+to branch writing. Existing CI and merge requirements remain in force.
+The caller has no release, merge or PR approval role.
+
+The first PR failed the changelog check. The Unreleased entry covers both
+the observer and the manual option. Check that the new PR revision passes
+the native policy before integration. Revert the caller to retire it.
