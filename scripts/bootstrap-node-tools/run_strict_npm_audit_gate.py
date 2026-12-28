@@ -21,17 +21,17 @@ ROOT = Path(__file__).resolve().parents[2]
 # adaptation plus released node-gyp13.2.0. All source assets remain hash-bound;
 # audit acceptance still requires a real zero-finding registry response.
 EXPECTED_SOURCE_SHA256 = {
-    "scripts/bootstrap-node-tools/package.json": "587ee9f0e001b7430882ca67fac05c8a87b1f9fd2fdd3b3cc02070587ae538a2",
-    "scripts/bootstrap-node-tools/package-lock.json": "aea4d08b166cc4d00101d978319081374d2d7fa8309149d0f9a9984ebf17a8c2",
-    "scripts/bootstrap-node-tools/prepare_npm_cli.py": "42ac16c775fa01956aea00cd3e86daf5acd0fa769537d3c790e8d64b13108c99",
-    "scripts/bootstrap-node-tools/validate_npm_cli.mjs": "0039edd15c19bc5dcc300fc4369ce84a4b32ef9e1bbbeefe3f20ba48badaf10b",
-    "scripts/bootstrap-node-tools/apply_npm_tar8_patch.py": "4fb0c8b1a3bd5986d1e72ec8d10f6c647949a71a6c4be056cc72455fe6ba3230",
+    "scripts/bootstrap-node-tools/package.json": "fa59231a9d0c0944d6e8f70ffa99ca9d5fa285c841450334a8fcc7f0f0652a07",
+    "scripts/bootstrap-node-tools/package-lock.json": "200f85cd6a75f00c2ae220811874982791707f736ca06ba566dc3c31786ccdb4",
+    "scripts/bootstrap-node-tools/prepare_npm_cli.py": "34e59688766118e3aaa0c2e43ef5371c87f484a6d090a62da5b0081beba72d6e",
+    "scripts/bootstrap-node-tools/validate_npm_cli.mjs": "1773993ce54572ce31713329f899260b6e1c8ccfb4be69b2242ae523c9fb63f6",
+    "scripts/bootstrap-node-tools/apply_npm_tar8_patch.py": "0688343779c70976ab34560a2a314bebcdaa8906ba669306ddcbcf17699b10a7",
     "vendor/npm-tar8/README.md": "88764e3bb25fdcc9b31e173c325714f7611531f26174789f88ca4137db411f65",
     "vendor/npm-tar8/cli/lib/commands/stage/download.js": "919b41c34bc3fa74c69c22b1377976f91e754be06d3b51631bfb8a2b50e764f4",
     "vendor/npm-tar8/cli/lib/utils/tar.js": "e616c61795442ca0afc66c8792822c21c0fbac9b9cc4e75de231d64c542f5116",
     "vendor/npm-tar8/cli/workspaces/libnpmdiff/lib/tarball.js": "465192ea3872cd26510a5e4c556f31978d496177e0a6db5af2a780204a7bb180",
     "vendor/npm-tar8/cli/workspaces/libnpmdiff/lib/untar.js": "c938eb22b159a5c7f4914002811dcea494b0f577b2e48d1cf5f52b2621e87cc4",
-    "vendor/npm-tar8/manifest.json": "914b5a26e437947fbfc199e1c7e8edb0a350cff722425033d5267cd845b98bea",
+    "vendor/npm-tar8/manifest.json": "49b53623b93e7eef4623186d90f06ceb93d0be64ba9a6d9e03a1f33802983f6d",
     "vendor/npm-tar8/npm-LICENSE": "7610d223851f421d315df5e77974f1c68a04b97e02060e5bbbcf13d95e3ca257",
     "vendor/npm-tar8/pacote/lib/dir.js": "6b7bcd7e9664cc06c6c753b90588df9160ccd7e16d5e53675a3635635576c74d",
     "vendor/npm-tar8/pacote/lib/fetcher.js": "1d121a492c0216f8f6eb88416ade2ccd613a59d4d9e29952b37c38c52d09ed0f",
@@ -200,10 +200,27 @@ def run_gate(root, output, *, node_path, node_sha256, _execute=subprocess.run,
             node, str(npm), "audit", "--prefix", "scripts/bootstrap-node-tools", "--json",
             "--registry=https://registry.npmjs.org/", "--update-notifier=false",
         ], "raw-audit")
+        if code == 1 and not stderr:
+            # Only print dependency names. The raw registry response stays in the receipt.
+            report = json.loads(stdout, object_pairs_hook=unique_object)
+            packages = report.get("vulnerabilities") if isinstance(report, dict) else None
+            if isinstance(packages, dict):
+                for name in sorted(packages)[:20]:
+                    if re.fullmatch(r"(?:@[a-z0-9._-]+/)?[a-z0-9._-]{1,214}", name):
+                        print(f"npm audit blocked dependency {name}")
         receipt["classification"] = classify(stdout, stderr, code)
     except Exception as error:
         receipt["classification"] = "failed"
         receipt["reason"] = str(error)
+        # Keep registry output in the artifact. Report only the failing stage and status.
+        if type(error) is ValueError and str(error).startswith(("reviewed source hash mismatch:", "preflight failed:")):
+            print(str(error))
+        else:
+            print(f"Strict npm audit failed after {len(receipt['checks'])} commands ({type(error).__name__})")
+        audit = receipt["raw_audit"]
+        if audit["status"] == "executed":
+            has_stderr = audit["stderr_sha256"] != hashlib.sha256(b"").hexdigest()
+            print(f"npm audit exit={audit['exit']}, stderr present={has_stderr}")
     finally:
         receipt["finished_at"] = datetime.now(timezone.utc).isoformat()
         (output / "receipt.json").write_text(json.dumps(receipt, indent=2) + "\n")

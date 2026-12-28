@@ -277,4 +277,4 @@ Polars inventory leads; sha2/tempfile/proptest are separate tracks with gates on
 
 ---
 - [ ] **Scientific ecosystem alignment (kairos)**
-  [Track](tracks/scientific_ecosystem_alignment_20261029/index.md) — linked delivery; native acceptance pending.
+  [Historical proposal](tracks/108-scientific-ecosystem-alignment/historical-proposal/index.md) — linked delivery; native acceptance pending.

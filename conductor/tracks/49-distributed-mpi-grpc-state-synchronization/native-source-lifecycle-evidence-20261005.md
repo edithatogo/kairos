@@ -19,7 +19,7 @@ without extracting arbitrary paths; absolute/traversal names reject.
 | PRRTE378c61c backport bytes |64faa1acb89eddea096307a2658b11ccdaf85dc8c870fed4b3f8670329706a4f|
 
 [PRRTE archive](https://github.com/openpmix/prrte/releases/download/v4.1.0/prrte-4.1.0.tar.bz2)
-and [PMIx archive](https://github.com/openpmix/openpmix/releases/download/v6.1.0/pmix-6.1.0.tar.bz2)
+and [PMIx archive](https://github.com/openpmix/openpmix/archive/refs/tags/v6.1.0.tar.gz)
 match installed formula/SPDX source checksum declarations. The
 [backport](https://github.com/openpmix/prrte/commit/378c61c1d8eff9858a7774c869fbd332c48711a8)
 bytes match the installed formula declaration. It guards missing hwloc object types;

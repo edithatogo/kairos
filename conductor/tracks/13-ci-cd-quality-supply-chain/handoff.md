@@ -608,3 +608,16 @@ producer linking was terminated; these were not passes. This extension requires
 new current-source hosted results, including default FFI and all thirteen file
 cases, before the issue #531 native acceptance claim. Earlier results remain
 historical evidence, and no Conductor track status or release state is advanced.
+
+## Conflict observer on CI completion, 28 December 2026
+
+The two path-filtered checks do not run for every pull request. Track 13
+also listens for completed `ci-core` runs, which cover pull requests without
+a path filter. This is a wakeup to read current mergeability. It provides
+no authorization to modify a branch, accept a check or merge a PR.
+
+The [manual rehearsal](https://github.com/edithatogo/kairos/actions/runs/51959453117)
+passed on `9af12d3271b908d5d805b6f01eeeca84deff34a5`. The observer file
+is unchanged after reconciling main at `2ee2a94293d8e6034b2affe2fd6a16d0b1389cf4`.
+Check the receiving PR and confirm a named completion after integration.
+Revert the added workflow name to restore the previous routing.

@@ -150,6 +150,16 @@ const recoveryProfiles = [
       archiveDigest: 'sha256:94f50ad5e7ff04dc70285c86f3c010ed8e46d419a8ce720ba7c4677542e0bf19',
     },
   },
+  {
+    base: {
+      sha: 'a17258a7e837cdfd5db493d7de024e8fa11bf66a', runId: 51979279360, artifactId: 17924233509,
+      archiveDigest: 'sha256:97202b783e7916645b823ab40c29eea1f5fd1411b6eb6ab015a57ffcb70ed0c1',
+    },
+    anchor: {
+      sha: 'da44c9b144c8138f056bfeb48ebdf0d8078280f1', runId: 51785267258, artifactId: 17851711072,
+      archiveDigest: 'sha256:2cc7817dcebe8585f2ea6090773a74ada25e8625a63afb0e84fa5a88400fefc7',
+    },
+  },
 ];
 
 // A separate qualification contract: the successful direct parent supplies
