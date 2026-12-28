@@ -402,6 +402,23 @@ function main() {
   if (receipt.status !== 'pass') process.exitCode = 1;
 }
 
+export function writeFailureReceipt(error) {
+  try {
+    mkdirSync('artifacts/project-coverage', { recursive: true });
+    const receipt = {
+      schemaVersion: 1,
+      repository: process.env.GITHUB_REPOSITORY ?? null,
+      baseSha: process.env.COVERAGE_BASE_SHA ?? null,
+      candidateSha: process.env.GITHUB_SHA ?? null,
+      status: 'fail',
+      error: error instanceof Error ? error.message : String(error),
+    };
+    writeFileSync('artifacts/project-coverage/receipt.json', JSON.stringify(receipt, null, 2));
+  } catch {
+    // Best effort only: the original coverage error still fails the job.
+  }
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
-  try { main(); } catch (error) { console.error(error.message); process.exitCode = 1; }
+  try { main(); } catch (error) { writeFailureReceipt(error); console.error(error.message); process.exitCode = 1; }
 }

@@ -265,7 +265,7 @@ jobs:
         with:
           name: project-coverage-decision
           path: artifacts/project-coverage/receipt.json
-          if-no-files-found: error
+          if-no-files-found: warn
 
   rust-core:
     name: Rust core quality
