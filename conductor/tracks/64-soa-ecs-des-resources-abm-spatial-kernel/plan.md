@@ -48,7 +48,7 @@ Repository scope: **kairos** and its **careops-sim** consumer (`/Users/doughnut/
 - [ ] CAP-64.1: Separate event joining from resource granting: implement and verify AllOf/AnyOf wait semantics independently of atomic bundle allocation. Preserve careops-sim Q/C/Flow compatibility before consumer migration.
 - [ ] CAP-64.2: Require contention, timeout-at-grant ties, cancellation, expiry, partial failure, rollback and stale-completion tests with resource conservation after every event. Keep safe clinical interruption policy in careops-sim; acquire-all versus staged approximation must be explicit.
 
-Use the [capability reconciliation](../../../capability-reconciliation-20261020.md) for the exact audited revisions, free local routes and evidence boundaries. Before dispatch, bind command/cwd, source/pin/features, toolchain, deterministic input/seed, host/backend, exit status and retained output checksums. A structural validator pass cannot close a runtime task.
+Use the [capability reconciliation](../../capability-reconciliation-20261020.md) for the exact audited revisions, free local routes and evidence boundaries. Before dispatch, bind command/cwd, source/pin/features, toolchain, deterministic input/seed, host/backend, exit status and retained output checksums. A structural validator pass cannot close a runtime task.
 
 ## Proposed careops-sim composition follow-up — 20 October 2026
 

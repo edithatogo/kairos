@@ -88,7 +88,7 @@ Repository scope: **kairos** and its **careops-sim** consumer (`/Users/doughnut/
 - [x] CAP-49.1: Implement and qualify actual MPI API and gRPC paths under reviewed dependencies; retain socket transport evidence under its true name. Four processes launched by mpiexec alone do not prove MPI transport.
 - [x] CAP-49.2: Qualify approved Mac/Colab host identities and runtime/wire compatibility, then retain two-host failure/restart and serial-parity receipts with exact source/input/toolchain and raw-output hashes. User-approved scope amendment: NAS-specific compatibility remains unqualified; it is not silently substituted or claimed.
 
-Use the [capability reconciliation](../../../capability-reconciliation-20261020.md) for the exact audited revisions, free local routes and evidence boundaries. Before dispatch, bind command/cwd, source/pin/features, toolchain, deterministic input/seed, host/backend, exit status and retained output checksums. A structural validator pass cannot close a runtime task.
+Use the [capability reconciliation](../../capability-reconciliation-20261020.md) for the exact audited revisions, free local routes and evidence boundaries. Before dispatch, bind command/cwd, source/pin/features, toolchain, deterministic input/seed, host/backend, exit status and retained output checksums. A structural validator pass cannot close a runtime task.
 
 ## Historical native MPI preview follow-through — 2 November 2026
 
