@@ -100,8 +100,8 @@ Re-run before implementation and release.
 
 ## Citation and archival
 
-- Source: https://help.zenodo.org/docs/github/describe-software/citation-file/
-- Source: https://help.zenodo.org/docs/github/describe-software/zenodo-json/
+- Source: https://support.zenodo.org/help/en-gb/24-github-gitlab-integration
+- Source: https://support.zenodo.org/help/en-gb/24-github-gitlab-integration
 - Checked facts:
   - `CITATION.cff` helps GitHub display citation suggestions.
   - If `.zenodo.json` and `CITATION.cff` both exist, Zenodo uses `.zenodo.json` for GitHub release archiving.
