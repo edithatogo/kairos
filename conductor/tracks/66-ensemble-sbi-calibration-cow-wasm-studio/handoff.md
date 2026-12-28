@@ -63,6 +63,6 @@ Repository scope: **kairos** and its **careops-sim** consumer (`/Users/doughnut/
 - [ ] CAP-66.1: Qualify standard Sobol reference vectors/analytic sensitivity benchmarks and true sequential ABC-SMC populations, weights and resampling; single-tolerance scoring is not sufficient.
 - [ ] CAP-66.2: Require worker/restart invariance, CoW memory behavior and a real browser study. Coordinate experiment-lifecycle extraction with Track 22; prevent duplicate runner implementations.
 
-Use the [capability reconciliation](../../../capability-reconciliation-20261020.md) for the exact audited revisions, free local routes and evidence boundaries. Before dispatch, bind command/cwd, source/pin/features, toolchain, deterministic input/seed, host/backend, exit status and retained output checksums. A structural validator pass cannot close a runtime task.
+Use the [capability reconciliation](../../capability-reconciliation-20261020.md) for the exact audited revisions, free local routes and evidence boundaries. Before dispatch, bind command/cwd, source/pin/features, toolchain, deterministic input/seed, host/backend, exit status and retained output checksums. A structural validator pass cannot close a runtime task.
 
 This checklist is retained in the handoff because the current source reservation hashes plan.md as an input. Its owner must incorporate these leaves into the next bound packet; this update neither edits that input nor takes over source ownership.

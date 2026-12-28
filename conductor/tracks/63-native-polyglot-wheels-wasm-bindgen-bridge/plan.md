@@ -45,4 +45,4 @@ Repository scope: **kairos** and its **careops-sim** consumer (`/Users/doughnut/
 
 - [ ] CAP-63.1: Exercise native scheduler operations and deterministic traces from each claimed language consumer, including install/load/error/lifecycle behavior; a ctypes version probe does not qualify a native scheduler. Qualify browser and Node Wasm execution separately.
 
-Use the [capability reconciliation](../../../capability-reconciliation-20261020.md) for the exact audited revisions, free local routes and evidence boundaries. Before dispatch, bind command/cwd, source/pin/features, toolchain, deterministic input/seed, host/backend, exit status and retained output checksums. A structural validator pass cannot close a runtime task.
+Use the [capability reconciliation](../../capability-reconciliation-20261020.md) for the exact audited revisions, free local routes and evidence boundaries. Before dispatch, bind command/cwd, source/pin/features, toolchain, deterministic input/seed, host/backend, exit status and retained output checksums. A structural validator pass cannot close a runtime task.
