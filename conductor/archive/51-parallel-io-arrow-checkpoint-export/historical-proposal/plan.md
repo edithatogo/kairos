@@ -62,6 +62,6 @@ Repository scope: **kairos** and its **careops-sim** consumer (`/Users/doughnut/
 
 - [x] CAP-51.1: Reconcile careops-sim pin 44261eb real arrow-io with audited main before creating replacement IO; retain independent Arrow/Parquet reader, compression, corrupt-input and interrupted-checkpoint recovery oracles. HDF5/ADIOS2 wrapper success is not physical backend execution.
 
-Use the [capability reconciliation](../../capability-reconciliation-20261020.md) for the exact audited revisions, free local routes and evidence boundaries. Before dispatch, bind command/cwd, source/pin/features, toolchain, deterministic input/seed, host/backend, exit status and retained output checksums. A structural validator pass cannot close a runtime task.
+Use the [capability reconciliation](../../../capability-reconciliation-20261020.md) for the exact audited revisions, free local routes and evidence boundaries. Before dispatch, bind command/cwd, source/pin/features, toolchain, deterministic input/seed, host/backend, exit status and retained output checksums. A structural validator pass cannot close a runtime task.
 
 The [checkpoint recovery and interoperability handoff](handoff.md#checkpoint-recovery-and-interoperability--1-november-2026) records the bounded reconciliation. Physical storage gates remain open.
