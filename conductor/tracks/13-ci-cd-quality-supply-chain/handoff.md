@@ -608,3 +608,38 @@ producer linking was terminated; these were not passes. This extension requires
 new current-source hosted results, including default FFI and all thirteen file
 cases, before the issue #531 native acceptance claim. Earlier results remain
 historical evidence, and no Conductor track status or release state is advanced.
+
+## Conflict observer on CI completion, 28 December 2026
+
+The two path-filtered checks do not run for every pull request. Track 13
+also listens for completed `ci-core` runs, which cover pull requests without
+a path filter. This is a wakeup to read current mergeability. It provides
+no authorization to modify a branch, accept a check or merge a PR.
+
+The [manual rehearsal](https://github.com/edithatogo/kairos/actions/runs/51959453117)
+passed on `9af12d3271b908d5d805b6f01eeeca84deff34a5`. The original routing edit
+was unchanged after reconciling main at `2ee2a94293d8e6034b2affe2fd6a16d0b1389cf4`.
+Check the receiving PR and confirm a named completion after integration.
+Revert the added workflow name to restore the previous routing.
+
+The [manual maintenance caller](https://github.com/edithatogo/repository-standards/blob/a5f4bb000798775117aa7d6b9354da4fbdaf5738/docs/local-agentic-maintenance-standard.md)
+uses the same reviewed source for its workflow and tooling. Only the owner
+can dispatch it from the public default branch. Start with a dry run.
+The job runs the three existing Rust and binding CI classification checks
+before and after editing. Compare the validated patch with the assignment.
+Publishing a fresh branch requires both turning off dry run and opting in
+to branch writing. Existing CI and merge requirements remain in force.
+The caller has no release, merge or PR approval role.
+
+The first PR failed the changelog check. The Unreleased entry covers both
+the observer and the manual option. Check that the new PR revision passes
+the native policy before integration. Revert the caller to retire it.
+
+The second revision exposed the missing inventory entries, the permission
+comment requirement and the old linter's inability to parse `cache-mode`.
+Both inventories now include the new file. The workflow job runs the same
+[Actionlint 1.17.1](https://github.com/kjanat/actionlint/releases/tag/v1.17.1)
+as the standards tooling. It checks all workflows, including the observer
+with cache access disabled and the manual caller with read-only access.
+The caller and its tooling use [the bytecode fix](https://github.com/edithatogo/repository-standards/pull/723).
+Run `node scripts/validation/validate-track13-metadata.mjs` to check the inventory.
