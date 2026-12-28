@@ -72,7 +72,7 @@ Repository scope: **kairos** and its **careops-sim** consumer (`/Users/doughnut/
 - [ ] CAP-22.1: Qualify a small experiment-lifecycle extraction from careops-sim batch_runner/api_runner through existing interfaces; preserve the consumer facade and use ED plus a neutral logistics consumer.
 - [ ] CAP-22.2: Require 1/2/4-worker seed/result parity, progress/cancellation, restart parity and crash recovery between output publication and completion recording; partial output must never be labelled complete. Coordinate exact CLI files with the existing Track 66 reservation before dispatch.
 
-Use the [capability reconciliation](../../capability-reconciliation-20261020.md) for the exact audited revisions, free local routes and evidence boundaries. Before dispatch, bind command/cwd, source/pin/features, toolchain, deterministic input/seed, host/backend, exit status and retained output checksums. A structural validator pass cannot close a runtime task.
+Use the [capability reconciliation](../../../capability-reconciliation-20261020.md) for the exact audited revisions, free local routes and evidence boundaries. Before dispatch, bind command/cwd, source/pin/features, toolchain, deterministic input/seed, host/backend, exit status and retained output checksums. A structural validator pass cannot close a runtime task.
 
 ## Proposed careops-sim composition follow-up — 20 October 2026
 

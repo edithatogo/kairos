@@ -78,4 +78,4 @@ Repository scope: **kairos** and its **careops-sim** consumer (`/Users/doughnut/
 
 - [x] CAP-53.1: Use documented OpenModelica container/source routes for a real compatible FMU; require dynamic loading, lifecycle/error handling and deterministic 1,000-step reference evidence. Linux-built FMUs do not automatically qualify native macOS loading; FMI3 remains separate.
 
-Use the [capability reconciliation](../../capability-reconciliation-20261020.md) for the exact audited revisions, free local routes and evidence boundaries. Before dispatch, bind command/cwd, source/pin/features, toolchain, deterministic input/seed, host/backend, exit status and retained output checksums. A structural validator pass cannot close a runtime task.
+Use the [capability reconciliation](../../../capability-reconciliation-20261020.md) for the exact audited revisions, free local routes and evidence boundaries. Before dispatch, bind command/cwd, source/pin/features, toolchain, deterministic input/seed, host/backend, exit status and retained output checksums. A structural validator pass cannot close a runtime task.
