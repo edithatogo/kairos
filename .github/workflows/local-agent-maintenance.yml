@@ -45,8 +45,8 @@ jobs:
     cache-mode: read
     permissions:
       contents: write  # Only the separate publisher may create an owner-requested candidate branch.
-      issues: read
-      pull-requests: read
+      issues: read  # Read issue context for an assigned maintenance task.
+      pull-requests: read  # Check the current PR state without changing it.
     uses: edithatogo/repository-standards/.github/workflows/local-agent-maintenance.yml@06cbb4d763719f0ef00ea22b519c9f496482b8de
     with:
       standards_ref: '06cbb4d763719f0ef00ea22b519c9f496482b8de'
