@@ -1,0 +1,63 @@
+{
+  "schema_version": 2,
+  "handoff_id": "digitalequity-kairos-stateful-20261230-v2",
+  "supersedes_for_receiving_only": "digitalequity-stateful-scheduler-20261230-v1.json",
+  "parent_revision": "f26c676686ee2154314856bbe148f7036af0543a",
+  "parent_tree": "b3c91e652552b572bf0fd94fa4655c74e7cabe7e",
+  "change": "Add the required public-surface changelog entry; all test and runtime source bytes remain as frozen f26.",
+  "reason": {
+    "run": 52777794790,
+    "job": 163358643614,
+    "failure": "Public release surface changed without CHANGELOG.md",
+    "gate_retained": true
+  },
+  "prior_actual_native_python": {
+    "run": 52777794759,
+    "job": 163361741646,
+    "actual_checkout": "af5620f724420ec1198000545672c7c80c138aff",
+    "actual_tree": "b3c91e652552b572bf0fd94fa4655c74e7cabe7e",
+    "matches_parent_tree": true,
+    "rustc": "1.99.1 (58cf8f9c3 2026-10-13)",
+    "python": "3.15.2",
+    "tests_passed": 10,
+    "new_stateful_tests": 4,
+    "artifact_id": 18252716911,
+    "artifact_archive_sha256": "956930c5e2baea0d39a4037fe2ec3304bf3a1fb34e527e010102787efc880c41",
+    "built_library_sha256": "60431499bd3da19f28a672db907c81135799418bd2ebe3312ccb303832cb463b",
+    "scope": "Actual C ABI build and test execution on the parent candidate; not full provider/consumer receiving."
+  },
+  "separate_failures_preserved": {
+    "docs_run": 52777795059,
+    "docs_job": 163358644957,
+    "docs_quality_run": 52777795116,
+    "docs_quality_job": 163358644606,
+    "npm_package_run": 52777795040,
+    "npm_package_job": 163358644607,
+    "handoff": "Operational dependency handoff v1, SHA256 3a61868e8d6fc595ba4c0c3f60a06a7798bea535fb49ba4b09e11f0ec378b2b8, routed to operational owner. No scanner or dependency-policy changes in this candidate."
+  },
+  "remaining": [
+    "Declared native tests/CI on final exact candidate",
+    "Independent panel and normal protected receiving",
+    "Separate actual dispatched-log/payload binding and downstream application qualification"
+  ],
+  "stage_a_complete": false,
+  "production_changed": false,
+  "historical_603_and_3840_repeated": false,
+  "prior_actual_native_rust": {
+    "run": 52777794809,
+    "job": 163361365149,
+    "conclusion": "success",
+    "rustc": "1.99.1",
+    "commands": "Existing full format, Clippy, workspace tests/core coverage, MPI, doctests, docs and dependency policy lane",
+    "new_test_target": "stateful_trajectory_contract",
+    "new_controls_passed": 4,
+    "actual_control_log_lines": [
+      "2026-12-30T15:29:13.9584681Z         PASS [   0.006s] ( 463/1180) kairo-ecs-des::stateful_trajectory_contract budgets_are_per_call_and_new_equal_tick_events_follow_pending_ties",
+      "2026-12-30T15:29:13.9638153Z         PASS [   0.007s] ( 465/1180) kairo-ecs-des::stateful_trajectory_contract copied_requests_and_returned_records_do_not_alias_future_queue_entries",
+      "2026-12-30T15:29:13.9647581Z         PASS [   0.006s] ( 466/1180) kairo-ecs-des::stateful_trajectory_contract occupancy_requires_dispatched_boundaries_and_seals_the_observed_endpoint",
+      "2026-12-30T15:29:13.9649399Z         PASS [   0.005s] ( 467/1180) kairo-ecs-des::stateful_trajectory_contract raw_trajectory_retains_its_wide_and_backdated_contract"
+    ],
+    "full_log_sha256": "afaf41143cd5eef011cb7445afc0448f7dffcdf97faee00e70ed596df8f52842",
+    "full_gate_limit": "This proves the frozen parent native lane; other repository gates and receiving remain separate."
+  }
+}

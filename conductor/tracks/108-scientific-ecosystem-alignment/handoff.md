@@ -283,3 +283,8 @@ Consumer payload-copy/rollback, run-scoped metadata and real application cascade
 dispatch remain separate integration tasks. This API transports authoritative
 native identities and logs; it does not assign scientific or publication
 authority to a synthetic event.
+
+[Binding receiving addendum v2](digitalequity-native-event-binding-20261230-v2.json)
+receives the mandatory changelog and PR #554's recorded native evidence without
+changing implementation bytes. The final frozen candidate still requires its
+own declared native gates, independent panel and protected receiving.
