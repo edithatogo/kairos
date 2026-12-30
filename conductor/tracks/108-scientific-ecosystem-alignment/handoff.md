@@ -229,3 +229,33 @@ Next operation: qualify the selected provider revision and the actual installed
 CareOps and Innovate workloads through their existing owners, including native
 dispatch, replay, schema and buffer lifetime. Keep the track Blocked and retain
 the existing pins until those results and the integrator's decision are recorded.
+
+
+## Digital Equity stateful scheduler extension — 30 December 2026
+
+[Versioned receiving record](digitalequity-stateful-scheduler-20261230-v1.json)
+binds the verified current main `a022f0be7380025b53a5f35933aa944ebfd11a76`.
+Four new Python native controls exercise zero budgets, partial continuation,
+later equal-tick submissions, exact integer types, pending statistics and
+atomic past-time/range refusals. Four Rust controls cover full trajectory
+identities and copied metadata, the distinct raw u128/backdated contract, and
+sealed occupancy with an independently specified 6 then 4 bed-tick answer.
+
+The Python controls passed on CPython 3.15.2 against the actual C ABI compiled
+from unchanged source using local Rust 1.99.0. This is a bounded diagnostic;
+the declared Rust 1.99.1 locked build, new Rust tests and existing repository
+gates remain required. CI Bindings already discovers the new native test;
+CI Core already includes the new Rust integration target. No workflow changes
+or historical 603-schedule/3,840-clock reruns are part of this slice.
+
+Commands for the frozen candidate are
+`cargo test --locked -p kairo-ecs-des --test stateful_trajectory_contract` and
+`python -m unittest discover -s bindings/python/native_tests -v` using the
+existing explicit native library setup. No track phase or provider promotion
+is closed by the local diagnostic.
+
+NativeEngine does not yet expose complete Arrow event-log import, and its
+opaque event handles are distinct from the exported internal EventId. Payload
+copy/join policy and the application cascade's actual dispatch/occupancy
+binding therefore remain concrete consumer work. Existing provider pins,
+failed receipts and production implementations remain intact.
