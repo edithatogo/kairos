@@ -32,12 +32,21 @@ typedef struct KairoEcsStats {
   uint64_t pending_events;
 } KairoEcsStats;
 
+/* Optional ABI v1 extension. Internal ID is scoped to one engine between resets. */
+typedef struct KairoEcsScheduledIdentity {
+  uint64_t event_handle;
+  uint64_t event_id_index;
+  uint32_t event_id_gen;
+  KairoEcsStatusCode status;
+} KairoEcsScheduledIdentity;
+
 uint32_t kairo_ecs_ffi_version(void);
 KairoEcsEngineHandle kairo_ecs_engine_new(void);
 KairoEcsStatusCode kairo_ecs_engine_free(KairoEcsEngineHandle handle);
 KairoEcsStatusCode kairo_ecs_engine_reset(KairoEcsEngineHandle handle);
 uint64_t kairo_ecs_engine_current_time(KairoEcsEngineHandle handle);
 KairoEcsEventHandle kairo_ecs_schedule_at(KairoEcsEngineHandle handle, uint64_t at_ticks, int32_t priority, uint32_t kind);
+KairoEcsScheduledIdentity kairo_ecs_schedule_at_identified(KairoEcsEngineHandle handle, uint64_t at_ticks, int32_t priority, uint32_t kind);
 KairoEcsEventHandle kairo_ecs_schedule_after(KairoEcsEngineHandle handle, uint64_t after_ticks, int32_t priority, uint32_t kind);
 KairoEcsStatusCode kairo_ecs_cancel_event(KairoEcsEngineHandle handle, KairoEcsEventHandle event);
 KairoEcsStatusCode kairo_ecs_step(KairoEcsEngineHandle handle);
