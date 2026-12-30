@@ -16,6 +16,10 @@ Format:
 
 ## Unreleased
 
+- `kairo-ecs-des` and the Python native binding: add stateful continuation,
+  exact integer admission and sealed occupancy controls for prospective
+  consumers. Existing provider pins and simulation behavior are unchanged.
+
 - `.github/workflows/ci-core.yml`, `scripts/validation/check-project-coverage.mjs`: write a failure receipt on early coverage check errors and warn instead of failing the upload step when no receipt file is found.
 
 - GitHub Actions now checks for merge conflicts after `ci-core` and lets the

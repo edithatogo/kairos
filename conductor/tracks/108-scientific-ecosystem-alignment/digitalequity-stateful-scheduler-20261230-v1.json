@@ -1,0 +1,137 @@
+{
+  "schema_version": 1,
+  "handoff_id": "digitalequity-kairos-stateful-20261230-v1",
+  "producer_repository": "edithatogo/kairos",
+  "producer_repository_id": 1229600990,
+  "base_revision": "a022f0be7380025b53a5f35933aa944ebfd11a76",
+  "base_tree": "c98d5bc16623395abc897c7235a35ae0d5eb4fe6",
+  "consumer_repository": "edithatogo/digitalequity",
+  "consumer_source_revision": "9832498c4a1b7f4b6bca73b4e23f486be29e34b5",
+  "status": "Implemented test controls; pinned native CI, independent review and receiving outstanding",
+  "production_changed": false,
+  "runtime_api_abi_changed": false,
+  "new_controls": {
+    "python_test_count": 4,
+    "rust_test_count": 4,
+    "python": [
+      "Per-call zero budgets leave queue, clock and statistics unchanged",
+      "Partial continuation and new current-tick submissions; pending counts and stable same-tick ties",
+      "Exact built-in int admission for ticks, priorities, kinds and budgets; refusal atomicity",
+      "Past-time and relative-u64 overflow refusal preserves future work",
+      "Inclusive bounded run leaves idle clock at last dispatch"
+    ],
+    "rust": [
+      "Full event IDs, generations, kinds and priorities across stateful trajectory batches",
+      "Copied request metadata and returned records remain independent of future queue mutations",
+      "Raw Rust u128 and backdated behavior remains a distinct low-level contract",
+      "Sealed half-open occupancy requires executed boundaries; a committed endpoint refuses later retroactive allocation"
+    ]
+  },
+  "known_answers": {
+    "trajectory_codes": [
+      100,
+      99,
+      199,
+      200,
+      201,
+      202
+    ],
+    "trajectory_ticks": [
+      10,
+      10,
+      20,
+      20,
+      20,
+      20
+    ],
+    "final_scheduled": 6,
+    "final_dispatched": 6,
+    "final_pending": 0,
+    "occupancy_first_window": {
+      "interval_ticks": [
+        0,
+        5
+      ],
+      "admission_tick": 2,
+      "quantity": 2,
+      "quantity_unit": "bed",
+      "occupied_unit_ticks": 6,
+      "release": null,
+      "ticks_per_day": 10
+    },
+    "occupancy_second_window": {
+      "interval_ticks": [
+        5,
+        7
+      ],
+      "quantity": 2,
+      "occupied_unit_ticks": 4,
+      "release_tick": 7
+    }
+  },
+  "local_execution": {
+    "schema_version": 1,
+    "provider_revision": "a022f0be7380025b53a5f35933aa944ebfd11a76",
+    "provider_tree": "c98d5bc16623395abc897c7235a35ae0d5eb4fe6",
+    "profile": "CPython 3.15.2 actual C ABI execution, directly compiled exact provider source with Rust 1.99.0; not Rust 1.99.1 locked Cargo/installed-artifact qualification",
+    "command": [
+      "/workspace/scratch/743d1e6bd057/kairos-scheduler/.venv/bin/python",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "bindings/python/native_tests",
+      "-p",
+      "test_stateful_scheduler.py",
+      "-v"
+    ],
+    "exit_code": 0,
+    "elapsed_seconds": 0.0881835330001195,
+    "python": "3.15.2 (main, Dec  1 2026, 15:54:49) [Clang 23.1.3 ]",
+    "native_library_sha256": "b85ba8d487aa22a66e4c0fb906a7893e4a17cc4830612388595dc9e427296865",
+    "test_sha256": "b97621971cc949bb69ca7ec74a3808c8ecbac44d1a6fbb912bea368d24a780b1",
+    "log_sha256": "0fdce8e523ddfeddb4623c6b404516dea2f8f09ff93604a49b3bf90b795f810c",
+    "historical_603_and_3840_repeated": false
+  },
+  "checks_outstanding": [
+    "cargo test --locked -p kairo-ecs-des --test stateful_trajectory_contract under declared Rust 1.99.1",
+    "Existing CI Bindings CPython 3.15.2 native_tests discovery against its locked release cdylib",
+    "Repository native and policy gates, exact frozen-head independent panel, protected merge"
+  ],
+  "local_limitations": [
+    "Only Rust 1.99.0 is present; the direct-rustc C ABI diagnostic is not declared Rust 1.99.1 locked Cargo acceptance",
+    "The checkout is an exact verified partial materialization, not a full Cargo workspace; DES/RNG dependency build was not executed locally",
+    "Full just ci and Conductor PowerShell closeout were not run; required tools/full workspace are absent",
+    "Existing 603 schedule and 3840 clock receipts were neither rerun nor modified"
+  ],
+  "historical_evidence": {
+    "accepted_revision": "9cae22be79cd1eb103263bc1796fd174d6974378",
+    "schedule_input_sha256": "54d7abcaa1199f275cc750498ea124064995a11eabb189e7d608413af94be3a5",
+    "schedule_output_sha256": "7bf6ec8419252d313ecbd6ac57d068fb4caa7750d71cb5216b725acd6ea1470d",
+    "failed_newer_revision": "fd0cd3350a8e7bdf85a9a4c285b41ce235e5530a",
+    "failed_newer_cause": "duplicate rustls keys in crates/kairo-ecs-grpc/Cargo.toml; retained failure, current a022 manifest no longer duplicates the key"
+  },
+  "distinct_contracts": [
+    "Raw Rust Scheduler and TrajectoryRequest accept u128 ticks and do not reject backdated schedule_at; the C ABI uses u64 and rejects past times before mutation",
+    "Resource priority queues use their own priority policy; scheduler event ordering uses ascending i32 and stable insertion ties",
+    "Committed occupancy uses half-open actual-dispatch intervals and seals the endpoint, whereas the Digital Equity weighted cascade constructs no scheduler dispatches",
+    "Request value-copy is native metadata isolation only; Python deepcopy of arbitrary host payload graphs is a consumer policy"
+  ],
+  "remaining_implementation": [
+    "Expose/import existing native Arrow C Data event_log.v2 through the supported Python native interface, or consume existing Rust TrajectoryRequest at the application boundary",
+    "Define an explicit join from submitted payload identity to native dispatched records: opaque C ABI event handles differ from exported internal EventId; custom u32 kinds cannot silently stand for unrestricted payload IDs",
+    "Retain Python exact-int, u64/i32 admission and deepcopy rejection atomicity in the application DTO; qualify arbitrary allowed payload identity and missingness",
+    "Bind cascade trigger/duration policies and unpriced occupancy quantities through real native dispatch with full field/identity/hold comparison before any production retirement"
+  ],
+  "rollback": "Do not change the accepted provider pin or production route. This candidate adds controls only; no production implementation is eligible for retirement on its own.",
+  "test_files": [
+    {
+      "path": "crates/kairo-ecs-des/tests/stateful_trajectory_contract.rs",
+      "sha256": "de6b58fcb8cb709b667c228d6da105571f74e08be838ed1c68c82d9b0a7ddd65"
+    },
+    {
+      "path": "bindings/python/native_tests/test_stateful_scheduler.py",
+      "sha256": "b97621971cc949bb69ca7ec74a3808c8ecbac44d1a6fbb912bea368d24a780b1"
+    }
+  ]
+}
