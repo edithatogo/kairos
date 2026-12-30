@@ -25,7 +25,7 @@ WEBSITE_PINS = {
     'css-select': ('7.0.0', 'sha512-snmjEVXy+1LnwXdxhYvTMj1d9tOh4HxkA1YmoayVBeeyR2C14Pum7fcxJIm4SswYspVy866eYNwlH6xC3/VH5g=='),
     'css-what': ('8.1.0', 'sha512-P7VMq265N8+Qgb8o6dPpyGgq4oPa8kLaLKOadQva5Tk+JwPALXRh9TIqN3U4moxXJIUFrMFbgqg9D54FuWpGgQ=='),
     'glob': ('14.0.9', 'sha512-b/6Wnp44YaDWEjgsUduPeOq2X/1/ZvhRpSOwKI5+QpCtLKGpCydMXuQDcmiqFOVosTOoI+g7vXwZrmpz9bU9Lw=='),
-    'minimatch': ('11.0.18', 'sha512-sL8R+gWZvASkF/qbV/71se5RXpyx5SkNvOZbJUVQX5fHHVnuMKJ5nm3l+pAyr+nlaYuKdRJLikWQDD4w324DvA=='),
+    'minimatch': ('11.0.31', 'sha512-0VVQGntbs5RFfnaw6ANgBB/l2Vxwxah4TK+yhXnTkpSpnQiBksd+msHqiZj3qhn3iTwZpFWTXZPfnOQCMTtcfA=='),
     'semver': ('7.8.6', 'sha512-9lpSSU4Mly3mrtruwLs1eLK6+gzbzqeBFwRNjIjE+9LuDpWdYctrQlQ3ej1Ilgi7gknpsTRnPoLP8DpCHqHIJw=='),
 }
 
@@ -33,6 +33,7 @@ WEBSITE_PINS = {
 # The repaired npm/node-gyp graph resolves this separately qualified release.
 BOOTSTRAP_PINS = {
     'undici': ('8.14.1', 'sha512-mZ8eZekRw1Cv94xAigmXNwZJqvLz8VSt4w61TYkf61twqjTMog818vNzOIbnnuUeyWE5VrKQHG3607WVwRHEGQ=='),
+    'minimatch': ('11.0.18', 'sha512-sL8R+gWZvASkF/qbV/71se5RXpyx5SkNvOZbJUVQX5fHHVnuMKJ5nm3l+pAyr+nlaYuKdRJLikWQDD4w324DvA=='),
 }
 
 
@@ -83,8 +84,8 @@ class DependencyAdvisoryPinTests(unittest.TestCase):
             verify_records(website, package, WEBSITE_PINS)
         bootstrap = json.loads((ROOT / 'scripts/bootstrap-node-tools/package-lock.json').read_text())
         verify_records(bootstrap, 'undici', BOOTSTRAP_PINS)
-        for package in ('glob', 'minimatch'):
-            verify_records(bootstrap, package, WEBSITE_PINS)
+        verify_records(bootstrap, 'minimatch', BOOTSTRAP_PINS)
+        verify_records(bootstrap, 'glob', WEBSITE_PINS)
         # Upgrade through the consumer-supported chain, never a forced Zod 4 override.
         self.assertEqual(docs['packages']['node_modules/puppeteer']['version'], '25.16.0')
         self.assertEqual(docs['packages']['node_modules/chromium-bidi']['dependencies']['zod'], '^4.6.5')
