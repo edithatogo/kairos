@@ -1,0 +1,22 @@
+{
+  "schema_version": 2,
+  "handoff_id": "digitalequity-kairos-native-event-binding-20261230-v2",
+  "supersedes_for_receiving_only": "digitalequity-native-event-binding-20261230-v1.json",
+  "implementation_commit": "3bf9451875708eacf3dbbe9ad6171f0ea573fb09",
+  "implementation_tree": "fc9ff62c91d48de5f776762e6b108999b399f033",
+  "stacked_test_changelog_commit": "9eeb9d19518f17896b42c7e6e6a28270645a15db",
+  "stacked_test_changelog_tree": "4019133f2385bf6a97315ad6223acc5e4f92c3ba",
+  "delta": "Receive PR554 changelog/evidence successor and add the mandatory public API changelog entry. Native implementation, header, tests and ADR remain byte-identical to 3bf9451.",
+  "local_verification": "git diff --check; exact source-file digest equality to implementation commit; inherited actual-native diagnostics retain their explicit profile",
+  "final_candidate_gates": [
+    "Existing declared Rust1.99.1 workspace and Python3.15.2 native CI",
+    "Independent three-role panel on frozen exact candidate",
+    "Unrelated operational gates handled through versioned WS2 handoff, not waived",
+    "Normal protected receiving after PR554, followed by exact consumer qualification before Stage B"
+  ],
+  "status": "Implemented; final declared-toolchain qualification and receiving outstanding",
+  "stage_a_complete": false,
+  "stage_b_complete": false,
+  "production_mirrors_retired": [],
+  "schema_distinction": "Native Arrow C Data v2 uses LargeUtf8; copied Python DTO serializer uses Utf8. Logical-value comparisons do not assert physical-schema identity."
+}

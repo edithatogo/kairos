@@ -16,6 +16,11 @@ Format:
 
 ## Unreleased
 
+- `kairo-ecs-ffi` and `NativeEngine`: add optional ABI-v1 identified submission
+  and copied native Arrow event-log snapshots. Existing scheduling calls remain
+  compatible; EventIds are scoped to an engine run and native LargeUtf8 differs
+  from the existing Python DTO Utf8 serializer. See ADR 0029.
+
 - `kairo-ecs-des` and the Python native binding: add stateful continuation,
   exact integer admission and sealed occupancy controls for prospective
   consumers. Existing provider pins and simulation behavior are unchanged.

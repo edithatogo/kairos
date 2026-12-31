@@ -1,0 +1,232 @@
+{
+  "schema_version": 1,
+  "handoff_id": "digitalequity-kairos-native-event-binding-20261230-v1",
+  "producer_repository": "edithatogo/kairos",
+  "producer_repository_id": 1229600990,
+  "parent_revision": "f26c676686ee2154314856bbe148f7036af0543a",
+  "parent_tree": "b3c91e652552b572bf0fd94fa4655c74e7cabe7e",
+  "parent_pr": 554,
+  "status": "Implemented but not yet qualified under the declared native build and independent panel",
+  "owner_contracts": [
+    "Track02 FFI/header",
+    "Track109 native Python binding",
+    "Track108 versioned consumer qualification; original source ownership preserved"
+  ],
+  "authority": "Repository owner authorizes ordinary implementation/CI/PR and protected receiving; root explicitly assigned this additive native binding slice. No downstream implementation, release publication or policy bypass.",
+  "interfaces": {
+    "abi_version": 1,
+    "new_optional_symbol": "kairo_ecs_schedule_at_identified",
+    "result_fields": [
+      "event_handle:u64",
+      "event_id_index:u64",
+      "event_id_gen:u32",
+      "status:existing C enum"
+    ],
+    "python_methods": [
+      "NativeEngine.schedule_at_identified(at_ticks, *, priority=0, kind=0) -> tuple[int, EventId]",
+      "NativeEngine.event_log() -> EventLogBatch"
+    ],
+    "supported_admission": {
+      "time": "exact built-in int u64 at or after current native tick",
+      "priority": "exact built-in int i32, ascending",
+      "kind": "exact built-in int u32",
+      "identity": "authoritative native EventId scoped to engine between resets; opaque handle separately used for cancellation"
+    },
+    "old_methods_unchanged": true,
+    "no_host_execution_fallback": true,
+    "snapshot": "copied cumulative native dispatched/cancelled log; retained after engine reset/free"
+  },
+  "typed_exchange": {
+    "producer": "existing Arrow C Data event_log.v2",
+    "physical_native_strings": "LargeUtf8 (64-bit offsets)",
+    "physical_dto_serialization_strings": "Utf8 (32-bit offsets), existing serializer limits retained",
+    "validation": "Exact 14-column order, integer widths, nullability and native LargeUtf8 profile before copying logical values",
+    "physical_schema_equivalence_claimed": false,
+    "entity_and_payload_references": "Native nulls preserved; no inferred application entity or provider payload serialization",
+    "independent_decoder": "PyArrow C Data import and Arrow IPC readback with explicit known-answer column comparisons",
+    "output_digest_contract": "Canonical JSON of observed event IDs, exact integer ticks/priorities, log sequence, kind, status and nullable metadata; excludes opaque handle numeric values"
+  },
+  "known_answer": {
+    "records": [
+      {
+        "id": [
+          1,
+          1
+        ],
+        "ticks": 10,
+        "priority": -1,
+        "sequence": 0,
+        "kind": "custom:7",
+        "entity": null,
+        "status": "dispatched",
+        "payload_ref": null
+      },
+      {
+        "id": [
+          0,
+          0
+        ],
+        "ticks": 20,
+        "priority": 0,
+        "sequence": 1,
+        "kind": "custom:7",
+        "entity": null,
+        "status": "dispatched",
+        "payload_ref": null
+      },
+      {
+        "id": [
+          2,
+          2
+        ],
+        "ticks": 20,
+        "priority": 0,
+        "sequence": 2,
+        "kind": "custom:7",
+        "entity": null,
+        "status": "dispatched",
+        "payload_ref": null
+      }
+    ],
+    "canonical_output_sha256": "39274bfaae45a981a7c52f8bfe5551aa10a8d549bd42fb37e3ff20054e77eb98",
+    "dto_schema_sha256": "afcd50e19c931396aacfce06ea47ad291050bfafa3e05a43ca29af8dc9db0b79",
+    "input_profile": {
+      "submissions": [
+        [
+          20,
+          0,
+          7
+        ],
+        [
+          10,
+          -1,
+          7
+        ],
+        [
+          20,
+          0,
+          7
+        ]
+      ],
+      "per_call_budgets": [
+        1,
+        9
+      ],
+      "later_submission_after_first_budget": true,
+      "namespace": "one fresh engine without reset",
+      "known_answer_ids": [
+        [
+          1,
+          1
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "pyarrow": "27.0.0"
+    },
+    "input_sha256": "b931feb6354e6c47c48fa5173b1e93a45cd0c817890dd55397a4f06eda7e3a4c"
+  },
+  "local_execution": {
+    "python": "3.15.2",
+    "rustc": "1.99.0 direct rustc compilation of actual provider sources, no mocked engine",
+    "pyarrow": "27.0.0 from read-only existing CPython3.15 environment",
+    "new_native_python_tests": 3,
+    "combined_native_python_tests_passed": 13,
+    "rust_ffi_tests_passed": 4,
+    "legacy_actual_native_profile": "Original a022 C ABI library still dispatches via old methods; new identity operation refuses before mutation; existing Arrow import works",
+    "old_library_sha256": "b85ba8d487aa22a66e4c0fb906a7893e4a17cc4830612388595dc9e427296865",
+    "new_library_sha256": "c6e6d7e93af7b6d0d79fc01bb3a6f75a55145ac37789bf36aeacafa0dcced433",
+    "ruff": "0.17.3 focused check passed after import formatting fixes",
+    "rustfmt": "1.99.0 focused changed-file check passed; skip_children confines formatting to materialized changed source",
+    "whitespace": "git diff --check passed",
+    "acceptance_limit": "These diagnostics do not replace declared Rust1.99.1 locked Cargo / exact-head CI / installed consumer qualification"
+  },
+  "retained_failures": [
+    {
+      "file": "binding-red-v1.log",
+      "reason": "Expected preimplementation missing API failures"
+    },
+    {
+      "file": "binding-python-diagnostic-v1.log",
+      "reason": "Initial strict physical schema comparison refused LargeUtf8 versus Utf8"
+    },
+    {
+      "file": "binding-python-diagnostic-v2.log",
+      "reason": "Field-name mapping correction still required; not treated as pass"
+    },
+    {
+      "file": "binding-schema-difference-v1.json",
+      "reason": "Actual distinct producer/DTO physical schema profiles retained"
+    },
+    {
+      "file": "operational-dependency-handoff-v1.json",
+      "reason": "PR554 current-main dependency audit failures belong to operational receiving"
+    }
+  ],
+  "remaining": [
+    "Run unchanged existing CI Bindings native lane and Rust workspace gates for the frozen exact candidate with declared Rust1.99.1, Python3.15.2 and locked dependencies",
+    "Independent correctness, reproducibility/interoperability and governance/compatibility panel, normal protected receiving",
+    "Apply required release-surface changelog under a separate single-writer claim",
+    "Consumer owns payload deepcopy admission/rollback and run-scoped identity map; qualify its actual request/response manifests, revision/digests, protection/limitations/publication holds",
+    "Consumer owns real cascade dispatch, staged occupancy policy and complete synthetic application replay; the current weighted cascade still performs zero native dispatches"
+  ],
+  "stage_a_complete": false,
+  "stage_b_complete": false,
+  "production_mirrors_retired": [],
+  "historical_603_and_3840_repeated": false,
+  "rollback": "Retain existing provider pins and application implementations until exact upstream and consumer acceptance. Old ABI-v1 methods remain unchanged; new optional methods fail closed on unsupported libraries.",
+  "files": [
+    {
+      "path": "crates/kairo-ecs-ffi/src/lib.rs",
+      "sha256": "c23f8093e3fef05864dc0e6013189f730eaa297b5ca16c227f5a2ca2ad8fd901"
+    },
+    {
+      "path": "crates/kairo-ecs-ffi/tests/event_identity_v1.rs",
+      "sha256": "ab9b0415360f803a0876368a2672b7593ac5248296458e0203febc1069eea219"
+    },
+    {
+      "path": "include/kairo_ecs.h",
+      "sha256": "04ccab20075a69445546f9b4cac6cf4af1ee38a4711568a97138a18ae12fb843"
+    },
+    {
+      "path": "bindings/python/kairo_ecs/_native.py",
+      "sha256": "d3dc41faebd083134584d3dd8c7b13012eafe39a9394d4e04623166dcb205438"
+    },
+    {
+      "path": "bindings/python/native_tests/test_event_log_identity.py",
+      "sha256": "bcfacc935c4c8c093fc21d89688736bb36d0155ab30180950ab3ec42c4b96b06"
+    },
+    {
+      "path": "bindings/python/README.md",
+      "sha256": "4bf6d0a2ed21b0dae483c9eb2c4a7159272bd3e7a92bcaa32523db57a42f17df"
+    },
+    {
+      "path": "docs/adr/0029-native-event-identity-and-python-log.md",
+      "sha256": "71c13c11373ea14fbf6a32890cd07db97e4ee8e1a65fe6d6ba5d4256f212da9c"
+    }
+  ],
+  "receipt_files": [
+    {
+      "path": "binding-combined-python-final-v1.log",
+      "sha256": "8bef9ead863ae1c8391e5f6aa45ea933c1dca5d24c2e1612d6edceffc22a2838"
+    },
+    {
+      "path": "binding-legacy-compatibility-v1.log",
+      "sha256": "81491f0269da28bfbe89bfa72bbfcf45474cb67e5b86b37182baa67a75de7a75"
+    },
+    {
+      "path": "binding-rust-diagnostic-v1.json",
+      "sha256": "6b2dbefe0f439886637aa5f89d158bc3b6c642e7665a8384d9bfcac941c46d15"
+    },
+    {
+      "path": "binding-numerical-control-v1.json",
+      "sha256": "9dcfbc1bef7fad23b2e1f67b75e39bf740980a8f760563be8cccf64d6508c1c4"
+    }
+  ]
+}

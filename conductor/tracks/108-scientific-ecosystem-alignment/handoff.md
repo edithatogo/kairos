@@ -259,3 +259,32 @@ opaque event handles are distinct from the exported internal EventId. Payload
 copy/join policy and the application cascade's actual dispatch/occupancy
 binding therefore remain concrete consumer work. Existing provider pins,
 failed receipts and production implementations remain intact.
+
+
+## Digital Equity native identity and log candidate — 30 December 2026
+
+[Versioned binding handoff](digitalequity-native-event-binding-20261230-v1.json)
+implements the next concrete interface gap after PR #554. Track 02 supplies an
+optional ABI-v1 identified-submission result; Track 109's NativeEngine imports
+the existing native Arrow log into copied EventLogBatch values. ADR 0029 records
+identity namespaces, the LargeUtf8/Utf8 physical-profile distinction, lifetime,
+compatibility and consumer ownership. Existing scheduling methods are unchanged.
+
+Local actual-native diagnostics passed four Rust FFI controls and thirteen
+Python native tests, including three new identity/copy/IPC cases. The selected
+Python is 3.15.2; direct-rustc 1.99.0 and PyArrow 27.0.0 are explicitly limited
+local profiles. Old ABI-v1 methods still dispatch against the original library,
+and its absent identity symbol refuses before mutation. Declared Rust 1.99.1
+locked CI, exact-head independent review and normal protected receiving remain
+required. No provider promotion, shared-register closeout or production
+retirement is recorded. Historical receipts and observed failures are retained.
+
+Consumer payload-copy/rollback, run-scoped metadata and real application cascade
+dispatch remain separate integration tasks. This API transports authoritative
+native identities and logs; it does not assign scientific or publication
+authority to a synthetic event.
+
+[Binding receiving addendum v2](digitalequity-native-event-binding-20261230-v2.json)
+receives the mandatory changelog and PR #554's recorded native evidence without
+changing implementation bytes. The final frozen candidate still requires its
+own declared native gates, independent panel and protected receiving.

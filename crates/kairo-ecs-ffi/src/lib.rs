@@ -56,6 +56,31 @@ pub struct KairoEcsStats {
     pub pending_events: u64,
 }
 
+/// Additive ABI v1 submission result with an authoritative event-log identity.
+///
+/// The internal ID is scoped to this engine between resets. The opaque handle
+/// remains the cancellation token. Check `status` before using either value;
+/// internal index zero is valid, whereas opaque handle zero is not.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct KairoEcsScheduledIdentity {
+    pub event_handle: u64,
+    pub event_id_index: u64,
+    pub event_id_gen: u32,
+    pub status: KairoEcsStatusCode,
+}
+
+impl KairoEcsScheduledIdentity {
+    const fn error(status: KairoEcsStatusCode) -> Self {
+        Self {
+            event_handle: 0,
+            event_id_index: 0,
+            event_id_gen: 0,
+            status,
+        }
+    }
+}
+
 #[cfg(feature = "numa")]
 #[repr(u32)]
 #[allow(non_camel_case_types)]
@@ -565,6 +590,42 @@ pub extern "C" fn kairo_ecs_schedule_after(
         .and_then(|result| result)
         .unwrap_or(0)
     })
+}
+
+/// Schedule through the existing checked ABI and return both native identities.
+///
+/// This optional ABI v1 extension does not alter `kairo_ecs_schedule_at`.
+/// Admission and identity retrieval occur under one engine-registry lock.
+/// No host payload is stored in the scheduler. Match `(event_id_index,
+/// event_id_gen)` to Arrow event-log v2 rows from this engine's current run.
+#[no_mangle]
+pub extern "C" fn kairo_ecs_schedule_at_identified(
+    handle: u64,
+    at_ticks: u64,
+    priority: i32,
+    kind: u32,
+) -> KairoEcsScheduledIdentity {
+    ffi_boundary(
+        KairoEcsScheduledIdentity::error(KairoEcsStatusCode::KAIRO_ECS_ERR_PANIC),
+        || {
+            with_engine_mut(handle, |engine| {
+                let event_handle = engine.schedule_at(at_ticks, priority, kind, &NEXT_EVENT_HANDLE);
+                if event_handle == 0 {
+                    return KairoEcsScheduledIdentity::error(
+                        KairoEcsStatusCode::KAIRO_ECS_ERR_INVALID_ARGUMENT,
+                    );
+                }
+                let event_id = engine.event_handles[&event_handle].id;
+                KairoEcsScheduledIdentity {
+                    event_handle,
+                    event_id_index: event_id.index,
+                    event_id_gen: event_id.generation,
+                    status: KairoEcsStatusCode::KAIRO_ECS_OK,
+                }
+            })
+            .unwrap_or_else(KairoEcsScheduledIdentity::error)
+        },
+    )
 }
 
 #[no_mangle]
@@ -1614,12 +1675,21 @@ typedef struct KairoEcsStats {
   uint64_t pending_events;
 } KairoEcsStats;
 
+/* Optional ABI v1 extension. Internal ID is scoped to one engine between resets. */
+typedef struct KairoEcsScheduledIdentity {
+  uint64_t event_handle;
+  uint64_t event_id_index;
+  uint32_t event_id_gen;
+  KairoEcsStatusCode status;
+} KairoEcsScheduledIdentity;
+
 uint32_t kairo_ecs_ffi_version(void);
 KairoEcsEngineHandle kairo_ecs_engine_new(void);
 KairoEcsStatusCode kairo_ecs_engine_free(KairoEcsEngineHandle handle);
 KairoEcsStatusCode kairo_ecs_engine_reset(KairoEcsEngineHandle handle);
 uint64_t kairo_ecs_engine_current_time(KairoEcsEngineHandle handle);
 KairoEcsEventHandle kairo_ecs_schedule_at(KairoEcsEngineHandle handle, uint64_t at_ticks, int32_t priority, uint32_t kind);
+KairoEcsScheduledIdentity kairo_ecs_schedule_at_identified(KairoEcsEngineHandle handle, uint64_t at_ticks, int32_t priority, uint32_t kind);
 KairoEcsEventHandle kairo_ecs_schedule_after(KairoEcsEngineHandle handle, uint64_t after_ticks, int32_t priority, uint32_t kind);
 KairoEcsStatusCode kairo_ecs_cancel_event(KairoEcsEngineHandle handle, KairoEcsEventHandle event);
 KairoEcsStatusCode kairo_ecs_step(KairoEcsEngineHandle handle);
