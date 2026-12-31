@@ -37,7 +37,7 @@
     "postcss-selector-parser": "7.1.8",
     "source-map-js": "1.2.2",
     "starlight-plugin-icons": {
-      "glob": "14.0.9"
+      "glob": "15.0.20"
     },
     "svgo": "$svgo"
   },
